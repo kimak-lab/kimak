@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Component, ComponentType } from "svelte";
   import LucideSave from "@lucide/svelte/icons/save";
   import LucideChevronRight from "@lucide/svelte/icons/chevron-right";
   import LucideSettings from "@lucide/svelte/icons/settings";
@@ -17,13 +18,13 @@
 
   type IconRole = "save" | "next" | "settings";
 
-  let {
-    library,
-    role,
-    ...rest
-  }: { library: IconLibrary; role: IconRole; [key: string]: unknown } = $props();
+  let { library, role, ...rest }: { library: IconLibrary; role: IconRole; [key: string]: unknown } =
+    $props();
 
-  const sets: Record<Exclude<IconLibrary, "hugeicons">, Record<IconRole, any>> = {
+  const sets: Record<
+    Exclude<IconLibrary, "hugeicons">,
+    Record<IconRole, Component | ComponentType>
+  > = {
     lucide: { save: LucideSave, next: LucideChevronRight, settings: LucideSettings },
     tabler: { save: IconDeviceFloppy, next: IconChevronRight, settings: IconSettings },
     phosphor: { save: FloppyDiskPh, next: CaretRightIcon, settings: GearIcon },

@@ -15,7 +15,12 @@ import { FRAMEWORKS, type Framework } from "../lib/nav";
 function FrameworkMark({ framework }: { framework: Framework }) {
   switch (framework) {
     case "react":
-      return <IconBrandReact className="size-4.5! text-[#087ea4] dark:text-[#58c4dc]" aria-hidden="true" />;
+      return (
+        <IconBrandReact
+          className="size-4.5! text-[#087ea4] dark:text-[#58c4dc]"
+          aria-hidden="true"
+        />
+      );
     case "vue":
       return <IconBrandVue className="size-4.5! text-[#41b883]" aria-hidden="true" />;
     case "svelte":

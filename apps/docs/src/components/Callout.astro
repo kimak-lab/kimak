@@ -16,5 +16,7 @@ const { kind = "note", title } = Astro.props;
   role="note"
 >
   {title ? <p class="mb-[0.35rem] text-[0.9rem] font-[650]">{title}</p> : null}
-  <div><slot /></div>
+  <div>
+    <slot />
+  </div>
 </aside>

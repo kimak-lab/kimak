@@ -9,7 +9,6 @@ import {
 } from "@kimak/ui-react";
 import type { ButtonGroupExample } from "../../lib/snippets/button-group";
 
-
 function Row({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-3">{children}</div>;
 }
@@ -47,16 +46,24 @@ export function ButtonGroupPreview({ example = "basic" }: { example?: ButtonGrou
       return (
         <Row>
           <ButtonGroup aria-label="Small">
-            <Button variant="outline" size="sm">Small</Button>
-            <Button variant="outline" size="sm">Button</Button>
+            <Button variant="outline" size="sm">
+              Small
+            </Button>
+            <Button variant="outline" size="sm">
+              Button
+            </Button>
           </ButtonGroup>
           <ButtonGroup aria-label="Default">
             <Button variant="outline">Default</Button>
             <Button variant="outline">Button</Button>
           </ButtonGroup>
           <ButtonGroup aria-label="Large">
-            <Button variant="outline" size="lg">Large</Button>
-            <Button variant="outline" size="lg">Button</Button>
+            <Button variant="outline" size="lg">
+              Large
+            </Button>
+            <Button variant="outline" size="lg">
+              Button
+            </Button>
           </ButtonGroup>
         </Row>
       );
@@ -64,22 +71,36 @@ export function ButtonGroupPreview({ example = "basic" }: { example?: ButtonGrou
       return (
         <ButtonGroup aria-label="Pagination">
           <ButtonGroup>
-            <Button variant="outline" size="sm">1</Button>
-            <Button variant="outline" size="sm">2</Button>
-            <Button variant="outline" size="sm">3</Button>
+            <Button variant="outline" size="sm">
+              1
+            </Button>
+            <Button variant="outline" size="sm">
+              2
+            </Button>
+            <Button variant="outline" size="sm">
+              3
+            </Button>
           </ButtonGroup>
           <ButtonGroup>
-            <Button variant="outline" size="sm">Previous</Button>
-            <Button variant="outline" size="sm">Next</Button>
+            <Button variant="outline" size="sm">
+              Previous
+            </Button>
+            <Button variant="outline" size="sm">
+              Next
+            </Button>
           </ButtonGroup>
         </ButtonGroup>
       );
     case "separator":
       return (
         <ButtonGroup aria-label="Clipboard">
-          <Button variant="secondary" size="sm">Copy</Button>
+          <Button variant="secondary" size="sm">
+            Copy
+          </Button>
           <ButtonGroupSeparator />
-          <Button variant="secondary" size="sm">Paste</Button>
+          <Button variant="secondary" size="sm">
+            Paste
+          </Button>
         </ButtonGroup>
       );
     case "split":
@@ -105,7 +126,10 @@ export function ButtonGroupPreview({ example = "basic" }: { example?: ButtonGrou
         <ButtonGroup aria-label="Copilot">
           <Button variant="outline">Copilot</Button>
           <Popover align="end">
-            <Popover.Trigger {...buttonAttrs({ variant: "outline", size: "icon" })} aria-label="Agent tasks">
+            <Popover.Trigger
+              {...buttonAttrs({ variant: "outline", size: "icon" })}
+              aria-label="Agent tasks"
+            >
               <Chevron />
             </Popover.Trigger>
             <Popover.Content className="w-72">

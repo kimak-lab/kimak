@@ -9,10 +9,7 @@ export interface RovingFocusOptions {
   orientation?: "horizontal" | "vertical" | "both";
 }
 
-export function getNextRovingId(
-  options: RovingFocusOptions,
-  key: string,
-): string | null {
+export function getNextRovingId(options: RovingFocusOptions, key: string): string | null {
   const { current, items, loop = true, dir = "ltr", orientation = "horizontal" } = options;
   if (items.length === 0) return null;
 

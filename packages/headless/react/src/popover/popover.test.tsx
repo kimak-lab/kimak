@@ -178,7 +178,9 @@ describe("Popover", () => {
   it("merges render onto the trigger", () => {
     render(
       <Popover.Root>
-        <Popover.Trigger render={<button type="button" data-testid="custom" />}>Open</Popover.Trigger>
+        <Popover.Trigger render={<button type="button" data-testid="custom" />}>
+          Open
+        </Popover.Trigger>
       </Popover.Root>,
     );
     const custom = screen.getByTestId("custom");

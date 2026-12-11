@@ -63,11 +63,7 @@ describe("Button sugar", () => {
   });
 
   it("composes onto an anchor without native button attrs", () => {
-    render(
-      <Button render={<a href="/docs" />}>
-        Docs
-      </Button>,
-    );
+    render(<Button render={<a href="/docs" />}>Docs</Button>);
     const root = screen.getByRole("link", { name: "Docs" });
     expect(root.tagName).toBe("A");
     expect(root).toHaveAttribute("href", "/docs");
@@ -90,8 +86,8 @@ describe("buttonAttrs", () => {
   });
 
   it("lets explicit data-* win over variant and size", () => {
-    expect(
-      buttonAttrs({ variant: "ghost", "data-variant": "outline" })["data-variant"],
-    ).toBe("outline");
+    expect(buttonAttrs({ variant: "ghost", "data-variant": "outline" })["data-variant"]).toBe(
+      "outline",
+    );
   });
 });

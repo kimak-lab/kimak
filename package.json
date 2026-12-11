@@ -9,6 +9,10 @@
     "dev:docs": "turbo run dev --filter=@kimak/docs",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "clean": "turbo run clean && rm -rf node_modules",
     "changeset": "changeset",
     "version-packages": "changeset version",
@@ -17,9 +21,22 @@
   "devDependencies": {
     "@changesets/changelog-github": "catalog:",
     "@changesets/cli": "catalog:",
+    "@eslint/js": "catalog:",
+    "eslint": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-plugin-astro": "catalog:",
+    "eslint-plugin-react-hooks": "catalog:",
+    "eslint-plugin-svelte": "catalog:",
+    "eslint-plugin-vue": "catalog:",
+    "globals": "catalog:",
+    "prettier": "catalog:",
+    "prettier-plugin-astro": "catalog:",
+    "prettier-plugin-svelte": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:",
+    "vue-eslint-parser": "catalog:"
   },
   "engines": {
     "node": ">=22.12.0"

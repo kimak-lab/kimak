@@ -1,7 +1,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { defineConfig } from "tsup";
 
-const entries = ["dist/index.js", "dist/button.js", "dist/spinner.js", "dist/button-group.js", "dist/popover.js"];
+const entries = [
+  "dist/index.js",
+  "dist/button.js",
+  "dist/spinner.js",
+  "dist/button-group.js",
+  "dist/popover.js",
+];
 
 export default defineConfig({
   entry: {

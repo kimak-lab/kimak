@@ -21,7 +21,9 @@ const sets: Record<Exclude<IconLibrary, "hugeicons">, Record<IconRole, Component
 
 const huge = { save: FloppyDiskIcon, next: ArrowRight01Icon, settings: Settings01Icon };
 
-const icon = computed(() => (props.library === "hugeicons" ? null : sets[props.library][props.role]));
+const icon = computed(() =>
+  props.library === "hugeicons" ? null : sets[props.library][props.role],
+);
 </script>
 
 <template>

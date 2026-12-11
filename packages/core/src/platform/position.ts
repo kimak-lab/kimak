@@ -65,7 +65,13 @@ function isVertical(side: Side): boolean {
   }
 }
 
-function spaceOn(side: Side, anchor: Rect, viewport: Size, offset: number, padding: number): number {
+function spaceOn(
+  side: Side,
+  anchor: Rect,
+  viewport: Size,
+  offset: number,
+  padding: number,
+): number {
   switch (side) {
     case "top":
       return anchor.y - offset - padding;
@@ -106,7 +112,8 @@ function crossAxis(
   floatingLength: number,
   mirrored: boolean,
 ): number {
-  const resolved: Align = mirrored && align !== "center" ? (align === "start" ? "end" : "start") : align;
+  const resolved: Align =
+    mirrored && align !== "center" ? (align === "start" ? "end" : "start") : align;
   switch (resolved) {
     case "start":
       return start;
@@ -207,7 +214,11 @@ export function getViewportSize(doc: Document): Size {
  * scroll (any ancestor, captured on window), resize, and element resize.
  * Runs `update` once synchronously, then batches into animation frames.
  */
-export function autoUpdate(anchor: HTMLElement, floating: HTMLElement, update: () => void): () => void {
+export function autoUpdate(
+  anchor: HTMLElement,
+  floating: HTMLElement,
+  update: () => void,
+): () => void {
   const view = anchor.ownerDocument.defaultView;
   if (!view) {
     update();

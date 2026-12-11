@@ -32,5 +32,10 @@ export {
   type Side,
   type Size,
 } from "./position";
-export { getPresenceState, shouldMount, type PresenceDataState, type PresenceState } from "./presence";
+export {
+  getPresenceState,
+  shouldMount,
+  type PresenceDataState,
+  type PresenceState,
+} from "./presence";
 export { getNextRovingId, type RovingFocusOptions } from "./roving-focus";

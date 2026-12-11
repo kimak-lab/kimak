@@ -45,7 +45,13 @@ describe("computePosition", () => {
   });
 
   it("reports the available space on the main axis", () => {
-    const position = computePosition({ anchor, floating, viewport, sideOffset: 4, collisionPadding: 8 });
+    const position = computePosition({
+      anchor,
+      floating,
+      viewport,
+      sideOffset: 4,
+      collisionPadding: 8,
+    });
     expect(position.availableHeight).toBe(800 - 140 - 4 - 8);
     expect(position.availableWidth).toBe(1000 - 16);
     expect(position.anchorWidth).toBe(100);

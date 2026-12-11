@@ -25,5 +25,7 @@ jobs:
         with:
           node-version: "22"
 
+      - run: pnpm lint
+      - run: pnpm format:check
       - run: pnpm test
       - run: pnpm typecheck

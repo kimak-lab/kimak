@@ -10,7 +10,9 @@ function Controlled() {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <Popover.Trigger {...buttonAttrs({ variant: "outline" })}>{open ? "Close" : "Open"}</Popover.Trigger>
+      <Popover.Trigger {...buttonAttrs({ variant: "outline" })}>
+        {open ? "Close" : "Open"}
+      </Popover.Trigger>
       <Popover.Content>
         <button type="button" {...buttonAttrs({ size: "sm" })} onClick={() => setOpen(false)}>
           Close from content

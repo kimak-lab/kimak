@@ -1,9 +1,6 @@
 {
   "$schema": "https://unpkg.com/@changesets/config@4.0.1/schema.json",
-  "changelog": [
-    "@changesets/changelog-github",
-    { "repo": "kimak-lab/kimak" }
-  ],
+  "changelog": ["@changesets/changelog-github", { "repo": "kimak-lab/kimak" }],
   "commit": false,
   "fixed": [],
   "linked": [],

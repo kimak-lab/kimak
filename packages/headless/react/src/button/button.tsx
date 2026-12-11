@@ -43,7 +43,8 @@ const MACHINE_KEYS = [
 ] as const;
 
 export interface ButtonRootProps
-  extends Omit<ComponentProps<"button">, "type" | "color" | "dir" | "value">,
+  extends
+    Omit<ComponentProps<"button">, "type" | "color" | "dir" | "value">,
     CoreButtonProps,
     WithRender {}
 

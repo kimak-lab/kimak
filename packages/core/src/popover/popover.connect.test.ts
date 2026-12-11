@@ -87,7 +87,10 @@ describe("popover connect", () => {
   it("uses the measured side and position, without notifying on equal positions", () => {
     const { service, current } = api({ id: "pop", defaultOpen: true, side: "bottom" });
     expect(current().side).toBe("bottom");
-    expect(current().getPositionerProps().style).toMatchObject({ position: "fixed", transform: undefined });
+    expect(current().getPositionerProps().style).toMatchObject({
+      position: "fixed",
+      transform: undefined,
+    });
 
     const listener = vi.fn();
     service.subscribe(listener);

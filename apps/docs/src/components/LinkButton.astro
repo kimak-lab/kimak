@@ -10,4 +10,6 @@ const { href, variant } = Astro.props;
 const look = buttonAttrs({ variant });
 ---
 
-<a href={href} {...look}><slot /></a>
+<a href={href} {...look}>
+  <slot />
+</a>

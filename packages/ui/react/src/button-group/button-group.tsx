@@ -23,7 +23,10 @@ export interface ButtonGroupSeparatorProps extends ComponentProps<"div"> {
   orientation?: ButtonGroupOrientation;
 }
 
-export function ButtonGroupSeparator({ orientation = "vertical", ...props }: ButtonGroupSeparatorProps) {
+export function ButtonGroupSeparator({
+  orientation = "vertical",
+  ...props
+}: ButtonGroupSeparatorProps) {
   return (
     <div
       {...mergeProps(

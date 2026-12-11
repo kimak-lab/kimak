@@ -1,7 +1,6 @@
 import type { Direction } from "@kimak/core";
 import {
   defineComponent,
-  h,
   inject,
   provide,
   type InjectionKey,

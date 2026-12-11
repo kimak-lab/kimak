@@ -28,7 +28,8 @@ export const popoverSpec = {
     },
     side: {
       type: '"top" | "right" | "bottom" | "left"',
-      description: "Preferred side of the trigger. Flips to the opposite side when it does not fit.",
+      description:
+        "Preferred side of the trigger. Flips to the opposite side when it does not fit.",
       default: "bottom",
     },
     align: {

@@ -81,7 +81,10 @@ function buildToc() {
   }
 
   if (root instanceof HTMLElement) root.hidden = headings.length === 0;
-  spyToc(headings.filter((h): h is HTMLElement => h instanceof HTMLElement), list);
+  spyToc(
+    headings.filter((h): h is HTMLElement => h instanceof HTMLElement),
+    list,
+  );
 }
 
 /** Heading counts as "current" once its top passes below the sticky header. */

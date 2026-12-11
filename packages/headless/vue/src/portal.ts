@@ -1,12 +1,4 @@
-import {
-  Teleport,
-  defineComponent,
-  h,
-  onMounted,
-  ref,
-  type PropType,
-  type VNode,
-} from "vue";
+import { Teleport, defineComponent, h, onMounted, ref, type PropType, type VNode } from "vue";
 
 export const Portal = defineComponent({
   name: "KimakPortal",

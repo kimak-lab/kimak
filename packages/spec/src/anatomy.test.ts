@@ -30,9 +30,7 @@ describe("anatomy contract", () => {
       "data-scope": "button",
       "data-slot": "root",
     });
-    expect(buttonAnatomy.indicator.selector).toBe(
-      '[data-scope="button"][data-slot="indicator"]',
-    );
+    expect(buttonAnatomy.indicator.selector).toBe('[data-scope="button"][data-slot="indicator"]');
     const adapters = assertSpecIntegrity(buttonSpec, buttonAnatomy.parts);
     expect(adapters).toEqual([]);
   });
@@ -56,9 +54,7 @@ describe("anatomy contract", () => {
   });
 
   it("names every popover part and marks positioner/content as presence parts", () => {
-    expect(popoverAnatomy.content.selector).toBe(
-      '[data-scope="popover"][data-slot="content"]',
-    );
+    expect(popoverAnatomy.content.selector).toBe('[data-scope="popover"][data-slot="content"]');
     const adapters = assertSpecIntegrity(popoverSpec, popoverAnatomy.parts);
     expect(adapters).toEqual([]);
     expect(popoverSpec.presence.parts).toEqual(["positioner", "content"]);

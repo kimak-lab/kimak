@@ -13,7 +13,6 @@ import type { ButtonGroupExample } from "../../lib/snippets/button-group";
 defineOptions({ inheritAttrs: false });
 
 const { example = "basic" } = defineProps<{ example?: ButtonGroupExample }>();
-
 </script>
 
 <template>
@@ -60,7 +59,13 @@ const { example = "basic" } = defineProps<{ example?: ButtonGroupExample }>();
     <Button>Merge</Button>
     <ButtonGroupSeparator />
     <Button size="icon" aria-label="More merge options">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
         <path d="m6 9 6 6 6-6" />
       </svg>
     </Button>
@@ -73,8 +78,17 @@ const { example = "basic" } = defineProps<{ example?: ButtonGroupExample }>();
   <ButtonGroup v-else-if="example === 'popover'" aria-label="Copilot">
     <Button variant="outline">Copilot</Button>
     <Popover align="end">
-      <Popover.Trigger v-bind="buttonAttrs({ variant: 'outline', size: 'icon' })" aria-label="Agent tasks">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <Popover.Trigger
+        v-bind="buttonAttrs({ variant: 'outline', size: 'icon' })"
+        aria-label="Agent tasks"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
           <path d="m6 9 6 6 6-6" />
         </svg>
       </Popover.Trigger>

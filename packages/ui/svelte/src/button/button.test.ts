@@ -12,8 +12,8 @@ describe("buttonAttrs", () => {
   });
 
   it("lets explicit data-* win over variant and size", () => {
-    expect(
-      buttonAttrs({ variant: "ghost", "data-variant": "outline" })["data-variant"],
-    ).toBe("outline");
+    expect(buttonAttrs({ variant: "ghost", "data-variant": "outline" })["data-variant"]).toBe(
+      "outline",
+    );
   });
 });

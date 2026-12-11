@@ -45,7 +45,10 @@ describe("ButtonGroup", () => {
 describe("ButtonGroupSeparator", () => {
   it("is a vertical separator by default and follows orientation", () => {
     const wrapper = mountRender(() =>
-      h("div", [h(ButtonGroupSeparator, { id: "v" }), h(ButtonGroupSeparator, { id: "h", orientation: "horizontal" })]),
+      h("div", [
+        h(ButtonGroupSeparator, { id: "v" }),
+        h(ButtonGroupSeparator, { id: "h", orientation: "horizontal" }),
+      ]),
     );
     const vertical = wrapper.get("#v").element;
     expect(vertical).toHaveAttribute("role", "separator");

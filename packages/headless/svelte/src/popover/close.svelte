@@ -18,4 +18,6 @@
   });
 </script>
 
-<svelte:element this={as} bind:this={node} {...omitRef(merged)}>{@render children?.()}</svelte:element>
+<svelte:element this={as} bind:this={node} {...omitRef(merged)}>
+  {@render children?.()}
+</svelte:element>

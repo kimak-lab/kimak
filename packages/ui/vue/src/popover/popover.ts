@@ -1,8 +1,4 @@
-import {
-  Popover as Parts,
-  Portal,
-  type PopoverPositionerProps,
-} from "@kimak/headless-vue";
+import { Popover as Parts, Portal, type PopoverPositionerProps } from "@kimak/headless-vue";
 import { defineComponent, h, type PropType, type VNode } from "vue";
 
 export interface PopoverContentProps {

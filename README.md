@@ -30,9 +30,9 @@ pnpm add @kimak/ui-svelte @kimak/tailwind
 ## Usage
 
 ```tsx
-import { Button } from "@kimak/ui-react"
+import { Button } from "@kimak/ui-react";
 
-<Button variant="outline">Button</Button>
+<Button variant="outline">Button</Button>;
 ```
 
 `@kimak/ui-react` is React product sugar over the headless parts. Compound anatomy stays on `@kimak/headless-react`. Look is still the Tailwind plugin.
@@ -40,7 +40,8 @@ import { Button } from "@kimak/ui-react"
 `render` replaces the default DOM node (Base UI composition). Children stay children. Pass `className` on any part — it is a host DOM prop, not a machine prop, and `mergeProps` concatenates it with any class from `render`. Style parts with the anatomy contract:
 
 ```css
-[data-scope="button"][data-slot="root"][data-variant="outline"] { }
+[data-scope="button"][data-slot="root"][data-variant="outline"] {
+}
 ```
 
 ## Optional look: `@kimak/tailwind`
@@ -119,56 +120,56 @@ Look-only attached buttons via `data-scope="button-group"`. `ButtonGroup` render
 
 ### Look (not machine props)
 
-| Prop / attr | Type | Default |
-| --- | --- | --- |
-| `variant` / `data-variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"` | `"default"` |
-| `size` / `data-size` | `"xs" \| "sm" \| "md" \| "lg" \| "icon-xs" \| "icon-sm" \| "icon" \| "icon-lg"` | `"md"` |
-| `data-icon` | `"inline-start" \| "inline-end"` | — |
+| Prop / attr                | Type                                                                            | Default     |
+| -------------------------- | ------------------------------------------------------------------------------- | ----------- |
+| `variant` / `data-variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"`   | `"default"` |
+| `size` / `data-size`       | `"xs" \| "sm" \| "md" \| "lg" \| "icon-xs" \| "icon-sm" \| "icon" \| "icon-lg"` | `"md"`      |
+| `data-icon`                | `"inline-start" \| "inline-end"`                                                | —           |
 
 ### Button
 
-| Prop | Type | Default |
-| --- | --- | --- |
-| `disabled` | `boolean` | `false` |
-| `loading` | `boolean` | `false` |
-| `focusableWhenDisabled` | `boolean` | `false` |
-| `type` | `"button" \| "submit" \| "reset"` | `"button"` |
-| `onPress` | `() => void` | — |
-| `render` (React) | `ReactElement \| function` | — |
-| `as` (Vue / Svelte) | `"button" \| "a"` | `"button"` |
+| Prop                    | Type                              | Default    |
+| ----------------------- | --------------------------------- | ---------- |
+| `disabled`              | `boolean`                         | `false`    |
+| `loading`               | `boolean`                         | `false`    |
+| `focusableWhenDisabled` | `boolean`                         | `false`    |
+| `type`                  | `"button" \| "submit" \| "reset"` | `"button"` |
+| `onPress`               | `() => void`                      | —          |
+| `render` (React)        | `ReactElement \| function`        | —          |
+| `as` (Vue / Svelte)     | `"button" \| "a"`                 | `"button"` |
 
 ### ButtonGroup
 
-| Prop | Type | Default |
-| --- | --- | --- |
+| Prop          | Type                         | Default        |
+| ------------- | ---------------------------- | -------------- |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
 
 ### ButtonGroupSeparator
 
-| Prop | Type | Default |
-| --- | --- | --- |
+| Prop          | Type                         | Default      |
+| ------------- | ---------------------------- | ------------ |
 | `orientation` | `"horizontal" \| "vertical"` | `"vertical"` |
 
 ### ButtonGroupText
 
-| Prop | Type | Default |
-| --- | --- | --- |
-| `render` (React) | `ReactElement \| function` | — |
-| `as` (Vue / Svelte) | `string` | `"div"` |
+| Prop                | Type                       | Default |
+| ------------------- | -------------------------- | ------- |
+| `render` (React)    | `ReactElement \| function` | —       |
+| `as` (Vue / Svelte) | `string`                   | `"div"` |
 
 ## Packages
 
-| Directory | Package | Role |
-| --- | --- | --- |
-| `packages/spec` | `@kimak/spec` | Component contracts: parts, props, keyboard, ARIA |
-| `packages/core` | `@kimak/core` | Machines, `connect()`, platform primitives |
-| `packages/headless/react` | `@kimak/headless-react` | React 19 adapter (`ref` as a prop, `render`, compound parts) |
-| `packages/headless/vue` | `@kimak/headless-vue` | Vue 3 adapter (`useMachine`, `normalizeProps`, compound parts) |
+| Directory                  | Package                  | Role                                                              |
+| -------------------------- | ------------------------ | ----------------------------------------------------------------- |
+| `packages/spec`            | `@kimak/spec`            | Component contracts: parts, props, keyboard, ARIA                 |
+| `packages/core`            | `@kimak/core`            | Machines, `connect()`, platform primitives                        |
+| `packages/headless/react`  | `@kimak/headless-react`  | React 19 adapter (`ref` as a prop, `render`, compound parts)      |
+| `packages/headless/vue`    | `@kimak/headless-vue`    | Vue 3 adapter (`useMachine`, `normalizeProps`, compound parts)    |
 | `packages/headless/svelte` | `@kimak/headless-svelte` | Svelte 5 adapter (`useMachine`, `normalizeProps`, compound parts) |
-| `packages/ui/react` | `@kimak/ui-react` | React product sugar over the adapter. Not a kernel. |
-| `packages/ui/vue` | `@kimak/ui-vue` | Vue product sugar over the adapter. Not a kernel. |
-| `packages/ui/svelte` | `@kimak/ui-svelte` | Svelte product sugar over the adapter. Not a kernel. |
-| `packages/tailwind` | `@kimak/tailwind` | Optional Tailwind v4 plugin + shadcn `theme.css` |
+| `packages/ui/react`        | `@kimak/ui-react`        | React product sugar over the adapter. Not a kernel.               |
+| `packages/ui/vue`          | `@kimak/ui-vue`          | Vue product sugar over the adapter. Not a kernel.                 |
+| `packages/ui/svelte`       | `@kimak/ui-svelte`       | Svelte product sugar over the adapter. Not a kernel.              |
+| `packages/tailwind`        | `@kimak/tailwind`        | Optional Tailwind v4 plugin + shadcn `theme.css`                  |
 
 Folders are layer then framework (`headless/react`, `ui/react`). Published names use a hyphen because `@kimak/headless/react` would be a subpath of `@kimak/headless`, not a package.
 

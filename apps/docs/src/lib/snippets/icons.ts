@@ -18,13 +18,20 @@ function named(names: Record<IconRole, string>, from: string): string {
   return `import { ${sorted.join(", ")} } from "${from}";`;
 }
 
-function perFile(names: Record<IconRole, string>, path: (name: string, role: IconRole) => string): string {
+function perFile(
+  names: Record<IconRole, string>,
+  path: (name: string, role: IconRole) => string,
+): string {
   const roles: IconRole[] = ["save", "next", "settings"];
   return roles.map((role) => `import ${names[role]} from "${path(names[role], role)}";`).join("\n");
 }
 
 const lucide = { save: "Save", next: "ChevronRight", settings: "Settings" };
-const lucideFiles: Record<IconRole, string> = { save: "save", next: "chevron-right", settings: "settings" };
+const lucideFiles: Record<IconRole, string> = {
+  save: "save",
+  next: "chevron-right",
+  settings: "settings",
+};
 const tabler = { save: "IconDeviceFloppy", next: "IconChevronRight", settings: "IconSettings" };
 const tablerFiles: Record<IconRole, string> = {
   save: "device-floppy",
@@ -61,18 +68,28 @@ function source(library: IconLibrary, framework: Framework): LibrarySource {
         },
       }[framework];
     case "hugeicons":
-      return { imports: hugeImports(`@hugeicons/${framework}`), names: huge, wrapper: "HugeiconsIcon" };
+      return {
+        imports: hugeImports(`@hugeicons/${framework}`),
+        names: huge,
+        wrapper: "HugeiconsIcon",
+      };
     case "phosphor":
       return {
         react: { imports: named(phosphor, "@phosphor-icons/react"), names: phosphor },
         vue: { imports: named(phosphorVue, "@phosphor-icons/vue"), names: phosphorVue },
-        svelte: { imports: perFile(phosphor, (name) => `phosphor-svelte/lib/${name}`), names: phosphor },
+        svelte: {
+          imports: perFile(phosphor, (name) => `phosphor-svelte/lib/${name}`),
+          names: phosphor,
+        },
       }[framework];
     case "remix":
       return {
         react: { imports: named(remix, "@remixicon/react"), names: remix },
         vue: { imports: named(remix, "@remixicon/vue"), names: remix },
-        svelte: { imports: perFile(remix, (name) => `svelte-remixicon/${name}.svelte`), names: remix },
+        svelte: {
+          imports: perFile(remix, (name) => `svelte-remixicon/${name}.svelte`),
+          names: remix,
+        },
       }[framework];
     default: {
       const exhaustive: never = library;

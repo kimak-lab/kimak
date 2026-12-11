@@ -1,6 +1,5 @@
 export function createId(prefix = "kimak"): string {
-  const random =
-    globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
+  const random = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
   return `${prefix}-${random}`;
 }
 

@@ -4,7 +4,7 @@ export function useMachine<TContext, TProps, TEvent extends { type: string }>(
   create: (props: TProps) => Service<TContext, TProps, TEvent>,
   getProps: () => TProps,
 ): Service<TContext, TProps, TEvent> {
-  let service = $state(create(getProps()));
+  const service = $state(create(getProps()));
   let revision = $state(0);
 
   $effect(() => {
@@ -15,7 +15,7 @@ export function useMachine<TContext, TProps, TEvent extends { type: string }>(
 
   return {
     getSnapshot: () => {
-      revision;
+      void revision;
       service.setProps(getProps());
       return service.getSnapshot();
     },

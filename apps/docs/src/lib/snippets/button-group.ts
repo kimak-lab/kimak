@@ -1,12 +1,5 @@
 export type ButtonGroupExample =
-  | "basic"
-  | "orientation"
-  | "sizes"
-  | "nested"
-  | "separator"
-  | "split"
-  | "input"
-  | "popover";
+  "basic" | "orientation" | "sizes" | "nested" | "separator" | "split" | "input" | "popover";
 
 interface Snippets {
   react: string;

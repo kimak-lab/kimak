@@ -10,8 +10,7 @@
     as = "div",
     forceMount = false,
     ...rest
-  }: { children?: Snippet; as?: string; forceMount?: boolean } & Record<string, unknown> =
-    $props();
+  }: { children?: Snippet; as?: string; forceMount?: boolean } & Record<string, unknown> = $props();
   const { getApi } = usePopoverContext();
 
   let node = $state<HTMLElement | undefined>();
@@ -23,5 +22,7 @@
 </script>
 
 {#if shouldMount({ present: api.open, forceMount })}
-  <svelte:element this={as} bind:this={node} {...omitRef(merged)}>{@render children?.()}</svelte:element>
+  <svelte:element this={as} bind:this={node} {...omitRef(merged)}>
+    {@render children?.()}
+  </svelte:element>
 {/if}

@@ -42,10 +42,7 @@ describe("render / mergeProps", () => {
   });
 
   it("composes refs and className", () => {
-    const merged = mergeProps(
-      { className: "a", ref: () => undefined },
-      { className: "b" },
-    );
+    const merged = mergeProps({ className: "a", ref: () => undefined }, { className: "b" });
     expect(merged.className).toBe("a b");
   });
 });

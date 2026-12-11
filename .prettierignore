@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+**/dist
+**/.astro
+**/.turbo
+**/node_modules
+**/coverage
+
+# Prettier's MDX parser does not understand the JSX expressions used in the docs content.
+*.mdx

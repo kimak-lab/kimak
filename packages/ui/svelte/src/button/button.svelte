@@ -5,8 +5,7 @@
   import { buttonAttrs, type ButtonSize, type ButtonVariant } from "./button-attrs";
 
   export interface ButtonProps
-    extends ButtonRootProps,
-      Omit<HTMLButtonAttributes, keyof ButtonRootProps> {
+    extends ButtonRootProps, Omit<HTMLButtonAttributes, keyof ButtonRootProps> {
     children?: Snippet;
     ref?: (node: HTMLElement | null) => void;
     variant?: ButtonVariant;
@@ -14,13 +13,7 @@
     href?: string;
   }
 
-  let {
-    children,
-    ref: consumerRef,
-    variant,
-    size,
-    ...props
-  }: ButtonProps = $props();
+  let { children, ref: consumerRef, variant, size, ...props }: ButtonProps = $props();
 
   const look = $derived(buttonAttrs({ variant, size }));
 </script>

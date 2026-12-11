@@ -1,13 +1,7 @@
 import { DEFAULT_ICON_LIBRARY } from "../icon-libraries";
 import { iconSnippet, iconSnippetsByLibrary, type LibrarySnippets } from "./icons";
 
-export type ButtonExample =
-  | "playground"
-  | "variants"
-  | "sizes"
-  | "icons"
-  | "loading"
-  | "link";
+export type ButtonExample = "playground" | "variants" | "sizes" | "icons" | "loading" | "link";
 
 export const buttonSnippets = {
   playground: {
@@ -136,10 +130,7 @@ const look = buttonAttrs({ variant: "outline" });
 
 <a href="/docs/getting-started" {...look}>Get started</a>`,
   },
-} as const satisfies Record<
-  ButtonExample,
-  { react: string; vue: string; svelte: string }
->;
+} as const satisfies Record<ButtonExample, { react: string; vue: string; svelte: string }>;
 
 /** Examples whose code changes with the selected icon library. */
 export const buttonLibrarySnippets: Partial<Record<ButtonExample, LibrarySnippets>> = {

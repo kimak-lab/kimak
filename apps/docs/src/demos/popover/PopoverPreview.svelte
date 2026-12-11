@@ -31,7 +31,9 @@
     {/each}
   {:else if example === "controlled"}
     <Popover bind:open>
-      <Popover.Trigger {...buttonAttrs({ variant: "outline" })}>{open ? "Close" : "Open"}</Popover.Trigger>
+      <Popover.Trigger {...buttonAttrs({ variant: "outline" })}>
+        {open ? "Close" : "Open"}
+      </Popover.Trigger>
       <Popover.Content>
         <button type="button" {...buttonAttrs({ size: "sm" })} onclick={() => (open = false)}>
           Close from content

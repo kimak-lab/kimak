@@ -10,8 +10,7 @@ interface Props {
 
 const { current } = Astro.props;
 const normalized = current.replace(/\/$/, "") || "/";
-const sectionTitle =
-  "text-[0.7rem] font-[650] tracking-[0.08em] text-muted-foreground uppercase";
+const sectionTitle = "text-[0.7rem] font-[650] tracking-[0.08em] text-muted-foreground uppercase";
 ---
 
 <aside
@@ -26,26 +25,26 @@ const sectionTitle =
     <FrameworkPicker client:load />
     {/* Header hides the icon library picker below the nav breakpoint; the drawer is where mobile reaches it. */}
     <div class="hidden flex-col items-start gap-2 max-nav:flex">
-      <span class="text-[0.8rem] text-muted-foreground" aria-hidden="true">Icon library</span>
+      <span class="text-[0.8rem] text-muted-foreground" aria-hidden="true">
+        Icon library
+      </span>
       <IconLibraryPicker client:load align="start" />
     </div>
   </div>
   <nav class="flex flex-col gap-[1.35rem]" aria-label="Docs">
-    {
-      nav.map((section) => (
-        <div>
-          <p class:list={[sectionTitle, "mb-[0.45rem]"]}>{section.title}</p>
-          {section.items.map((item) => (
-            <a
-              class="block rounded-full px-2.5 py-[0.35rem] text-[0.9rem] text-muted-foreground hover:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] hover:text-foreground aria-[current=page]:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] aria-[current=page]:text-foreground"
-              href={item.href}
-              aria-current={normalized === item.href ? "page" : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-        </div>
-      ))
-    }
+    {nav.map((section) => (
+      <div>
+        <p class:list={[sectionTitle, "mb-[0.45rem]"]}>{section.title}</p>
+        {section.items.map((item) => (
+          <a
+            class="block rounded-full px-2.5 py-[0.35rem] text-[0.9rem] text-muted-foreground hover:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] hover:text-foreground aria-[current=page]:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] aria-[current=page]:text-foreground"
+            href={item.href}
+            aria-current={normalized === item.href ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+    ))}
   </nav>
 </aside>

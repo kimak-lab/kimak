@@ -62,4 +62,6 @@
   });
 </script>
 
-<svelte:element this={tag} bind:this={node} {...omitRef(host)}>{@render children?.()}</svelte:element>
+<svelte:element this={tag} bind:this={node} {...omitRef(host)}>
+  {@render children?.()}
+</svelte:element>

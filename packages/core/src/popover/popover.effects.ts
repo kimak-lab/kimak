@@ -1,4 +1,9 @@
-import { addDismissLayer, handleEscapeKey, handleInteractOutside, isTopDismissLayer } from "../platform/dismiss";
+import {
+  addDismissLayer,
+  handleEscapeKey,
+  handleInteractOutside,
+  isTopDismissLayer,
+} from "../platform/dismiss";
 import { getOwnerDocument } from "../platform/dom";
 import { focusFirst } from "../platform/focus";
 import { createId } from "../platform/ids";

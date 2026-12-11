@@ -11,8 +11,7 @@ import { mergeProps } from "./merge-props";
 import { omitNativeButtonAttrs } from "./omit-native-button-attrs";
 
 export type RenderProp<TState = Record<string, unknown>> =
-  | ReactElement
-  | ((props: Record<string, unknown>, state: TState) => ReactElement);
+  ReactElement | ((props: Record<string, unknown>, state: TState) => ReactElement);
 
 export type WithRender<T = object, TState = Record<string, unknown>> = T & {
   render?: RenderProp<TState>;
@@ -48,9 +47,7 @@ export function useRender<TState = Record<string, unknown>>({
       throw new Error("[kimak] `render` expects a React element or a function");
     }
     const element = render as ReactElement<Record<string, unknown>>;
-    return withoutNativeButtonAttrs(
-      cloneElement(element, mergeProps(props, element.props ?? {})),
-    );
+    return withoutNativeButtonAttrs(cloneElement(element, mergeProps(props, element.props ?? {})));
   }
 
   return createElement(defaultTagName, props);

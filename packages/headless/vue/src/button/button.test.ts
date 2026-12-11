@@ -16,8 +16,7 @@ function Example(props: {
 }) {
   return defineComponent({
     setup() {
-      return () =>
-        h(Button.Root, props, () => ["Save", h(Button.Indicator)]);
+      return () => h(Button.Root, props, () => ["Save", h(Button.Indicator)]);
     },
   });
 }
@@ -66,8 +65,7 @@ describe("Button", () => {
     const wrapper = mount(
       defineComponent({
         setup() {
-          return () =>
-            h(Button.Root, { "data-size": "sm" }, () => ["Save", h(Button.Indicator)]);
+          return () => h(Button.Root, { "data-size": "sm" }, () => ["Save", h(Button.Indicator)]);
         },
       }),
       { attachTo: document.body },

@@ -35,7 +35,8 @@ export const buttonSpec = {
     },
     type: {
       type: '"button" | "submit" | "reset"',
-      description: 'Native button type. Defaults to "button" so the control does not submit a form.',
+      description:
+        'Native button type. Defaults to "button" so the control does not submit a form.',
       default: "button",
     },
     name: { type: "string", description: "Native form name." },

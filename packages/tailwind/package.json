@@ -16,7 +16,9 @@
     "access": "public"
   },
   "type": "module",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -25,7 +27,11 @@
     },
     "./theme.css": "./src/theme.css"
   },
-  "files": ["dist", "src", "!src/**/*.test.*"],
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.*"
+  ],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",

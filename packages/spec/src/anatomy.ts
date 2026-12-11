@@ -14,10 +14,10 @@ export type Anatomy<TName extends string, TParts extends readonly string[]> = {
   parts: TParts;
 } & { [K in TParts[number]]: AnatomyPart<K> };
 
-export function createAnatomy<
-  TName extends string,
-  const TParts extends readonly string[],
->(name: TName, parts: TParts): Anatomy<TName, TParts> {
+export function createAnatomy<TName extends string, const TParts extends readonly string[]>(
+  name: TName,
+  parts: TParts,
+): Anatomy<TName, TParts> {
   const anatomy = {
     name,
     parts,
