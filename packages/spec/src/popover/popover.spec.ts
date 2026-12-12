@@ -1,16 +1,22 @@
-import type { ComponentSpec } from "../types";
-import { popoverAria, popoverKeyboard } from "./popover.a11y";
-import type { PopoverPart } from "./popover.anatomy";
-import { popoverParts } from "./popover.parts";
-import type { PopoverEvents, PopoverProps } from "./popover.types";
+import type { ComponentSpec } from "../types.js";
+import { popoverAria, popoverKeyboard } from "./popover.a11y.js";
+import type { PopoverPart } from "./popover.anatomy.js";
+import { popoverParts } from "./popover.parts.js";
+import type { PopoverEvents, PopoverProps } from "./popover.types.js";
 
+/** The full contract of the popover. */
 export const popoverSpec = {
   name: "popover",
+  kind: "machine",
   description:
     "A non-modal dialog anchored to a trigger. Headless: consumers style parts via data-slot. Positions itself next to the trigger, flips and shifts to stay in the viewport, and dismisses on Escape or interaction outside.",
   parts: popoverParts,
   props: {
-    id: { type: "string", description: "Unique id used to generate part ids." },
+    id: {
+      type: "string",
+      description:
+        "The base of the part ids: each part gets `<id>:<part>`. Generated when omitted.",
+    },
     ids: {
       type: "Partial<Record<PopoverPart, string>>",
       description: "Overrides generated ids for individual parts.",

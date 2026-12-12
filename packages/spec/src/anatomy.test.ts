@@ -1,71 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { buttonAnatomy, buttonSpec } from "./button";
-import { buttonGroupAnatomy } from "./button-group";
-import { popoverAnatomy, popoverSpec } from "./popover";
-import type { ComponentSpec, PartContract } from "./types";
+import { createAnatomy } from "./anatomy.js";
 
-function assertSpecIntegrity<TParts extends string>(
-  spec: ComponentSpec<TParts>,
-  parts: readonly TParts[],
-) {
-  expect(Object.keys(spec.parts)).toEqual([...parts]);
+describe("createAnatomy", () => {
+  const anatomy = createAnatomy("demo-widget", ["root", "item"] as const);
 
-  const adapterSlots: string[] = [];
-  for (const partName of parts) {
-    const part = spec.parts[partName] as PartContract<TParts>;
-    expect(part.slot).toBe(partName);
-    if (part.dataAttrs.includes("data-state")) {
-      expect(part.dataStates?.length).toBeGreaterThan(0);
-    }
-    if (part.owner === "adapter") {
-      adapterSlots.push(partName);
-    }
-  }
-  return adapterSlots;
-}
+  it("keeps the name and the parts in order", () => {
+    expect(anatomy.name).toBe("demo-widget");
+    expect(anatomy.parts).toEqual(["root", "item"]);
+  });
 
-describe("anatomy contract", () => {
-  it("names every button part as a stable styling surface", () => {
-    expect(buttonAnatomy.root.attrs()).toEqual({
-      "data-scope": "button",
-      "data-slot": "root",
+  it("gives every part its slot, attrs, and selector", () => {
+    expect(anatomy.item.slot).toBe("item");
+    expect(anatomy.item.attrs()).toEqual({
+      "data-scope": "demo-widget",
+      "data-slot": "item",
     });
-    expect(buttonAnatomy.indicator.selector).toBe('[data-scope="button"][data-slot="indicator"]');
-    const adapters = assertSpecIntegrity(buttonSpec, buttonAnatomy.parts);
-    expect(adapters).toEqual([]);
+    expect(anatomy.root.selector).toBe('[data-scope="demo-widget"][data-slot="root"]');
   });
 
-  it("binds button keyboard to native Enter and Space on root", () => {
-    expect(buttonSpec.keyboard).toEqual([
-      expect.objectContaining({ code: "Enter", slot: "root" }),
-      expect.objectContaining({ code: "Space", slot: "root" }),
-    ]);
-  });
-
-  it("names every button group part as a look-only styling surface", () => {
-    expect(buttonGroupAnatomy.parts).toEqual(["root", "separator", "text"]);
-    expect(buttonGroupAnatomy.separator.selector).toBe(
-      '[data-scope="button-group"][data-slot="separator"]',
-    );
-    expect(buttonGroupAnatomy.text.attrs()).toEqual({
-      "data-scope": "button-group",
-      "data-slot": "text",
-    });
-  });
-
-  it("names every popover part and marks positioner/content as presence parts", () => {
-    expect(popoverAnatomy.content.selector).toBe('[data-scope="popover"][data-slot="content"]');
-    const adapters = assertSpecIntegrity(popoverSpec, popoverAnatomy.parts);
-    expect(adapters).toEqual([]);
-    expect(popoverSpec.presence.parts).toEqual(["positioner", "content"]);
-  });
-
-  it("binds popover keyboard to trigger toggle and content dismiss", () => {
-    expect(popoverSpec.keyboard.map((binding) => [binding.code, binding.slot])).toEqual([
-      ["Enter", "trigger"],
-      ["Space", "trigger"],
-      ["Escape", "content"],
-      ["Tab", "content"],
-    ]);
+  it("returns a fresh attrs object on every call", () => {
+    expect(anatomy.root.attrs()).not.toBe(anatomy.root.attrs());
   });
 });

@@ -1,7 +1,7 @@
-import { createService, type Service } from "../machine";
-import { requestControllable, resolveControllable } from "../platform/controllable";
-import { samePosition } from "../platform/position";
-import type { PopoverContext, PopoverEvent, PopoverProps } from "./popover.types";
+import { createService, type Service } from "../machine.js";
+import { requestControllable, resolveControllable } from "../platform/controllable.js";
+import { samePosition } from "../platform/position.js";
+import type { PopoverContext, PopoverEvent, PopoverProps } from "./popover.types.js";
 
 export type PopoverService = Service<PopoverContext, PopoverProps, PopoverEvent>;
 
@@ -39,12 +39,9 @@ export function createPopoverMachine(props: PopoverProps): PopoverService {
           if (samePosition(context.position, event.position)) return context;
           return { ...context, position: event.position };
         }
-        case "RENDERED": {
-          const { title, description } = event.rendered;
-          if (context.rendered.title === title && context.rendered.description === description) {
-            return context;
-          }
-          return { ...context, rendered: { title, description } };
+        case "PART_RENDERED": {
+          if (context.rendered[event.part] === event.rendered) return context;
+          return { ...context, rendered: { ...context.rendered, [event.part]: event.rendered } };
         }
         default: {
           const exhaustive: never = event;

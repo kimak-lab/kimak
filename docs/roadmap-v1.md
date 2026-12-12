@@ -41,7 +41,7 @@ Satu komponen dianggap selesai untuk V1 jika semua poin ini terpenuhi:
 | Spinner                              | look    | —       | S+A (A: Loader) |  ✅   | ✅  |   ✅   |
 | Popover                              | machine | overlay | S+A             |  ✅   | ✅  |   ✅   |
 
-Platform di core yang sudah ada: `collection`, `direction`, `dismiss`, `focus`, `ids`, `live-region`, `position` (flip + shift), `presence`, `roving-focus`, `hidden`.
+Platform di core (`packages/core/src/platform/`): `collection`, `controllable`, `direction`, `dismiss`, `dom`, `focus`, `form`, `hidden`, `hover-intent`, `ids`, `inert`, `list-navigation`, `live-region`, `numeric`, `pointer-drag`, `position` (flip + shift + arrow + anchor virtual), `presence`, `scroll-lock`, `timer`, `typeahead`.
 
 ---
 
@@ -49,17 +49,19 @@ Platform di core yang sudah ada: `collection`, `direction`, `dismiss`, `focus`, 
 
 Utility ini harus ada di `@kimak/core/platform` sebelum family terkait dimulai.
 
-| Utility                                                         | Dipakai oleh                                      | Status                                  |
-| --------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------- |
-| Controllable state (`value` / `defaultValue` / `onValueChange`) | semua form + selection                            | ✅ (`controllable.ts`, dipakai Popover) |
-| Form hidden input + `visuallyHiddenStyle`                       | Checkbox, Radio, Switch, Slider, Select, Combobox | 🟡 (`hidden.ts`)                        |
-| Focus trap + return focus                                       | Dialog, Alert Dialog, Sheet                       | 🟡 (`focus.ts`)                         |
-| Scroll lock                                                     | Dialog, Alert Dialog, Sheet                       | ⬜                                      |
-| Typeahead                                                       | Menu, Select, Combobox                            | ⬜                                      |
-| Hover intent / delay group                                      | Tooltip, Hover Card, submenu                      | ⬜                                      |
-| Pointer drag (posisi → nilai)                                   | Slider                                            | ⬜                                      |
-| Timer pausable                                                  | Toast                                             | ⬜                                      |
-| Interact outside / nested layer stack                           | semua overlay + menu                              | 🟡 (`dismiss.ts`)                       |
+| Utility                                                         | Dipakai oleh                                                 | Status                                  |
+| --------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------- |
+| Controllable state (`value` / `defaultValue` / `onValueChange`) | semua form + selection                                       | ✅ `controllable.ts`                    |
+| Form hidden input, reset form, event sintetis                   | Checkbox, Radio, Switch, Slider, Select, Combobox            | ✅ `hidden.ts`, `form.ts`               |
+| Focus scope: trap + return focus + stack                        | Dialog, Alert Dialog, Sheet, semua overlay                   | ✅ `focus.ts`                           |
+| Scroll lock + `inert` untuk luar modal                          | Dialog, Alert Dialog, Sheet                                  | ✅ `scroll-lock.ts`, `inert.ts`         |
+| Navigasi list + typeahead                                       | Tabs, Radio, Toggle Group, Accordion, Menu, Select, Combobox | ✅ `list-navigation.ts`, `typeahead.ts` |
+| Hover intent / delay group / safe polygon                       | Tooltip, Hover Card, submenu                                 | ✅ `hover-intent.ts`                    |
+| Pointer drag (posisi → nilai) + util numerik                    | Slider, Progress                                             | ✅ `pointer-drag.ts`, `numeric.ts`      |
+| Timer pausable                                                  | Toast                                                        | ✅ `timer.ts`                           |
+| Dismissable layer bersarang (Escape, klik / fokus di luar)      | semua overlay + menu                                         | ✅ `dismiss.ts`                         |
+| Positioning: flip, shift, arrow, anchor virtual                 | semua overlay, Context Menu                                  | ✅ `position.ts`                        |
+| Presence beranimasi (tunggu animasi keluar)                     | semua overlay, Collapsible, Accordion                        | ✅ `presence.ts`                        |
 
 ---
 
@@ -69,43 +71,43 @@ Komponen murah: anatomy + recipe Tailwind + sugar. Bisa dikerjakan paralel denga
 
 | Komponen      | Src | Catatan                                                             | Status |
 | ------------- | --- | ------------------------------------------------------------------- | ------ |
-| Badge         | S+A | `data-variant` seperti Button                                       | ⬜     |
-| Card          | S+A | Parts: header, title, description, content, footer, action          | ⬜     |
-| Kbd           | S+A | Elemen `<kbd>` + group                                              | ⬜     |
-| Separator     | S+A | `role="separator"` + `aria-orientation`; tanpa state                | ⬜     |
-| Skeleton      | S+A | Animasi pulse via keyframes Tailwind                                | ⬜     |
-| Alert         | S+A | `role="alert"` opsional; parts: icon, title, description            | ⬜     |
-| Label         | S   | Standalone; versi terikat ada di Field                              | ⬜     |
-| Input         | S+A | Native `<input>`, terhubung ke Field                                | ⬜     |
-| Textarea      | S+A | Native `<textarea>`, terhubung ke Field                             | ⬜     |
-| Native Select | S   | Native `<select>` + chevron                                         | ⬜     |
-| Table         | S+A | Elemen tabel native; tanpa sorting (sorting = Data Table, pasca V1) | ⬜     |
-| Breadcrumb    | S+A | `<nav aria-label>`, `aria-current="page"`, separator                | ⬜     |
-| Pagination    | S+A | Link + `aria-current`; logika halaman di sugar, bukan machine       | ⬜     |
+| Badge         | S+A | `data-variant` seperti Button                                       | ✅     |
+| Card          | S+A | Parts: header, title, description, content, footer, action          | ✅     |
+| Kbd           | S+A | Elemen `<kbd>` + group                                              | ✅     |
+| Separator     | S+A | `role="separator"` + `aria-orientation`; tanpa state                | ✅     |
+| Skeleton      | S+A | Animasi pulse via keyframes Tailwind                                | ✅     |
+| Alert         | S+A | `role="alert"` opsional; parts: icon, title, description            | ✅     |
+| Label         | S   | Standalone; versi terikat ada di Field                              | ✅     |
+| Input         | S+A | Native `<input>`, terhubung ke Field                                | ✅     |
+| Textarea      | S+A | Native `<textarea>`, terhubung ke Field                             | ✅     |
+| Native Select | S   | Native `<select>` + chevron                                         | ✅     |
+| Table         | S+A | Elemen tabel native; tanpa sorting (sorting = Data Table, pasca V1) | ✅     |
+| Breadcrumb    | S+A | `<nav aria-label>`, `aria-current="page"`, separator                | ✅     |
+| Pagination    | S+A | Link + `aria-current`; logika halaman di sugar, bukan machine       | ✅     |
 
 ---
 
 ## 3. Form family
 
-| Komponen     | Jenis   | Src            | Catatan                                                                                                                                           | Status |
-| ------------ | ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Field        | machine | S+A            | Hubungkan label / description / error lewat id + `aria-describedby`, `aria-invalid`, `data-invalid`, `data-disabled`. Fondasi semua kontrol form. | ⬜     |
-| Checkbox     | machine | S+A            | `checked` / `indeterminate`, hidden input                                                                                                         | ⬜     |
-| Radio Group  | machine | S+A (A: Radio) | Roving focus, panah, hidden input                                                                                                                 | ⬜     |
-| Switch       | machine | S+A            | `role="switch"`, hidden input                                                                                                                     | ⬜     |
-| Toggle       | machine | S+A            | `aria-pressed`                                                                                                                                    | ⬜     |
-| Toggle Group | machine | S+A            | Single / multiple, roving focus                                                                                                                   | ⬜     |
-| Slider       | machine | S+A            | Satu atau range thumb, pointer drag, keyboard (panah, PageUp/Down, Home/End)                                                                      | ⬜     |
+| Komponen     | Jenis   | Src            | Catatan                                                                                                                                           | Status                                                                                              |
+| ------------ | ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Field        | machine | S+A            | Hubungkan label / description / error lewat id + `aria-describedby`, `aria-invalid`, `data-invalid`, `data-disabled`. Fondasi semua kontrol form. | 🟡 selesai di 3 framework + docs; perbaikan lanjutan (FieldContent, id kontrol) sedang diverifikasi |
+| Checkbox     | machine | S+A            | `checked` / `indeterminate`, hidden input                                                                                                         | 🟡 selesai di 3 framework + docs; perbaikan lanjutan sedang diverifikasi                            |
+| Radio Group  | machine | S+A (A: Radio) | Roving focus, panah, hidden input                                                                                                                 | 🟡 spec + core selesai; React sedang dikerjakan                                                     |
+| Switch       | machine | S+A            | `role="switch"`, hidden input                                                                                                                     | 🟡 kode selesai di 3 framework; halaman docs sedang ditulis                                         |
+| Toggle       | machine | S+A            | `aria-pressed`                                                                                                                                    | 🟡 kode selesai di 3 framework; halaman docs belum                                                  |
+| Toggle Group | machine | S+A            | Single / multiple, roving focus                                                                                                                   | 🟡 kode selesai di 3 framework; halaman docs belum                                                  |
+| Slider       | machine | S+A            | Satu atau range thumb, pointer drag, keyboard (panah, PageUp/Down, Home/End)                                                                      | 🟡 spec, core, React; port Vue/Svelte dan docs belum                                                |
 
 ---
 
 ## 4. Disclosure family
 
-| Komponen    | Jenis   | Src | Catatan                                                                       | Status |
-| ----------- | ------- | --- | ----------------------------------------------------------------------------- | ------ |
-| Collapsible | machine | S+A | `aria-expanded`, `aria-controls`, presence untuk animasi tinggi via CSS var   | ⬜     |
-| Accordion   | machine | S+A | Dibangun di atas Collapsible; single / multiple, navigasi panah antar trigger | ⬜     |
-| Tabs        | machine | S+A | Roving focus, aktivasi otomatis / manual, orientasi                           | ⬜     |
+| Komponen    | Jenis   | Src | Catatan                                                                       | Status                                 |
+| ----------- | ------- | --- | ----------------------------------------------------------------------------- | -------------------------------------- |
+| Collapsible | machine | S+A | `aria-expanded`, `aria-controls`, presence untuk animasi tinggi via CSS var   | ⬜                                     |
+| Accordion   | machine | S+A | Dibangun di atas Collapsible; single / multiple, navigasi panah antar trigger | ⬜                                     |
+| Tabs        | machine | S+A | Roving focus, aktivasi otomatis / manual, orientasi                           | 🟡 spec, core, React sedang dikerjakan |
 
 ---
 
@@ -113,14 +115,14 @@ Komponen murah: anatomy + recipe Tailwind + sugar. Bisa dikerjakan paralel denga
 
 Popover sudah ada. Semua overlay memakai `trackPopover()`-style effect dari core.
 
-| Komponen     | Jenis   | Src                 | Catatan                                                                                              | Status |
-| ------------ | ------- | ------------------- | ---------------------------------------------------------------------------------------------------- | ------ |
-| Popover      | machine | S+A                 | Baseline. Infrastruktur overlay (portal, presence, `trackPopover()`) terbukti di React, Vue, Svelte. | ✅     |
-| Tooltip      | machine | S+A                 | Hover intent + delay group, `aria-describedby`, tidak menerima fokus                                 | ⬜     |
-| Hover Card   | machine | S (A: Preview Card) | Hover intent, konten interaktif                                                                      | ⬜     |
-| Dialog       | machine | S+A                 | Modal: focus trap, scroll lock, `aria-modal`, Escape                                                 | ⬜     |
-| Alert Dialog | machine | S+A                 | Dialog dengan `role="alertdialog"`, tidak bisa ditutup lewat klik luar                               | ⬜     |
-| Sheet        | look    | S                   | Dialog + `data-side` (top/right/bottom/left). Tanpa swipe.                                           | ⬜     |
+| Komponen     | Jenis   | Src                 | Catatan                                                                                              | Status                                 |
+| ------------ | ------- | ------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Popover      | machine | S+A                 | Baseline. Infrastruktur overlay (portal, presence, `trackPopover()`) terbukti di React, Vue, Svelte. | ✅                                     |
+| Tooltip      | machine | S+A                 | Hover intent + delay group, `aria-describedby`, tidak menerima fokus                                 | ⬜                                     |
+| Hover Card   | machine | S (A: Preview Card) | Hover intent, konten interaktif                                                                      | ⬜                                     |
+| Dialog       | machine | S+A                 | Modal: focus trap, scroll lock, `aria-modal`, Escape                                                 | 🟡 spec, core, React sedang dikerjakan |
+| Alert Dialog | machine | S+A                 | Dialog dengan `role="alertdialog"`, tidak bisa ditutup lewat klik luar                               | ⬜                                     |
+| Sheet        | look    | S                   | Dialog + `data-side` (top/right/bottom/left). Tanpa swipe.                                           | ⬜                                     |
 
 ---
 
@@ -224,9 +226,8 @@ Tidak direncanakan karena bertentangan dengan arah Kimak (headless, tanpa motion
 **Sudah diputuskan**
 
 - **Vue / Svelte di V1 (2026-11-17):** V1 wajib paritas React, Vue, dan Svelte untuk setiap komponen.
-
-**Masih terbuka**
-
-1. **Toast di V1 atau V1.1.** Toast adalah komponen paling sering diminta, tapi butuh store global di luar pola machine per-instance. Rekomendasi: tetap di V1 sebagai milestone terakhir; geser ke V1.1 jika M6 terlambat.
-2. **Sheet tanpa swipe.** Sheet V1 hanya Dialog + `data-side`. Gesture swipe masuk ke Drawer (V1.x).
-3. **Command.** Pindahkan ke V1 jika Combobox selesai lebih awal; machine-nya hampir seluruhnya reuse.
+- **Cakupan V1 (2026-12-12):** seluruh 39 komponen di dokumen ini, termasuk Toast sebagai milestone terakhir. Command dan komponen pasca-V1 lainnya tetap ditunda.
+- **Sheet tanpa swipe (2026-12-12):** Sheet V1 hanya Dialog + `data-side`. Gesture swipe masuk ke Drawer (V1.x).
+- **Gaya API (2026-12-12):** setiap part adalah named export datar (`PopoverTrigger`), aman dipakai dari React Server Component. Bentuk namespace (`Popover.Trigger`) tetap ada sebagai alias. Docs dan contoh memakai nama datar.
+- **Build (2026-12-12):** paket TypeScript di-build per modul dengan `tsc` (import relatif ber-ekstensi `.js`), resolusi antar paket di workspace langsung ke source, `exports` di-generate lewat `pnpm sync`.
+- **Tooling (2026-12-12):** Prettier + ESLint.

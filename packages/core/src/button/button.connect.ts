@@ -1,9 +1,8 @@
 import { buttonAnatomy } from "@kimak/spec";
-import { createIds } from "../platform/ids";
-import { dataIf } from "../types";
-import type { DictPropTypes, NormalizeProps, PropTypes } from "../normalize";
-import type { Service } from "../machine";
-import type { ButtonContext, ButtonEvent, ButtonProps } from "./button.types";
+import { createIds } from "../platform/ids.js";
+import { dataIf } from "../types.js";
+import type { DictPropTypes, NormalizeProps, PropTypes } from "../normalize.js";
+import type { ButtonService } from "./button.machine.js";
 
 export interface ButtonApi<T extends PropTypes = DictPropTypes> {
   disabled: boolean;
@@ -14,7 +13,7 @@ export interface ButtonApi<T extends PropTypes = DictPropTypes> {
 }
 
 export function connectButton<T extends PropTypes>(
-  service: Service<ButtonContext, ButtonProps, ButtonEvent>,
+  service: ButtonService,
   normalize: NormalizeProps<T>,
 ): ButtonApi<T> {
   const { props } = service.getSnapshot();
@@ -48,9 +47,7 @@ export function connectButton<T extends PropTypes>(
         "data-loading": dataIf(loading),
         "aria-disabled": inert || undefined,
         "aria-busy": loading || undefined,
-        ref: (node: HTMLElement | null) => {
-          service.refs.root = node;
-        },
+        ref: service.ref("root"),
         onClick: (event?: { preventDefault?: () => void }) => {
           if (inert) {
             event?.preventDefault?.();

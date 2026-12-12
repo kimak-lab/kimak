@@ -1,16 +1,23 @@
-import type { ComponentSpec } from "../types";
-import { buttonAria, buttonKeyboard } from "./button.a11y";
-import type { ButtonPart } from "./button.anatomy";
-import { buttonParts } from "./button.parts";
-import type { ButtonEvents, ButtonProps } from "./button.types";
+import type { ComponentSpec } from "../types.js";
+import { buttonAria, buttonKeyboard } from "./button.a11y.js";
+import type { ButtonPart } from "./button.anatomy.js";
+import { buttonLook } from "./button.look.js";
+import { buttonParts } from "./button.parts.js";
+import type { ButtonEvents, ButtonProps } from "./button.types.js";
 
+/** The full contract of the button. */
 export const buttonSpec = {
   name: "button",
+  kind: "machine",
   description:
     "A press control for actions and form submit/reset. Headless: consumers style parts via data-slot. Activation is native Space/Enter, gated when disabled or loading. Loading stays focusable.",
   parts: buttonParts,
   props: {
-    id: { type: "string", description: "Unique id used to generate part ids." },
+    id: {
+      type: "string",
+      description:
+        "The id of the root element. Every other part derives its id from it as `<id>:<part>`. Generated when omitted.",
+    },
     ids: {
       type: "Partial<Record<ButtonPart, string>>",
       description: "Overrides generated ids for individual parts.",
@@ -51,4 +58,5 @@ export const buttonSpec = {
   },
   keyboard: buttonKeyboard,
   aria: buttonAria,
+  look: buttonLook,
 } as const satisfies ComponentSpec<ButtonPart, keyof ButtonProps, keyof ButtonEvents>;

@@ -1,9 +1,11 @@
 import userEvent from "@testing-library/user-event";
 import { mount } from "@vue/test-utils";
-import { buttonSpec, type KeyCode } from "@kimak/spec";
+import { buttonSpec } from "@kimak/spec";
+import { expectNoAxeViolations, press } from "@kimak/test-utils";
 import { defineComponent, h, nextTick, ref } from "vue";
+import { machinePropKeys } from "@kimak/core";
 import { describe, expect, it, vi } from "vitest";
-import { Button } from "./button";
+import { Button, ButtonIndicator, ButtonRoot } from "./index.js";
 
 function Example(props: {
   disabled?: boolean;
@@ -21,32 +23,30 @@ function Example(props: {
   });
 }
 
-async function press(user: ReturnType<typeof userEvent.setup>, code: KeyCode) {
-  switch (code) {
-    case "Space":
-      await user.keyboard(" ");
-      return;
-    case "Enter":
-      await user.keyboard("{Enter}");
-      return;
-    case "Escape":
-      await user.keyboard("{Escape}");
-      return;
-    case "Tab":
-      await user.keyboard("{Tab}");
-      return;
-    default: {
-      const exhaustive: never = code;
-      throw new Error(`Unhandled key ${exhaustive}`);
-    }
-  }
-}
-
 function getButton(wrapper: ReturnType<typeof mount>) {
   return wrapper.get("button").element as HTMLButtonElement;
 }
 
 describe("Button", () => {
+  it("exposes each part as a flat export and a namespace member", () => {
+    expect(Button.Root).toBe(ButtonRoot);
+    expect(Button.Indicator).toBe(ButtonIndicator);
+  });
+
+  it("declares every machine prop from the spec", () => {
+    expect(Object.keys(ButtonRoot.props)).toEqual(
+      expect.arrayContaining([...machinePropKeys(buttonSpec)]),
+    );
+  });
+
+  it("throws when a part renders outside ButtonRoot", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(() => mount(ButtonIndicator)).toThrow(
+      "[kimak] Button parts must be wrapped in ButtonRoot",
+    );
+    warn.mockRestore();
+  });
+
   it("exposes root anatomy and fires onPress on click", async () => {
     const user = userEvent.setup();
     const onPress = vi.fn();
@@ -126,7 +126,7 @@ describe("Button", () => {
     const onPress = vi.fn();
     const wrapper = mount(Example({ onPress }), { attachTo: document.body });
     getButton(wrapper).focus();
-    await press(user, binding.code);
+    await press(user, binding);
     expect(onPress).toHaveBeenCalledTimes(1);
     wrapper.unmount();
   });
@@ -261,6 +261,12 @@ describe("Button", () => {
     expect(root).not.toHaveAttribute("type");
     expect(root).not.toHaveAttribute("disabled");
     expect(wrapper.find("button").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("has no axe violations", async () => {
+    const wrapper = mount(Example({}), { attachTo: document.body });
+    await expectNoAxeViolations(document.body);
     wrapper.unmount();
   });
 });

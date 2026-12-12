@@ -1,21 +1,33 @@
+<!--
+  @component
+  The popover content with its portal and positioner in one part: renders
+  `Portal` > `PopoverPositioner` > `PopoverContent`. Pass `portalled={false}`
+  to render in place. Attributes go to the content; `positionerProps` go to
+  the positioner. Mounted while open and until its exit animation finishes.
+-->
 <script lang="ts">
   import {
-    Popover as Parts,
     Portal,
-    type PopoverContentProps as PartsContentProps,
+    PopoverContent,
+    PopoverPositioner,
+    type PopoverContentProps as HeadlessContentProps,
+    type PopoverPositionerProps,
   } from "@kimak/headless-svelte";
 
-  export interface PopoverContentProps extends PartsContentProps {
+  /** Props of the sugar `PopoverContent`: the headless content props plus the bundled wrappers. */
+  export interface PopoverContentProps extends HeadlessContentProps {
     /**
-     * Render into a portal so the content escapes clipping ancestors.
+     * Renders into a portal so the content escapes ancestors that clip it.
      * @default true
      */
     portalled?: boolean;
-    /** Portal target. Defaults to `document.body`. */
+    /**
+     * Portal target.
+     * @default document.body
+     */
     container?: HTMLElement | null;
     /** Props forwarded to the positioner wrapper. */
-    positionerProps?: Record<string, unknown>;
-    [key: string]: unknown;
+    positionerProps?: Omit<PopoverPositionerProps, "children" | "forceMount">;
   }
 
   let {
@@ -29,11 +41,11 @@
 </script>
 
 {#snippet tree()}
-  <Parts.Positioner {...positionerProps} {forceMount}>
-    <Parts.Content {...props} {forceMount}>
+  <PopoverPositioner {...positionerProps} {forceMount}>
+    <PopoverContent {...props} {forceMount}>
       {@render children?.()}
-    </Parts.Content>
-  </Parts.Positioner>
+    </PopoverContent>
+  </PopoverPositioner>
 {/snippet}
 
 {#if portalled}

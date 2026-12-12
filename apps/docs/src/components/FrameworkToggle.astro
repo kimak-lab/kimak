@@ -1,0 +1,26 @@
+---
+/**
+ * The React / Vue / Svelte toggle in a code toolbar. Every toggle on the page and the sidebar
+ * picker share one store (scripts/prefs.ts); the boot script in BaseLayout presses the stored
+ * framework before paint.
+ */
+import { buttonAttrs, buttonGroupAttrs } from "@kimak/ui-react";
+import { chromeToggleVariant } from "../lib/chrome";
+import { DEFAULT_FRAMEWORK, FRAMEWORKS, frameworkLabels } from "../lib/framework";
+---
+
+<div {...buttonGroupAttrs()} role="group" aria-label="Framework">
+  {FRAMEWORKS.map((framework) => {
+    const pressed = framework === DEFAULT_FRAMEWORK;
+    return (
+      <button
+        type="button"
+        {...buttonAttrs({ variant: chromeToggleVariant(pressed), size: "sm" })}
+        data-set-framework={framework}
+        aria-pressed={pressed ? "true" : "false"}
+      >
+        {frameworkLabels[framework]}
+      </button>
+    );
+  })}
+</div>

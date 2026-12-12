@@ -22,15 +22,13 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./src/index.ts",
-      "default": "./src/index.ts"
+      "import": "./dist/index.js"
     },
     "./theme.css": "./src/theme.css"
   },
   "files": [
     "dist",
-    "src",
-    "!src/**/*.test.*"
+    "src/theme.css"
   ],
   "scripts": {
     "build": "tsup",

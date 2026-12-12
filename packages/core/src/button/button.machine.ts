@@ -1,9 +1,11 @@
-import { createService, type Service } from "../machine";
-import type { ButtonContext, ButtonEvent, ButtonProps } from "./button.types";
+import { createService, type Service } from "../machine.js";
+import type { ButtonContext, ButtonEvent, ButtonProps } from "./button.types.js";
 
-export function createButtonMachine(
-  props: ButtonProps,
-): Service<ButtonContext, ButtonProps, ButtonEvent> {
+/** A running button machine. */
+export type ButtonService = Service<ButtonContext, ButtonProps, ButtonEvent>;
+
+/** Creates the button machine: it gates `onPress` while disabled or loading. */
+export function createButtonMachine(props: ButtonProps): ButtonService {
   return createService<ButtonContext, ButtonProps, ButtonEvent>({
     props,
     context: () => ({}),

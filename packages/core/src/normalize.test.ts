@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createNormalizer, identityPropTypes, propTypeKeys } from "./normalize";
-import type { Dict } from "./types";
+import { createNormalizer, identityPropTypes, propTypeKeys } from "./normalize.js";
+import type { Dict } from "./types.js";
 
 describe("createNormalizer", () => {
   it("covers every prop-type tag", () => {

@@ -1,0 +1,21 @@
+---
+import Demo from "../Demo.astro";
+import type { DemoProps } from "../../lib/demos";
+import ReactPreview from "../../demos/field/DemoPreview.tsx";
+import VuePreview from "../../demos/field/DemoPreview.vue";
+import SveltePreview from "../../demos/field/DemoPreview.svelte";
+
+type Props = DemoProps<"field">;
+---
+
+<Demo component="field" {...Astro.props}>
+  {(framework: string, file: string) =>
+    framework === "react" ? (
+      <ReactPreview client:visible example={file} />
+    ) : framework === "vue" ? (
+      <VuePreview client:visible example={file} />
+    ) : (
+      <SveltePreview client:visible example={file} />
+    )
+  }
+</Demo>

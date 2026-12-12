@@ -1,81 +1,78 @@
 "use client";
 
-import { createContext, useContext, useId, type ComponentProps } from "react";
+import { useId, type ComponentProps } from "react";
 import {
   connectButton,
   createButtonMachine,
+  machinePropKeys,
   splitProps,
   type ButtonApi,
   type ButtonProps as CoreButtonProps,
-  type Direction,
+  type ButtonService,
 } from "@kimak/core";
-import { mergeProps } from "../merge-props";
-import { normalizeProps, type ReactPropTypes } from "../normalize-props";
-import { Primitive } from "../primitive";
-import { useDirection } from "../direction";
-import { useMachine } from "../use-machine";
-import type { WithRender } from "../use-render";
+import { buttonSpec } from "@kimak/spec";
+import { createServiceContext } from "../create-service-context.js";
+import { useDirection } from "../direction.js";
+import { normalizeProps, type ReactPropTypes } from "../normalize-props.js";
+import { Primitive } from "../primitive.js";
+import { useMachine } from "../use-machine.js";
+import { useMergedProps } from "../use-merged-props.js";
+import type { WithRender } from "../use-render.js";
+import { useSnapshot } from "../use-snapshot.js";
 
-type ReactButtonApi = ButtonApi<ReactPropTypes>;
+const BUTTON_MACHINE_KEYS = machinePropKeys(buttonSpec);
 
-const ButtonContext = createContext<ReactButtonApi | null>(null);
+const [ButtonServiceContext, useButtonService] = createServiceContext<ButtonService>("Button");
 
-function useButtonApi(): ReactButtonApi {
-  const api = useContext(ButtonContext);
-  if (!api) {
-    throw new Error("[kimak] Button parts must be wrapped in Button.Root");
-  }
-  return api;
+function useButtonApi(service: ButtonService): ButtonApi<ReactPropTypes> {
+  useSnapshot(service);
+  return connectButton(service, normalizeProps);
 }
 
-const MACHINE_KEYS = [
-  "disabled",
-  "loading",
-  "focusableWhenDisabled",
-  "type",
-  "name",
-  "value",
-  "form",
-  "dir",
-  "ids",
-  "onPress",
-  "getRootNode",
-] as const;
-
+/**
+ * Props of {@link ButtonRoot}: the button machine props (`disabled`, `loading`,
+ * `focusableWhenDisabled`, `type`, `onPress`, …), the native `<button>` attributes, and `render`.
+ */
 export interface ButtonRootProps
   extends
     Omit<ComponentProps<"button">, "type" | "color" | "dir" | "value">,
     CoreButtonProps,
     WithRender {}
 
-function Root({ children, render, id, ...props }: ButtonRootProps) {
+/**
+ * Renders the `<button>` and runs the button machine. `loading` and `focusableWhenDisabled`
+ * keep it in the tab order; `render={<a href />}` turns it into a link.
+ */
+export function ButtonRoot({ children, render, ...props }: ButtonRootProps) {
   const reactId = useId();
-  const [machineProps, rest] = splitProps(props, MACHINE_KEYS);
-  const dir = useDirection(machineProps.dir as Direction | undefined);
+  const [machineProps, hostProps] = splitProps(props, BUTTON_MACHINE_KEYS);
+  const dir = useDirection(machineProps.dir);
   const service = useMachine(createButtonMachine, {
-    ...(machineProps as CoreButtonProps),
+    ...machineProps,
     dir,
-    id: id ?? reactId,
+    id: machineProps.id ?? reactId,
   });
-  const api = connectButton(service, normalizeProps);
-  const merged = mergeProps(api.getRootProps(), rest);
+  const api = useButtonApi(service);
+  const rootProps = useMergedProps(api.getRootProps(), hostProps);
 
   return (
-    <ButtonContext.Provider value={api}>
-      <Primitive.button render={render} {...merged}>
+    <ButtonServiceContext value={service}>
+      <Primitive.button render={render} {...rootProps}>
         {children}
       </Primitive.button>
-    </ButtonContext.Provider>
+    </ButtonServiceContext>
   );
 }
 
-function Indicator(props: WithRender<ComponentProps<"span">>) {
-  const api = useButtonApi();
-  const { render, ...rest } = props;
-  return <Primitive.span render={render} {...mergeProps(api.getIndicatorProps(), rest)} />;
-}
+/** Props of {@link ButtonIndicator}: the native `<span>` attributes and `render`. */
+export type ButtonIndicatorProps = WithRender<ComponentProps<"span">>;
 
-export const Button = {
-  Root,
-  Indicator,
-};
+/**
+ * Renders a `<span>` hidden from assistive technology that shows the loading state
+ * (`data-loading`). Style it as a spinner; it must be inside {@link ButtonRoot}.
+ */
+export function ButtonIndicator({ render, ...props }: ButtonIndicatorProps) {
+  const api = useButtonApi(useButtonService());
+  const indicatorProps = useMergedProps(api.getIndicatorProps(), props);
+  return <Primitive.span render={render} {...indicatorProps} />;
+}

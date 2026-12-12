@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { describe, expect, it } from "vitest";
-import { Spinner, spinnerAttrs } from "./index";
+import { Spinner, spinnerAttrs } from "./index.js";
 
 describe("Spinner", () => {
   it("emits spinner anatomy and merges class", () => {

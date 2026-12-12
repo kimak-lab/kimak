@@ -1,6 +1,7 @@
 ---
-import { nav } from "../lib/nav";
 import { articleCard } from "../lib/chrome";
+import { getDocGroups, normalizePath } from "../lib/docs";
+import { isComponentGroup } from "../lib/groups";
 import { FrameworkPicker } from "./FrameworkPicker";
 import { IconLibraryPicker } from "./IconLibraryPicker";
 
@@ -9,8 +10,13 @@ interface Props {
 }
 
 const { current } = Astro.props;
-const normalized = current.replace(/\/$/, "") || "/";
+const normalized = normalizePath(current);
+const groups = await getDocGroups();
 const sectionTitle = "text-[0.7rem] font-[650] tracking-[0.08em] text-muted-foreground uppercase";
+// Component groups sit under the "Components" section title, so they read as subheadings.
+const groupTitle = "px-2.5 text-[0.78rem] font-[600] text-muted-foreground";
+const linkClass =
+  "block rounded-full px-2.5 py-[0.35rem] text-[0.9rem] text-muted-foreground hover:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] hover:text-foreground aria-[current=page]:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] aria-[current=page]:text-foreground";
 ---
 
 <aside
@@ -32,19 +38,32 @@ const sectionTitle = "text-[0.7rem] font-[650] tracking-[0.08em] text-muted-fore
     </div>
   </div>
   <nav class="flex flex-col gap-[1.35rem]" aria-label="Docs">
-    {nav.map((section) => (
-      <div>
-        <p class:list={[sectionTitle, "mb-[0.45rem]"]}>{section.title}</p>
-        {section.items.map((item) => (
-          <a
-            class="block rounded-full px-2.5 py-[0.35rem] text-[0.9rem] text-muted-foreground hover:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] hover:text-foreground aria-[current=page]:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] aria-[current=page]:text-foreground"
-            href={item.href}
-            aria-current={normalized === item.href ? "page" : undefined}
+    {groups.map(({ group, links }) => {
+      const nested = isComponentGroup(group);
+      const headingId = `nav-${group.toLowerCase()}`;
+      return (
+        <div class:list={[nested && "-mt-2"]}>
+          <p
+            id={headingId}
+            class:list={[nested ? groupTitle : sectionTitle, nested ? "mb-1" : "mb-[0.45rem]"]}
           >
-            {item.label}
-          </a>
-        ))}
-      </div>
-    ))}
+            {group}
+          </p>
+          <ul class="m-0 list-none p-0" aria-labelledby={headingId}>
+            {links.map((link) => (
+              <li>
+                <a
+                  class={linkClass}
+                  href={link.href}
+                  aria-current={normalized === link.href ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    })}
   </nav>
 </aside>

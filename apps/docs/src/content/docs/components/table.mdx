@@ -1,0 +1,105 @@
+---
+title: Table
+description: A native table with a look, inside a container that scrolls it when it is too wide.
+group: Display
+---
+
+import { tableSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import TableDemo from "../../../components/demos/TableDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<TableDemo example="demo" />
+
+## Features
+
+- Renders native table elements, so screen readers announce rows, columns, and headers.
+- Scrolls horizontally when the table is wider than its container.
+- Highlights rows on hover and while you mark them selected.
+- Shows the caption below the table and the footer on a muted background.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="table" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Table",
+    [
+      "TableCaption",
+      ["TableHeader", [["TableRow", ["TableHead"]]]],
+      ["TableBody", [["TableRow", ["TableCell"]]]],
+      ["TableFooter", [["TableRow", ["TableCell"]]]],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={tableSpec} />
+
+## Usage
+
+<TableDemo example="demo" view="code" />
+
+`Table` renders a `<table>` inside a `<div>`. The `<div>` scrolls the table horizontally when it does not fit. Other attributes, such as `class` or `aria-label`, go to the `<table>`. Pass attributes for the `<div>` in `rootProps`.
+
+`TableCaption` names the table. Put it first in `Table`; the recipe shows it below the table.
+
+`TableHeader`, `TableBody`, and `TableFooter` render `<thead>`, `<tbody>`, and `<tfoot>`. `TableRow` renders a `<tr>`.
+
+`TableHead` renders a header cell, `<th>`, and `TableCell` a data cell, `<td>`. Use the native attributes for spans and alignment: `colSpan` or `colspan`, `scope`, and a `text-end` class for numbers.
+
+## Examples
+
+### Selected rows
+
+Pass `selected` to a `TableRow` to give it the selected background. It writes `data-selected` and nothing else. Put a checkbox in the row, so keyboard and screen reader users can see and change the selection.
+
+<TableDemo example="selection" />
+
+Sorting, filtering, and selection state are up to you. Table only draws them.
+
+### Wide tables
+
+A table wider than its container scrolls inside the `<div>`. To make that `<div>` reachable from the keyboard in every browser, pass `tabindex="0"`, `role="region"`, and a name through `rootProps`. Here the region takes its name from the caption.
+
+<TableDemo example="scroll" />
+
+The first cell of each body row is a `TableHead` with `scope="row"`, so a screen reader reads the row name, such as "North", with every value in that row.
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={tableSpec} />
+
+Header cells align to the start of the line, so they follow right-to-left text. Cells do not wrap; add `whitespace-normal` to a cell whose text should wrap.
+
+A cell that holds an element with `role="checkbox"`, such as `Checkbox`, loses its end padding, as in shadcn/ui's data table.
+
+To give your own elements the table look, spread `tableAttrs()` on the `<div>`, `tableTableAttrs()` on the `<table>`, and the matching helper on each part. `tableRowAttrs({ selected: true })` adds `data-selected`.
+
+## Accessibility
+
+Name every table. Use a `TableCaption`, or pass `aria-label` to `Table` when the page already shows a heading.
+
+Use `TableHead` for every header cell: in the header row, and as the first cell of a body row with `scope="row"` when that cell names the row.
+
+<Callout title="When the table overflows">
+  Chrome and Firefox let keyboard users focus a scroll container that overflows and has nothing focusable inside. Safari does not. Table adds no tab stop by default, because most tables fit. When yours may not, pass `tabindex="0"`, `role="region"`, and `aria-label` or `aria-labelledby` in `rootProps`, as in the wide table example. The recipe shows a focus ring on it.
+</Callout>
+
+<SpecAria spec={tableSpec} />
+
+## API reference
+
+The tables below come from `tableSpec` in `@kimak/spec`. Every part also takes `render` in React and `as` in Vue and Svelte, to render another element. `Table` passes its attributes to the `<table>`, not to the `<div>` its first block describes; reach the `<div>` with `rootProps`.
+
+<SpecApi spec={tableSpec} />

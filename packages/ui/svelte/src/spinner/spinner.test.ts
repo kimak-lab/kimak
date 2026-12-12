@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spinnerAttrs } from "./spinner-attrs";
+import { spinnerAttrs } from "./spinner-attrs.js";
 
 describe("spinnerAttrs", () => {
   it("emits anatomy selectors", () => {

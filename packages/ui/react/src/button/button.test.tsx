@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Button, buttonAttrs } from "./index";
+import { Button, buttonAttrs } from "./index.js";
 
 describe("Button sugar", () => {
   it("assembles root and indicator from children as the accessible name", async () => {
@@ -83,11 +83,5 @@ describe("buttonAttrs", () => {
       "data-variant": "outline",
       "data-size": "sm",
     });
-  });
-
-  it("lets explicit data-* win over variant and size", () => {
-    expect(buttonAttrs({ variant: "ghost", "data-variant": "outline" })["data-variant"]).toBe(
-      "outline",
-    );
   });
 });

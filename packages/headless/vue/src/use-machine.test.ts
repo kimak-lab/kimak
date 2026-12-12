@@ -2,7 +2,7 @@ import { createService, type Service } from "@kimak/core";
 import { mount } from "@vue/test-utils";
 import { defineComponent, nextTick } from "vue";
 import { describe, expect, it } from "vitest";
-import { useMachine } from "./use-machine";
+import { useMachine } from "./use-machine.js";
 
 type CounterProps = { count: number };
 type CounterEvent = { type: "INCREMENT" };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeProps } from "./merge-props";
+import { composeRefs, mergeProps } from "./merge-props.js";
 
 describe("mergeProps", () => {
   it("composes event handlers in source order", () => {
@@ -39,5 +39,34 @@ describe("mergeProps", () => {
     });
     expect(merged.id).toBe("b");
     expect((merged as Record<symbol, unknown>)[attach]).toBe("keep");
+  });
+});
+
+describe("mergeProps refs", () => {
+  it("composes callback refs and object refs", () => {
+    const calls: unknown[] = [];
+    const objectRef: { current: string | null } = { current: null };
+    const merged = mergeProps(
+      { ref: (node: string) => calls.push(node) },
+      { ref: objectRef },
+      { ref: (node: string) => calls.push(`${node}!`) },
+    );
+    (merged.ref as (node: string) => void)("node");
+    expect(calls).toEqual(["node", "node!"]);
+    expect(objectRef.current).toBe("node");
+  });
+
+  it("keeps a single ref untouched so its identity stays stable", () => {
+    const ref = () => undefined;
+    expect(mergeProps({ ref }, { id: "a" }).ref).toBe(ref);
+    expect(mergeProps({ id: "a" }, { ref }).ref).toBe(ref);
+  });
+});
+
+describe("composeRefs", () => {
+  it("skips empty refs", () => {
+    const seen: string[] = [];
+    composeRefs<string>(null, (node) => seen.push(node), undefined)("x");
+    expect(seen).toEqual(["x"]);
   });
 });

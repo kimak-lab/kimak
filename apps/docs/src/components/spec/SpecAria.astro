@@ -1,0 +1,24 @@
+---
+/** The ARIA rules of `spec.aria`, with attribute names and roles set as code. */
+import type { ComponentSpec } from "@kimak/spec";
+import SpecProse from "./SpecProse.astro";
+
+interface Props {
+  spec: ComponentSpec;
+}
+
+const { spec } = Astro.props;
+---
+
+{spec.aria.length > 0 ? (
+  <>
+    <h3 id="aria">ARIA</h3>
+    <ul>
+      {spec.aria.map((rule) => (
+        <li>
+          <SpecProse text={rule} />
+        </li>
+      ))}
+    </ul>
+  </>
+) : null}

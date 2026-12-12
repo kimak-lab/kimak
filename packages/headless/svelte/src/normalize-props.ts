@@ -1,9 +1,19 @@
 import { createNormalizer, type Dict } from "@kimak/core";
+import { refToAttachment } from "./ref-attachment.js";
 
+/**
+ * The prop bag `connect()` returns per host tag in the Svelte adapter: plain
+ * attributes, lowercase event handlers (`onclick`), a `style` string, and the
+ * part's ref as an attachment under a symbol key. Spread it onto the element.
+ */
 export interface SveltePropTypes {
+  /** Props for a generic element part (`div`, `span`, `p`, …). */
   element: Record<string, unknown>;
+  /** Props for a button part. */
   button: Record<string, unknown>;
+  /** Props for a label part. */
   label: Record<string, unknown>;
+  /** Props for an input part. */
   input: Record<string, unknown>;
 }
 
@@ -28,7 +38,7 @@ function toStyleString(style: Record<string, unknown>): string {
 }
 
 function remapReactDialect(props: Dict): Dict {
-  const next: Dict = { ...props };
+  const next: Dict = refToAttachment({ ...props });
 
   if ("htmlFor" in next) {
     next.for = next.htmlFor;
@@ -43,6 +53,13 @@ function remapReactDialect(props: Dict): Dict {
   if ("tabIndex" in next) {
     next.tabindex = next.tabIndex;
     delete next.tabIndex;
+  }
+
+  // Svelte would accept `readOnly` too, but a consumer writes the native `readonly`. One
+  // spelling keeps both under the same key, so the consumer's value wins when props merge.
+  if ("readOnly" in next) {
+    next.readonly = next.readOnly;
+    delete next.readOnly;
   }
 
   if (next.style && typeof next.style === "object") {
@@ -60,4 +77,17 @@ function remapReactDialect(props: Dict): Dict {
   return next;
 }
 
+/**
+ * Maps the React-shaped dialect `connect()` emits onto Svelte element props:
+ * `htmlFor` → `for`, `className` → `class`, `tabIndex` → `tabindex`,
+ * `onClick` → `onclick`, object `style` → a `style` string, and callback
+ * `ref` → an attachment that stays stable while the ref does.
+ *
+ * Pass it to `connect<Pascal>(service, normalizeProps)`.
+ *
+ * @example
+ * ```ts
+ * const api = $derived(connectPopover(service, normalizeProps));
+ * ```
+ */
 export const normalizeProps = createNormalizer<SveltePropTypes>(remapReactDialect);

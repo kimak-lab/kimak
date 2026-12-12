@@ -1,0 +1,81 @@
+---
+/**
+ * The anatomy of a component as code: the import line for the active framework and the parts as
+ * a nested tree of tags without props, which reads the same in JSX, Vue templates, and Svelte.
+ *
+ * The tree is data, not a string, because MDX strips the indentation of multi-line strings:
+ * `"Spinner"` is a leaf, `["Popover", ["PopoverTrigger", "PopoverContent"]]` a part with
+ * children. The import line lists every name in the tree.
+ */
+import FrameworkCode from "./FrameworkCode.astro";
+import { headlessPackage, uiPackage, type Framework } from "../lib/framework";
+
+type AnatomyNode = string | readonly [string, readonly AnatomyNode[]];
+
+interface Props {
+  tree: AnatomyNode;
+  /**
+   * Import from the headless adapter instead of product sugar.
+   *
+   * @default "ui"
+   */
+  from?: "ui" | "headless";
+}
+
+const { tree, from = "ui" } = Astro.props;
+
+function render(node: AnatomyNode, depth: number): string[] {
+  const pad = "  ".repeat(depth);
+  if (typeof node === "string") return [`${pad}<${node} />`];
+  const [name, children] = node;
+  return [
+    `${pad}<${name}>`,
+    ...children.flatMap((child) => render(child, depth + 1)),
+    `${pad}</${name}>`,
+  ];
+}
+
+function names(node: AnatomyNode): string[] {
+  return typeof node === "string" ? [node] : [node[0], ...node[1].flatMap(names)];
+}
+
+/** One import statement, wrapped one name per line past 80 columns as Prettier does. */
+function importLine(list: string[], pkg: string, indent: string): string {
+  const flat = `${indent}import { ${list.join(", ")} } from "${pkg}";`;
+  if (flat.length <= 80) return flat;
+  return [
+    `${indent}import {`,
+    ...list.map((name) => `${indent}  ${name},`),
+    `${indent}} from "${pkg}";`,
+  ].join("\n");
+}
+
+const imports = [...new Set(names(tree))];
+const pkg = (framework: Framework) =>
+  from === "ui" ? uiPackage(framework) : headlessPackage(framework);
+// Split so Vite's dependency scanner, which pulls script blocks out of .astro files with a
+// regex, does not mistake these strings for real script tags.
+const script = "scr" + "ipt";
+
+const code: Record<Framework, string> = {
+  react: [importLine(imports, pkg("react"), ""), "", ...render(tree, 0)].join("\n"),
+  vue: [
+    `<${script} setup lang="ts">`,
+    importLine(imports, pkg("vue"), ""),
+    `</${script}>`,
+    "",
+    "<template>",
+    ...render(tree, 1),
+    "</template>",
+  ].join("\n"),
+  svelte: [
+    `<${script} lang="ts">`,
+    importLine(imports, pkg("svelte"), "  "),
+    `</${script}>`,
+    "",
+    ...render(tree, 0),
+  ].join("\n"),
+};
+---
+
+<FrameworkCode code={code} title="Anatomy" />

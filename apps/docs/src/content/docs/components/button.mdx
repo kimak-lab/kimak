@@ -1,98 +1,130 @@
 ---
 title: Button
-description: Press control for actions and form submit/reset. Loading stays in the tab order.
-order: 50
-section: Components
+description: Runs an action or submits a form. It stays focusable while it loads.
+group: Actions
 ---
 
-import ButtonDemo from "../../../components/ButtonDemo.astro";
-import Callout from "../../../components/Callout.astro";
-import SpecTable from "../../../components/SpecTable.astro";
 import { buttonSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import ButtonDemo from "../../../components/demos/ButtonDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
 
-Product API comes from `@kimak/ui-*`. Parts come from `@kimak/headless-*`. Look comes from `@plugin "@kimak/tailwind"` targeting anatomy `data-*` attributes.
+<ButtonDemo example="demo" />
 
-## Playground
+## Features
 
-<ButtonDemo example="playground" />
+- Activates on click, Enter, and Space, and ignores all three while disabled or loading.
+- Stays in the tab order while loading, and tells assistive technology it is busy.
+- Defaults to `type="button"`, so it never submits a form by accident.
+- Shows a loading spinner without extra markup.
+- Composes onto a link and keeps its behavior.
+- Comes in six variants and eight sizes with the Tailwind plugin.
+
+## Installation
+
+<Installation component="button" />
+
+## Anatomy
+
+<AnatomyCode from="headless" tree={["ButtonRoot", ["ButtonIndicator"]]} />
+
+`Button` renders this tree for you: the root with your label inside, then the indicator. Import the two parts from the headless package when you need a different layout.
+
+<SpecAnatomy spec={buttonSpec} />
 
 ## Usage
 
-```tsx
-import { Button } from "@kimak/ui-react";
+<ButtonDemo example="demo" view="code" />
 
-<Button variant="outline" size="sm">
-  Save
-</Button>
-```
+`Button` renders a native `<button>` with `type="button"`. Its children are the label and the accessible name.
 
-`variant` and `size` are look-only product props. They write `data-variant` and `data-size` for the plugin. They are not machine props.
+`variant` and `size` set the look. They write `data-variant` and `data-size` for the Tailwind plugin and do nothing else.
 
-The default `<Button>` already renders `Indicator`. Icons are children — any icon library or raw SVG.
-
-```tsx
-import { Button } from "@kimak/ui-react";
-
-<Button.Root>
-  Save
-  <Button.Indicator />
-</Button.Root>
-```
+To run code when the button is pressed, pass `onPress` in React and Svelte, or listen to `@press` in Vue. It fires on click, Enter, and Space. It does not fire while the button is disabled or loading.
 
 ## Examples
 
 ### Variants
 
-`variant` is look-only: `default` | `secondary` | `outline` | `ghost` | `destructive` | `link`.
+Use `variant` to show how important an action is. `default` is for the main action of a view, `destructive` for actions that delete or cannot be undone.
 
 <ButtonDemo example="variants" />
 
 ### Sizes
 
-`size` on the host: `xs` | `sm` | `md` | `lg`. Icon-only sizes are `icon-xs` | `icon-sm` | `icon` | `icon-lg`. Omit it for the `md` default.
+Use `size` to fit the button to its surroundings. Omit it for `md`.
 
 <ButtonDemo example="sizes" />
 
 ### Icons
 
-Mark a child with `data-icon="inline-start"` or `data-icon="inline-end"` so the recipe reserves spacing. Icon-only buttons need an `aria-label`.
+Put an icon before or after the label with `data-icon="inline-start"` or `data-icon="inline-end"`, so the recipe sizes it and keeps the gap. For an icon-only button, use an `icon` size and give the button an `aria-label`.
 
 <ButtonDemo example="icons" />
 
-Any icon library works. Pick one in the header to switch the example. See [Icons](/docs/icons) for install commands and edge cases.
+The example follows the icon library picker. See [Icons](/docs/icons) for install commands and edge cases.
 
 ### Loading
 
-<Callout title="Loading stays focusable">
-  `loading` stays in the tab order (`aria-disabled` + `aria-busy`, no native `disabled`). `focusableWhenDisabled` does the same for `disabled`. Activation is native Space/Enter, gated when disabled or loading.
-</Callout>
+Set `loading` while an action runs. The button shows a spinner, ignores presses, and keeps focus.
 
 <ButtonDemo example="loading" />
 
-### As a link
-
-A link should stay a link. Apply `buttonAttrs()` when you only need the look.
-
-<Callout kind="warning" title="Don't force button semantics onto an anchor">
-  Use `buttonAttrs()` on an anchor for look-only. To keep machine behavior, compose with the adapter link API: React `render`, Vue/Svelte `as="a"`. Adapters omit native button attrs on the anchor.
+<Callout title="Loading stays focusable">
+  `loading` sets `aria-disabled` and `aria-busy` instead of native `disabled`, so keyboard focus does not jump away while the action runs. Pass `focusableWhenDisabled` to get the same for `disabled`.
 </Callout>
+
+### Link
+
+Use `buttonAttrs()` on an `<a>` when a link should look like a button. It stays a plain link.
 
 <ButtonDemo example="link" />
 
+### Link with button behavior
+
+Compose the button onto a link when it needs `loading`, `disabled`, or `onPress`. Use `render` in React, or `as="a"` in Vue and Svelte.
+
+<ButtonDemo example="render" />
+
+<Callout kind="warning" title="Keep links links">
+  A link that only navigates does not need this; use `buttonAttrs()` instead. The composed link drops the native button attributes (`type`, `name`, `value`, `form`, `disabled`). While it is disabled or loading, it keeps `aria-disabled` and blocks the click.
+</Callout>
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={buttonSpec} />
+
+Icons inside the button are sized from its `data-size`: every `svg` and every element with `data-icon`. A `size` prop on the icon only matters without the plugin.
+
+Tailwind CSS v4 gives buttons `cursor: default`, and the recipe follows it. To show a pointer, add this to your CSS:
+
+```css
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+```
+
+## Accessibility
+
+`Button` is a native `<button>`, so it is announced as a button and named by its text. An icon-only button has no text, so give it an `aria-label`. Mark decorative icons with `aria-hidden="true"`.
+
+<SpecKeyboard spec={buttonSpec} />
+
+<SpecAria spec={buttonSpec} />
+
 ## API reference
 
-Look props (`variant`, `size`) come from `@kimak/ui-*`. Machine tables are generated from `buttonSpec` in `@kimak/spec`.
+The tables below come from `buttonSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
 
-<SpecTable
-  spec={buttonSpec}
-  lookProps={{
-    variant: {
-      type: '"default" | "secondary" | "outline" | "ghost" | "destructive" | "link"',
-      description: "Look-only. Writes data-variant for the Tailwind recipe. Not a machine prop.",
-    },
-    size: {
-      type: '"xs" | "sm" | "md" | "lg" | "icon-xs" | "icon-sm" | "icon" | "icon-lg"',
-      description: "Look-only. Writes data-size for the Tailwind recipe. Omit for the CSS md default. Not a machine prop.",
-    },
-  }}
-/>
+<SpecApi spec={buttonSpec} />

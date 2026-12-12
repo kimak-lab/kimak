@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { popoverSpec } from "@kimak/spec";
-import { identityPropTypes } from "../normalize";
-import { dataAttrKeys, expectedDataAttrKeys, machineParts } from "../spec-contract";
-import { connectPopover } from "./popover.connect";
-import { createPopoverMachine } from "./popover.machine";
-import type { PopoverProps } from "./popover.types";
+import { identityPropTypes } from "../normalize.js";
+import { expectConnectContract } from "@kimak/test-utils";
+import { connectPopover } from "./popover.connect.js";
+import { createPopoverMachine } from "./popover.machine.js";
+import type { PopoverProps } from "./popover.types.js";
 
 function api(props: PopoverProps = { id: "pop" }) {
   const service = createPopoverMachine(props);
@@ -23,26 +23,21 @@ const position = {
   availableHeight: 200,
   anchorWidth: 80,
   anchorHeight: 32,
+  arrowX: null,
+  arrowY: null,
 };
 
 describe("popover connect", () => {
   it("emits exact spec data-* and aria on every machine part", () => {
     const { current } = api({ id: "pop", defaultOpen: true });
-    const propsBySlot = {
+    expectConnectContract(popoverSpec, {
       trigger: current().getTriggerProps(),
       positioner: current().getPositionerProps(),
       content: current().getContentProps(),
       title: current().getTitleProps(),
       description: current().getDescriptionProps(),
       close: current().getCloseProps(),
-    };
-
-    for (const [slot, part] of machineParts(popoverSpec.parts)) {
-      const props = propsBySlot[slot as keyof typeof propsBySlot];
-      expect(dataAttrKeys(props)).toEqual(expectedDataAttrKeys(part));
-      if (part.role) expect(props.role).toBe(part.role);
-      for (const attr of part.ariaAttrs ?? []) expect(props).toHaveProperty(attr);
-    }
+    });
   });
 
   it("starts closed and wires trigger aria to content", () => {
@@ -109,7 +104,7 @@ describe("popover connect", () => {
   it("labels content only by parts that are rendered", () => {
     const { service, current } = api({ id: "pop", defaultOpen: true });
     expect(current().getContentProps()["aria-labelledby"]).toBeUndefined();
-    service.send({ type: "RENDERED", rendered: { title: true, description: false } });
+    service.send({ type: "PART_RENDERED", part: "title", rendered: true });
     expect(current().getContentProps()["aria-labelledby"]).toBe("pop:title");
     expect(current().getContentProps()["aria-describedby"]).toBeUndefined();
   });

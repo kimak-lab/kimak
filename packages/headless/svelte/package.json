@@ -29,19 +29,45 @@
       "svelte": "./dist/button/index.js",
       "import": "./dist/button/index.js"
     },
+    "./checkbox": {
+      "types": "./dist/checkbox/index.d.ts",
+      "svelte": "./dist/checkbox/index.js",
+      "import": "./dist/checkbox/index.js"
+    },
+    "./field": {
+      "types": "./dist/field/index.d.ts",
+      "svelte": "./dist/field/index.js",
+      "import": "./dist/field/index.js"
+    },
     "./popover": {
       "types": "./dist/popover/index.d.ts",
       "svelte": "./dist/popover/index.js",
       "import": "./dist/popover/index.js"
+    },
+    "./switch": {
+      "types": "./dist/switch/index.d.ts",
+      "svelte": "./dist/switch/index.js",
+      "import": "./dist/switch/index.js"
+    },
+    "./toggle": {
+      "types": "./dist/toggle/index.d.ts",
+      "svelte": "./dist/toggle/index.js",
+      "import": "./dist/toggle/index.js"
+    },
+    "./toggle-group": {
+      "types": "./dist/toggle-group/index.d.ts",
+      "svelte": "./dist/toggle-group/index.js",
+      "import": "./dist/toggle-group/index.js"
     }
   },
   "files": [
     "dist",
     "!dist/**/*.test.*",
-    "!dist/**/*example.*"
+    "!dist/**/__fixtures__/**",
+    "!dist/setup.*"
   ],
   "scripts": {
-    "build": "svelte-package -i src -o dist",
+    "build": "svelte-package -i src -o dist --tsconfig ./tsconfig.build.json",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "clean": "rm -rf dist"
@@ -51,9 +77,10 @@
     "@kimak/spec": "workspace:*"
   },
   "peerDependencies": {
-    "svelte": "^5.20.0"
+    "svelte": "^5.29.0"
   },
   "devDependencies": {
+    "@kimak/test-utils": "workspace:*",
     "@sveltejs/package": "catalog:",
     "@sveltejs/vite-plugin-svelte": "catalog:",
     "@testing-library/jest-dom": "catalog:",

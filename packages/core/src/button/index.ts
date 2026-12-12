@@ -1,3 +1,3 @@
-export { connectButton, type ButtonApi } from "./button.connect";
-export { createButtonMachine } from "./button.machine";
-export type { ButtonContext, ButtonEvent, ButtonProps, ButtonType } from "./button.types";
+export { connectButton, type ButtonApi } from "./button.connect.js";
+export { createButtonMachine, type ButtonService } from "./button.machine.js";
+export type { ButtonContext, ButtonEvent, ButtonProps, ButtonType } from "./button.types.js";

@@ -1,24 +1,19 @@
 # Kimak
 
-Headless UI primitives. React-first. Framework-agnostic kernel.
+Headless UI components for React, Vue, and Svelte.
 
-Kimak owns behavior, keyboard, focus, and ARIA. You own CSS — or opt into the Tailwind plugin. There is no `variant="primary"` and no token package in the kernel.
+Each component handles keyboard, focus, and ARIA for you. It renders no class names and no look of its own. You style it through its data attributes (`data-scope`, `data-slot`, `data-state`), with the optional Tailwind CSS v4 plugin or with your own CSS.
 
-The catalog is Button first. Other primitives stay out until this one is proven across spec, core, adapters, product sugar, and look. Spinner and Button Group are look-only sugar in that catalog, not new machines.
+The three frameworks get the same components, with the same names and the same behavior: each component is one spec and one state machine, bound to each framework by a thin adapter.
 
-## Installation
+## Install
 
-React:
-
-```bash
-pnpm add @kimak/ui-react @kimak/tailwind
-```
-
-Vue or Svelte:
+Pick the package for your framework, and add the Tailwind plugin if you want the default look:
 
 ```bash
-pnpm add @kimak/ui-vue @kimak/tailwind
-pnpm add @kimak/ui-svelte @kimak/tailwind
+pnpm add @kimak/ui-react @kimak/tailwind    # React 19
+pnpm add @kimak/ui-vue @kimak/tailwind      # Vue 3.5+
+pnpm add @kimak/ui-svelte @kimak/tailwind   # Svelte 5.29+
 ```
 
 ```css
@@ -29,170 +24,124 @@ pnpm add @kimak/ui-svelte @kimak/tailwind
 
 ## Usage
 
+Every part is a named export. Import from the package root or from a component subpath (`@kimak/ui-react/popover`).
+
+React:
+
 ```tsx
-import { Button } from "@kimak/ui-react";
+import { Button, Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@kimak/ui-react";
 
-<Button variant="outline">Button</Button>;
-```
-
-`@kimak/ui-react` is React product sugar over the headless parts. Compound anatomy stays on `@kimak/headless-react`. Look is still the Tailwind plugin.
-
-`render` replaces the default DOM node (Base UI composition). Children stay children. Pass `className` on any part — it is a host DOM prop, not a machine prop, and `mergeProps` concatenates it with any class from `render`. Style parts with the anatomy contract:
-
-```css
-[data-scope="button"][data-slot="root"][data-variant="outline"] {
+export function Example() {
+  return (
+    <Popover>
+      <PopoverTrigger>Settings</PopoverTrigger>
+      <PopoverContent>
+        <PopoverTitle>Display</PopoverTitle>
+        <Button variant="outline">Reset</Button>
+      </PopoverContent>
+    </Popover>
+  );
 }
 ```
 
-## Optional look: `@kimak/tailwind`
+Vue:
 
-The plugin targets the same `data-scope` / `data-slot` / `data-state` attributes, so any adapter that emits them is styled. It does not wrap React components. Requires Tailwind CSS v4.
+```vue
+<script setup lang="ts">
+import { Button, Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@kimak/ui-vue";
+</script>
 
-`theme.css` is the shadcn token contract: raw values on `:root` / `.dark`, mapped through `@theme inline` to utilities (`bg-primary`, `text-muted-foreground`, `rounded-md`). Override **raw** tokens after the import — not `--color-*`:
+<template>
+  <Popover>
+    <PopoverTrigger>Settings</PopoverTrigger>
+    <PopoverContent>
+      <PopoverTitle>Display</PopoverTitle>
+      <Button variant="outline">Reset</Button>
+    </PopoverContent>
+  </Popover>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script lang="ts">
+  import { Button, Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@kimak/ui-svelte";
+</script>
+
+<Popover>
+  <PopoverTrigger>Settings</PopoverTrigger>
+  <PopoverContent>
+    <PopoverTitle>Display</PopoverTitle>
+    <Button variant="outline">Reset</Button>
+  </PopoverContent>
+</Popover>
+```
+
+In React, the named exports also work in Server Components. Look-only components (Spinner, Button Group) render on the server and ship no JavaScript. Interactive components are client components that a Server Component can render. The namespace form (`Popover.Trigger`) still exists, but it is `undefined` inside a Server Component, so prefer the named exports.
+
+## Styling
+
+The public styling API is the anatomy attributes. Treat them as part of the API:
 
 ```css
-:root {
-  --primary: oklch(0.55 0.2 264);
-  --radius: 0.5rem;
+[data-scope="popover"][data-slot="content"][data-state="open"] {
 }
 ```
 
-Visual size and variant are host attributes, not machine props. Product sugar also accepts `variant` / `size` and writes the same `data-*`:
+Look props such as `variant` and `size` on `Button` only write data attributes (`data-variant`, `data-size`). They are not part of the behavior. Attrs helpers return the same attributes for your own elements:
 
 ```tsx
-<Button data-size="sm" data-variant="outline">Save</Button>
-<Button variant="outline" size="sm">Save</Button>
+<a href="/docs" {...buttonAttrs({ variant: "outline" })}>
+  Docs
+</a>
 ```
 
-Put `data-icon="inline-start"` or `data-icon="inline-end"` on an icon (or `Spinner`) for spacing. Icons are children — Kimak does not ship an icon library.
-
-Button `loading` keeps keyboard focus (`aria-disabled` + `aria-busy`). Use `focusableWhenDisabled` when a disabled button must stay in the tab order.
-
-`@kimak/ui-*` Button lives in a per-component folder (`src/button/`) with `button-attrs.ts` (look data attributes). Look still comes from the Tailwind plugin.
-
-## Cursor
-
-Tailwind v4 uses `cursor: default` for buttons. The Kimak recipe matches that. To keep `cursor: pointer`, add:
+The Tailwind plugin emits CSS for every component by default. Ship less with `include` or `exclude`:
 
 ```css
-@layer base {
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
-  }
+@plugin "@kimak/tailwind" {
+  include: button, popover;
 }
 ```
 
-## Link
-
-Two patterns:
-
-```tsx
-<a href="/docs" {...buttonAttrs({ variant: "outline" })}>Docs</a>
-
-<Button render={<a href="/docs" />}>Docs</Button>
-```
-
-`buttonAttrs()` is look-only. `render` / Vue-Svelte `as="a"` keep the button machine (`loading`, `disabled`, `onPress`). Native button attrs (`type`, `name`, `value`, `form`, `disabled`) are omitted on the `<a>`.
-
-## Spinner
-
-`loading` shows the anatomy indicator (CSS keyframes). Render `<Spinner data-icon="inline-start" />` inside the button when you want an explicit glyph. Spinner is look-only — no machine.
-
-## Button Group
-
-```tsx
-<ButtonGroup aria-label="Alignment">
-  <Button variant="outline">Left</Button>
-  <Button variant="outline">Right</Button>
-</ButtonGroup>
-
-<ButtonGroup aria-label="Merge">
-  <Button>Merge</Button>
-  <ButtonGroupSeparator />
-  <Button size="icon" aria-label="More merge options">…</Button>
-</ButtonGroup>
-```
-
-Look-only attached buttons via `data-scope="button-group"`. `ButtonGroup` renders `role="group"`; name it with `aria-label`. `orientation` is `"horizontal"` (default) or `"vertical"`. Every direct child joins the group (Button, `input`, popover trigger, `ButtonGroupText`, nested `ButtonGroup`). `ButtonGroupSeparator` divides non-outline buttons. `ButtonGroupText` is a text or label cell (React `render`, Vue/Svelte `as`). Use Button Group for actions, Toggle Group for on/off state.
-
-## API Reference
-
-### Look (not machine props)
-
-| Prop / attr                | Type                                                                            | Default     |
-| -------------------------- | ------------------------------------------------------------------------------- | ----------- |
-| `variant` / `data-variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive" \| "link"`   | `"default"` |
-| `size` / `data-size`       | `"xs" \| "sm" \| "md" \| "lg" \| "icon-xs" \| "icon-sm" \| "icon" \| "icon-lg"` | `"md"`      |
-| `data-icon`                | `"inline-start" \| "inline-end"`                                                | —           |
-
-### Button
-
-| Prop                    | Type                              | Default    |
-| ----------------------- | --------------------------------- | ---------- |
-| `disabled`              | `boolean`                         | `false`    |
-| `loading`               | `boolean`                         | `false`    |
-| `focusableWhenDisabled` | `boolean`                         | `false`    |
-| `type`                  | `"button" \| "submit" \| "reset"` | `"button"` |
-| `onPress`               | `() => void`                      | —          |
-| `render` (React)        | `ReactElement \| function`        | —          |
-| `as` (Vue / Svelte)     | `"button" \| "a"`                 | `"button"` |
-
-### ButtonGroup
-
-| Prop          | Type                         | Default        |
-| ------------- | ---------------------------- | -------------- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
-
-### ButtonGroupSeparator
-
-| Prop          | Type                         | Default      |
-| ------------- | ---------------------------- | ------------ |
-| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` |
-
-### ButtonGroupText
-
-| Prop                | Type                       | Default |
-| ------------------- | -------------------------- | ------- |
-| `render` (React)    | `ReactElement \| function` | —       |
-| `as` (Vue / Svelte) | `string`                   | `"div"` |
+`theme.css` holds the color and radius tokens. Override the raw tokens (`--primary`, `--radius`) after the import, not the `--color-*` variables.
 
 ## Packages
 
-| Directory                  | Package                  | Role                                                              |
-| -------------------------- | ------------------------ | ----------------------------------------------------------------- |
-| `packages/spec`            | `@kimak/spec`            | Component contracts: parts, props, keyboard, ARIA                 |
-| `packages/core`            | `@kimak/core`            | Machines, `connect()`, platform primitives                        |
-| `packages/headless/react`  | `@kimak/headless-react`  | React 19 adapter (`ref` as a prop, `render`, compound parts)      |
-| `packages/headless/vue`    | `@kimak/headless-vue`    | Vue 3 adapter (`useMachine`, `normalizeProps`, compound parts)    |
-| `packages/headless/svelte` | `@kimak/headless-svelte` | Svelte 5 adapter (`useMachine`, `normalizeProps`, compound parts) |
-| `packages/ui/react`        | `@kimak/ui-react`        | React product sugar over the adapter. Not a kernel.               |
-| `packages/ui/vue`          | `@kimak/ui-vue`          | Vue product sugar over the adapter. Not a kernel.                 |
-| `packages/ui/svelte`       | `@kimak/ui-svelte`       | Svelte product sugar over the adapter. Not a kernel.              |
-| `packages/tailwind`        | `@kimak/tailwind`        | Optional Tailwind v4 plugin + shadcn `theme.css`                  |
+| Directory                  | Package                  | Role                                                           |
+| -------------------------- | ------------------------ | -------------------------------------------------------------- |
+| `packages/spec`            | `@kimak/spec`            | Contracts: parts, props, events, keyboard, ARIA, look values   |
+| `packages/core`            | `@kimak/core`            | State machines, `connect()`, DOM effects, platform utilities   |
+| `packages/headless/react`  | `@kimak/headless-react`  | React 19 parts (`ref` as a prop, `render` composition)         |
+| `packages/headless/vue`    | `@kimak/headless-vue`    | Vue 3 parts (`as` composition, `v-model`)                      |
+| `packages/headless/svelte` | `@kimak/headless-svelte` | Svelte 5 parts (`as` composition, `bind:`)                     |
+| `packages/ui/react`        | `@kimak/ui-react`        | React product components: defaults, look props, bundled parts  |
+| `packages/ui/vue`          | `@kimak/ui-vue`          | Vue product components: defaults, look props, bundled parts    |
+| `packages/ui/svelte`       | `@kimak/ui-svelte`       | Svelte product components: defaults, look props, bundled parts |
+| `packages/tailwind`        | `@kimak/tailwind`        | Optional Tailwind CSS v4 plugin and `theme.css` tokens         |
+| `apps/docs`                | `@kimak/docs` (private)  | The documentation site                                         |
 
-Folders are layer then framework (`headless/react`, `ui/react`). Published names use a hyphen because `@kimak/headless/react` would be a subpath of `@kimak/headless`, not a package.
+Folders name the layer first, then the framework. Published names use a hyphen, because `@kimak/headless/react` would be a subpath of a package, not a package.
 
-All of those names publish to npm. `@kimak/tailwind` is adapter-agnostic. Do not put look or JS motion in core or headless.
+## Documentation
 
-The portable contract is `connect(service, normalize)`, not JSX. `connect()` emits a React-shaped DOM dialect (`onClick`, `htmlFor`, callback `ref`). A future adapter remaps those keys with `createNormalizer` and binds the service with the equivalent of `useMachine`. Compound `render` / portal / context stay in the adapter. Product sugar is per adapter, never in `@kimak/core`.
-
-## Current catalog
-
-- **Button** — press, disabled, loading, `data-size` / `data-variant`
-- **Spinner** — look-only busy glyph (Tailwind keyframes)
-- **Button Group** — look-only attached buttons, separator, and text (`role="group"`)
-
-Do not add Checkbox, Dialog, DatePicker, Command, or Toast until Button is proven and the form / disclosure / overlay / menu / selection families exist.
+- The docs site lives in `apps/docs` (`pnpm dev`). Every component page has live demos in all three frameworks and a reference generated from the component's spec.
+- [`AGENTS.md`](AGENTS.md) holds the locked product decisions.
+- [`docs/component-authoring.md`](docs/component-authoring.md) is the guide to adding or changing a component, including its docs page.
+- [`docs/roadmap-v1.md`](docs/roadmap-v1.md) lists the components planned for V1.
 
 ## Scripts
 
 ```bash
 pnpm install
-pnpm test
+pnpm dev            # docs site
+pnpm test           # every package
 pnpm typecheck
-pnpm dev
-pnpm changeset
+pnpm lint
+pnpm format:check
+pnpm sync           # regenerate package exports and barrels after adding a component
+pnpm changeset      # record a change for the next release
 ```
 
 ## Publishing

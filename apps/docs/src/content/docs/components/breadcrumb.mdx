@@ -1,0 +1,103 @@
+---
+title: Breadcrumb
+description: The trail of links from the top of a site to the current page.
+group: Navigation
+---
+
+import { breadcrumbSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Installation from "../../../components/Installation.astro";
+import BreadcrumbDemo from "../../../components/demos/BreadcrumbDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<BreadcrumbDemo example="demo" />
+
+## Features
+
+- Renders a named `nav` landmark around an ordered list, as the WAI-ARIA breadcrumb pattern asks.
+- Marks the current page with `aria-current="page"`.
+- Draws a chevron between items in CSS, and hides it from screen readers.
+- Shows an ellipsis for collapsed items.
+- Composes onto your router's link component.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="breadcrumb" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Breadcrumb",
+    [
+      [
+        "BreadcrumbList",
+        [
+          ["BreadcrumbItem", ["BreadcrumbLink"]],
+          "BreadcrumbSeparator",
+          ["BreadcrumbItem", ["BreadcrumbEllipsis"]],
+          "BreadcrumbSeparator",
+          ["BreadcrumbItem", ["BreadcrumbPage"]],
+        ],
+      ],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={breadcrumbSpec} />
+
+## Usage
+
+<BreadcrumbDemo example="demo" view="code" />
+
+`Breadcrumb` renders a `<nav aria-label="Breadcrumb">`. `BreadcrumbList` renders the `<ol>` inside it, and each `BreadcrumbItem` an `<li>`.
+
+`BreadcrumbLink` renders an `<a>`. To use your router's link, pass `render={<Link href="/docs" />}` in React, or `:as="RouterLink"` with `to` in Vue. In SvelteKit, a plain `href` already goes through the router.
+
+`BreadcrumbPage` marks the last item, the page the reader is on. It renders a `<span aria-current="page">`.
+
+Put a `BreadcrumbSeparator` between two items. It renders an `<li>` that screen readers skip.
+
+## Examples
+
+### Custom separator
+
+Pass content to `BreadcrumbSeparator` to replace the chevron, such as a slash or an icon.
+
+<BreadcrumbDemo example="separator" />
+
+### Collapsed
+
+Replace the middle of a long trail with a `BreadcrumbEllipsis`. To let the reader reach the hidden pages, put the ellipsis in a button with an `aria-label` that opens a list of them, here in a `Popover`.
+
+<BreadcrumbDemo example="collapsed" />
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={breadcrumbSpec} />
+
+The chevron and the ellipsis dots are drawn with CSS while the part is empty. Pass an icon or text to show it instead. The chevron points the other way in right-to-left text.
+
+The list wraps when the trail is too long for one line. Links are muted and turn to the text color on hover; the page has the text color.
+
+To give your own elements the breadcrumb look, spread `breadcrumbAttrs()` and the matching part helper, such as `breadcrumbLinkAttrs()`. They return only data attributes, so add `aria-label`, `aria-current`, `role`, and `aria-hidden` yourself.
+
+## Accessibility
+
+The landmark is named "Breadcrumb". Pass `aria-label` to translate the name. When a page has several `nav` landmarks, give each a distinct name.
+
+The current page has `aria-current="page"`, so screen readers announce it as the current page. The Authoring Practices example makes it a link to the page itself; pass `render={<a href />}` in React or `as="a"` with `href` in Vue and Svelte to do the same.
+
+<SpecAria spec={breadcrumbSpec} />
+
+## API reference
+
+The tables below come from `breadcrumbSpec` in `@kimak/spec`. Every part also takes `render` in React and `as` in Vue and Svelte. In Vue, `BreadcrumbLink` and `BreadcrumbPage` accept a component in `as`, such as `RouterLink`.
+
+<SpecApi spec={breadcrumbSpec} />

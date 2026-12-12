@@ -1,0 +1,46 @@
+---
+/**
+ * Copies the code that is current in the closest `[data-copy-root]`: the `[data-code]` element
+ * that matches the active framework and icon library and is not `hidden`. scripts/prefs.ts does
+ * the copy and the confirmation: the label turns into "Copied" and a polite status announces it.
+ */
+import { buttonAttrs } from "@kimak/ui-react";
+import { chromeIdleVariant } from "../lib/chrome";
+---
+
+<button
+  type="button"
+  {...buttonAttrs({ variant: chromeIdleVariant, size: "sm" })}
+  class="group"
+  data-copy-code
+>
+  <svg
+    class="group-data-copied:hidden"
+    data-icon="inline-start"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <rect width="14" height="14" x="8" y="8" rx="2"></rect>
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+  </svg>
+  <svg
+    class="hidden group-data-copied:inline"
+    data-icon="inline-start"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M20 6 9 17l-5-5"></path>
+  </svg>
+  <span data-copy-label>Copy</span>
+</button>
+<span class="sr-only" role="status" data-copy-status></span>

@@ -1,59 +1,53 @@
-<script lang="ts">
-  import {
-    connectPopover,
-    createPopoverMachine,
-    type PopoverProps as CorePopoverProps,
-  } from "@kimak/core";
-  import type { Snippet } from "svelte";
-  import { setContext } from "svelte";
-  import { useDirection } from "../direction";
-  import { normalizeProps } from "../normalize-props";
-  import { useMachine } from "../use-machine.svelte";
-  import { POPOVER_KEY, type PopoverContextValue } from "./context";
+<!--
+  @component
+  The popover. Owns the open state and provides it to the other parts. It
+  renders no element of its own. Supports `bind:open` next to `onOpenChange`.
 
+  ```svelte
+  <PopoverRoot>
+    <PopoverTrigger>Settings</PopoverTrigger>
+    <PopoverPositioner>
+      <PopoverContent>…</PopoverContent>
+    </PopoverPositioner>
+  </PopoverRoot>
+  ```
+-->
+<script lang="ts">
+  import { connectPopover, createPopoverMachine } from "@kimak/core";
+  import { useDirection } from "../direction.js";
+  import { normalizeProps } from "../normalize-props.js";
+  import { useMachine } from "../use-machine.svelte.js";
+  import { providePopoverContext } from "./context.js";
+  import type { PopoverRootProps } from "./types.js";
+
+  // The root renders no element, so every prop but `children` is a machine
+  // prop and there is nothing to split.
   let {
     children,
     id,
-    open = $bindable(),
-    defaultOpen,
-    side,
-    align,
-    sideOffset,
-    collisionPadding,
-    closeOnEscape,
-    closeOnInteractOutside,
     dir,
-    ids,
+    open = $bindable(),
     onOpenChange,
-    getRootNode,
-  }: CorePopoverProps & { children?: Snippet } = $props();
+    ...props
+  }: PopoverRootProps = $props();
 
   // SSR-stable and unique per `idPrefix` (e.g. one Astro island per mount).
   const propsId = $props.id();
   const uid = `kimak-${propsId}`;
   const inheritedDir = useDirection();
   const service = useMachine(createPopoverMachine, () => ({
+    ...props,
     id: id ?? uid,
-    ids,
+    dir: dir ?? inheritedDir(),
     open,
-    defaultOpen,
-    side,
-    align,
-    sideOffset,
-    collisionPadding,
-    closeOnEscape,
-    closeOnInteractOutside,
-    dir: dir ?? inheritedDir,
-    getRootNode,
     onOpenChange: (next: boolean) => {
-      // `bind:open` stays in sync; a plain `open` prop is controlled by the parent.
-      if (open !== undefined) open = next;
+      // Always written back, so `bind:open` also works on a variable that starts undefined.
+      open = next;
       onOpenChange?.(next);
     },
   }));
   const api = $derived(connectPopover(service, normalizeProps));
-  const context: PopoverContextValue = { getApi: () => api, service };
-  setContext(POPOVER_KEY, context);
+  providePopoverContext({ getApi: () => api, service });
 </script>
 
 {@render children?.()}

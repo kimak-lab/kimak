@@ -1,6 +1,6 @@
 import type { PopoverEvents, PopoverProps as PopoverSpecProps } from "@kimak/spec";
-import type { Position } from "../platform/position";
-import type { CommonProps } from "../types";
+import type { Position } from "../platform/position.js";
+import type { CommonProps } from "../types.js";
 
 export type { PopoverAlign, PopoverSide } from "@kimak/spec";
 
@@ -25,7 +25,7 @@ export type PopoverEvent =
   | { type: "CLOSE" }
   | { type: "TOGGLE" }
   | { type: "POSITION"; position: Position }
-  | { type: "RENDERED"; rendered: PopoverRendered };
+  | { type: "PART_RENDERED"; part: keyof PopoverRendered; rendered: boolean };
 
 export const popoverDefaults = {
   side: "bottom",

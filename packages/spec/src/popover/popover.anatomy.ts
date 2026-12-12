@@ -1,6 +1,6 @@
-import { createAnatomy } from "../anatomy";
+import { createAnatomy } from "../anatomy.js";
 
-export const popoverAnatomy = createAnatomy("popover", [
+export const popoverAnatomy = /* @__PURE__ */ createAnatomy("popover", [
   "trigger",
   "positioner",
   "content",

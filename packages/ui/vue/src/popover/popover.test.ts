@@ -2,7 +2,17 @@ import { mount } from "@vue/test-utils";
 import userEvent from "@testing-library/user-event";
 import { defineComponent, h } from "vue";
 import { describe, expect, it } from "vitest";
-import { Popover, popoverContentAttrs, usePopover } from "./index";
+import { PopoverRoot } from "@kimak/headless-vue";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+  popoverContentAttrs,
+  usePopover,
+} from "./index.js";
 
 const Choice = defineComponent({
   props: { label: { type: String, required: true } },
@@ -44,6 +54,42 @@ function button(name: string): HTMLElement {
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
 
 describe("Popover sugar", () => {
+  it("exposes each part as a flat export and a namespace member", () => {
+    expect(Popover.Root).toBe(PopoverRoot);
+    expect(Popover.Trigger).toBe(PopoverTrigger);
+    expect(Popover.Content).toBe(PopoverContent);
+    expect(Popover.Title).toBe(PopoverTitle);
+    expect(Popover.Description).toBe(PopoverDescription);
+    expect(Popover.Close).toBe(PopoverClose);
+    expect(PopoverRoot).not.toHaveProperty("Trigger");
+  });
+
+  it("renders with the flat parts", async () => {
+    const user = userEvent.setup();
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(Popover, null, () => [
+              h(PopoverTrigger, null, () => "Open"),
+              h(PopoverContent, null, () => [
+                h(PopoverTitle, null, () => "Library"),
+                h(PopoverDescription, null, () => "Pick one."),
+                h(PopoverClose, null, () => "Done"),
+              ]),
+            ]);
+        },
+      }),
+      { attachTo: document.body },
+    );
+    await user.click(button("Open"));
+    expect(dialog()).toHaveAccessibleName("Library");
+    expect(dialog()).toHaveAccessibleDescription("Pick one.");
+    await user.click(button("Done"));
+    expect(dialog()).toBeNull();
+    wrapper.unmount();
+  });
+
   it("portals positioner and content to document.body", async () => {
     const user = userEvent.setup();
     const wrapper = mountPopover();

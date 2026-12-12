@@ -1,20 +1,10 @@
-export { Button, type ButtonAs, type ButtonRootProps } from "./button";
 export { default as DirectionProvider } from "./direction-provider.svelte";
-export { provideDirection, useDirection, type DirectionProviderProps } from "./direction";
-export { mergeProps } from "./merge-props";
-export { normalizeProps, type SveltePropTypes } from "./normalize-props";
-export {
-  Popover,
-  popoverAnatomy,
-  usePopover,
-  type PopoverCloseProps,
-  type PopoverContentProps,
-  type PopoverDescriptionProps,
-  type PopoverPositionerProps,
-  type PopoverRootProps,
-  type PopoverTitleProps,
-  type PopoverTriggerProps,
-} from "./popover";
+export { provideDirection, useDirection, type DirectionProviderProps } from "./direction.js";
+export { mergeProps } from "./merge-props.js";
+export { normalizeProps, type SveltePropTypes } from "./normalize-props.js";
 export { default as Portal } from "./portal.svelte";
-export { default as Presence } from "./presence.svelte";
-export { useMachine } from "./use-machine.svelte";
+export { useMachine } from "./use-machine.svelte.js";
+export { usePresence, type UsePresenceReturn } from "./use-presence.svelte.js";
+export { useSelector, type SelectorEqualityFn } from "./use-selector.svelte.js";
+export type { PortalProps } from "./types.js";
+export * from "./components.js";

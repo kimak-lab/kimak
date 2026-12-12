@@ -1,7 +1,8 @@
 import {
   connectPopover,
   createPopoverMachine,
-  shouldMount,
+  machinePropKeys,
+  splitProps,
   trackPopover,
   type Direction,
   type PopoverAlign,
@@ -10,60 +11,80 @@ import {
   type PopoverService,
   type PopoverSide,
 } from "@kimak/core";
+import { popoverSpec } from "@kimak/spec";
+import { defineComponent, h, type PropType, type VNode } from "vue";
+import { mergeProps } from "../merge-props.js";
+import { createKimakId } from "../create-id.js";
+import { useDirection } from "../direction.js";
+import { normalizeProps, type VuePropTypes } from "../normalize-props.js";
 import {
-  defineComponent,
-  h,
-  inject,
-  provide,
-  watch,
-  type InjectionKey,
-  type PropType,
-  type VNode,
-} from "vue";
-import { createKimakId } from "../create-id";
-import { useDirection } from "../direction";
-import { mergeProps } from "../merge-props";
-import { normalizeProps, type VuePropTypes } from "../normalize-props";
-import { useMachine } from "../use-machine";
+  createPartContext,
+  optionalBoolean,
+  partProps,
+  presencePartProps,
+  type PartProps,
+  type PresencePartProps,
+} from "../part.js";
+import { useMachine } from "../use-machine.js";
+import { usePresence } from "../use-presence.js";
+import { useTrackWhile } from "../use-track-while.js";
 
-type VuePopoverApi = PopoverApi<VuePropTypes>;
+/** Props of {@link PopoverRoot}: the popover machine props. Supports `v-model:open`. */
+export interface PopoverRootProps extends CorePopoverProps {}
 
-interface PopoverContextValue {
-  getApi: () => VuePopoverApi;
+/** Props of {@link PopoverTrigger}. Its default tag is `button`. */
+export interface PopoverTriggerProps extends PartProps {}
+
+/** Props of {@link PopoverPositioner}. Its default tag is `div`. */
+export interface PopoverPositionerProps extends PresencePartProps {}
+
+/** Props of {@link PopoverContent}. Its default tag is `div`. */
+export interface PopoverContentProps extends PresencePartProps {}
+
+/** Props of {@link PopoverTitle}. Its default tag is `h2`. */
+export interface PopoverTitleProps extends PartProps {}
+
+/** Props of {@link PopoverDescription}. Its default tag is `p`. */
+export interface PopoverDescriptionProps extends PartProps {}
+
+/** Props of {@link PopoverClose}. Its default tag is `button`. */
+export interface PopoverCloseProps extends PartProps {}
+
+interface PopoverContext {
+  getApi: () => PopoverApi<VuePropTypes>;
   service: PopoverService;
 }
 
-const PopoverKey: InjectionKey<PopoverContextValue> = Symbol("kimak-popover");
+const POPOVER_MACHINE_KEYS = machinePropKeys(popoverSpec);
 
-function usePopoverContext(): PopoverContextValue {
-  const value = inject(PopoverKey, null);
-  if (!value) {
-    throw new Error("[kimak] Popover parts must be wrapped in Popover.Root");
-  }
-  return value;
-}
+const [providePopoverContext, usePopoverContext] = createPartContext<PopoverContext>("Popover");
 
 /**
- * Read the popover api from inside `Popover.Root` (e.g. to close from custom
- * content). Returns a getter so reads stay reactive in render functions.
+ * Reads the popover api from inside `PopoverRoot`, for example to close the
+ * popover from custom content. Returns a getter, so a read in a render
+ * function stays reactive.
+ *
+ * @example
+ * ```ts
+ * const getPopover = usePopover();
+ * const close = () => getPopover().setOpen(false);
+ * ```
  */
-export function usePopover(): () => VuePopoverApi {
+export function usePopover(): () => PopoverApi<VuePropTypes> {
   return usePopoverContext().getApi;
 }
 
-const optionalBoolean = {
-  type: Boolean as PropType<boolean | undefined>,
-  default: undefined,
-} as const;
-
-const asProp = String as PropType<string | undefined>;
-
+/**
+ * Owns the popover state and provides it to the parts. It renders no element
+ * of its own. Supports `v-model:open` next to `onOpenChange`.
+ */
 export const PopoverRoot = defineComponent({
   name: "KimakPopoverRoot",
   inheritAttrs: false,
   props: {
     id: String,
     ids: Object as PropType<CorePopoverProps["ids"]>,
+    dir: String as PropType<Direction>,
     open: optionalBoolean,
     defaultOpen: optionalBoolean,
     side: String as PropType<PopoverSide>,
@@ -72,7 +93,6 @@ export const PopoverRoot = defineComponent({
     collisionPadding: Number,
     closeOnEscape: optionalBoolean,
     closeOnInteractOutside: optionalBoolean,
-    dir: String as PropType<Direction>,
     onOpenChange: Function as PropType<CorePopoverProps["onOpenChange"]>,
     getRootNode: Function as PropType<CorePopoverProps["getRootNode"]>,
   },
@@ -80,38 +100,33 @@ export const PopoverRoot = defineComponent({
     "update:open": (_open: boolean) => true,
   },
   setup(props, { slots, emit }) {
-    const uid = createKimakId();
-    const inheritedDir = useDirection();
-    const service = useMachine(createPopoverMachine, () => ({
-      id: props.id ?? uid,
-      ids: props.ids,
-      open: props.open,
-      defaultOpen: props.defaultOpen,
-      side: props.side,
-      align: props.align,
-      sideOffset: props.sideOffset,
-      collisionPadding: props.collisionPadding,
-      closeOnEscape: props.closeOnEscape,
-      closeOnInteractOutside: props.closeOnInteractOutside,
-      dir: props.dir ?? inheritedDir,
-      getRootNode: props.getRootNode,
-      onOpenChange: (open: boolean) => {
-        emit("update:open", open);
-        props.onOpenChange?.(open);
-      },
-    }));
+    const defaultId = createKimakId();
+    const dir = useDirection(() => props.dir);
+    const service = useMachine(createPopoverMachine, () => {
+      const [machineProps] = splitProps(props, POPOVER_MACHINE_KEYS);
+      return {
+        ...machineProps,
+        id: props.id ?? defaultId,
+        dir: dir(),
+        onOpenChange: (open: boolean) => {
+          emit("update:open", open);
+          props.onOpenChange?.(open);
+        },
+      };
+    });
 
     const getApi = () => connectPopover(service, normalizeProps);
-    provide(PopoverKey, { getApi, service });
+    providePopoverContext({ getApi, service });
 
     return (): VNode[] | undefined => slots.default?.();
   },
 });
 
+/** The button that toggles the popover. The popover positions itself against it. */
 export const PopoverTrigger = defineComponent({
   name: "KimakPopoverTrigger",
   inheritAttrs: false,
-  props: { as: asProp },
+  props: partProps,
   setup(props, { slots, attrs }) {
     const { getApi } = usePopoverContext();
     return (): VNode =>
@@ -119,58 +134,65 @@ export const PopoverTrigger = defineComponent({
   },
 });
 
+/**
+ * The fixed-position wrapper that places the content next to the trigger.
+ * Mounted while open and until the content's exit animation finishes.
+ */
 export const PopoverPositioner = defineComponent({
   name: "KimakPopoverPositioner",
   inheritAttrs: false,
-  props: {
-    as: asProp,
-    /** Keep the positioner and content mounted while closed. */
-    forceMount: Boolean,
-  },
+  props: presencePartProps,
   setup(props, { slots, attrs }) {
     const { getApi, service } = usePopoverContext();
+    const presence = usePresence({
+      present: () => getApi().open,
+      forceMount: () => props.forceMount,
+    });
 
-    // `post` flush runs after the DOM patch, so trigger / positioner / content
-    // function refs are set before `trackPopover` reads them.
-    watch(
-      () => getApi().open,
-      (open, _prev, onCleanup) => {
-        if (!open) return;
-        onCleanup(trackPopover(service));
-      },
-      { flush: "post", immediate: true },
-    );
+    // Runs while open only, not during the exit animation.
+    useTrackWhile(() => getApi().open, service, trackPopover);
 
     return (): VNode | null => {
-      const api = getApi();
-      if (!shouldMount({ present: api.open, forceMount: props.forceMount })) return null;
-      return h(props.as ?? "div", mergeProps(api.getPositionerProps(), attrs), slots.default?.());
+      if (!presence.mounted.value) return null;
+      return h(
+        props.as ?? "div",
+        mergeProps(getApi().getPositionerProps(), { ref: presence.ref }, attrs),
+        slots.default?.(),
+      );
     };
   },
 });
 
+/**
+ * The dialog panel (`role="dialog"`) that holds the popover's content.
+ * Mounted while open and until its exit animation finishes.
+ */
 export const PopoverContent = defineComponent({
   name: "KimakPopoverContent",
   inheritAttrs: false,
-  props: {
-    as: asProp,
-    /** Keep the content mounted while closed. */
-    forceMount: Boolean,
-  },
+  props: presencePartProps,
   setup(props, { slots, attrs }) {
     const { getApi } = usePopoverContext();
+    const presence = usePresence({
+      present: () => getApi().open,
+      forceMount: () => props.forceMount,
+    });
     return (): VNode | null => {
-      const api = getApi();
-      if (!shouldMount({ present: api.open, forceMount: props.forceMount })) return null;
-      return h(props.as ?? "div", mergeProps(api.getContentProps(), attrs), slots.default?.());
+      if (!presence.mounted.value) return null;
+      return h(
+        props.as ?? "div",
+        mergeProps(getApi().getContentProps(), { ref: presence.ref }, attrs),
+        slots.default?.(),
+      );
     };
   },
 });
 
+/** The heading that names the popover. The content is labelled by it while it is rendered. */
 export const PopoverTitle = defineComponent({
   name: "KimakPopoverTitle",
   inheritAttrs: false,
-  props: { as: asProp },
+  props: partProps,
   setup(props, { slots, attrs }) {
     const { getApi } = usePopoverContext();
     return (): VNode =>
@@ -178,10 +200,11 @@ export const PopoverTitle = defineComponent({
   },
 });
 
+/** Text that describes the popover. The content is described by it while it is rendered. */
 export const PopoverDescription = defineComponent({
   name: "KimakPopoverDescription",
   inheritAttrs: false,
-  props: { as: asProp },
+  props: partProps,
   setup(props, { slots, attrs }) {
     const { getApi } = usePopoverContext();
     return (): VNode =>
@@ -189,41 +212,14 @@ export const PopoverDescription = defineComponent({
   },
 });
 
+/** A button inside the content that closes the popover and returns focus to the trigger. */
 export const PopoverClose = defineComponent({
   name: "KimakPopoverClose",
   inheritAttrs: false,
-  props: { as: asProp },
+  props: partProps,
   setup(props, { slots, attrs }) {
     const { getApi } = usePopoverContext();
     return (): VNode =>
       h(props.as ?? "button", mergeProps(getApi().getCloseProps(), attrs), slots.default?.());
   },
 });
-
-export const Popover = {
-  Root: PopoverRoot,
-  Trigger: PopoverTrigger,
-  Positioner: PopoverPositioner,
-  Content: PopoverContent,
-  Title: PopoverTitle,
-  Description: PopoverDescription,
-  Close: PopoverClose,
-};
-
-export interface PopoverRootProps extends CorePopoverProps {}
-
-export interface PopoverPartProps {
-  /** Host tag. Adapter-local composition, not a portable contract. */
-  as?: string;
-}
-
-export interface PopoverPresenceProps extends PopoverPartProps {
-  forceMount?: boolean;
-}
-
-export type PopoverTriggerProps = PopoverPartProps;
-export type PopoverPositionerProps = PopoverPresenceProps;
-export type PopoverContentProps = PopoverPresenceProps;
-export type PopoverTitleProps = PopoverPartProps;
-export type PopoverDescriptionProps = PopoverPartProps;
-export type PopoverCloseProps = PopoverPartProps;

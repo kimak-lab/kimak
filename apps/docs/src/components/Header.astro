@@ -1,8 +1,8 @@
 ---
 import { buttonAttrs } from "@kimak/ui-react";
 import corePkg from "../../../../packages/core/package.json";
-import { nav } from "../lib/nav";
 import { chromeIdleVariant } from "../lib/chrome";
+import { getDocLinks } from "../lib/docs";
 import { IconLibraryPicker } from "./IconLibraryPicker";
 import SearchDialog from "./SearchDialog.astro";
 import { ThemePicker } from "./ThemePicker";
@@ -16,9 +16,11 @@ const github = "https://github.com/kimak-lab/kimak";
 const releases = `${github}/releases`;
 const version = `v${corePkg.version}`;
 const pathname = Astro.url.pathname;
-const componentsHref =
-  nav.find((section) => section.title === "Components")?.items[0]?.href ??
-  "/docs/components/button";
+const links = await getDocLinks();
+// "Docs" opens the first page in sidebar order; "Components" opens the first page of the
+// Components group, the components index.
+const docsHref = links[0]?.href ?? "/";
+const componentsHref = links.find((link) => link.group === "Components")?.href ?? docsHref;
 const onComponents = pathname.startsWith("/docs/components");
 const onDocs = pathname.startsWith("/docs") && !onComponents;
 const iconLook = buttonAttrs({ variant: chromeIdleVariant, size: "icon-sm" });
@@ -74,11 +76,7 @@ const primaryLink =
       {version}
     </a>
     <nav class="ml-2 flex items-center gap-4 max-nav:hidden" aria-label="Primary">
-      <a
-        class={primaryLink}
-        href="/docs/getting-started"
-        aria-current={onDocs ? "true" : undefined}
-      >
+      <a class={primaryLink} href={docsHref} aria-current={onDocs ? "true" : undefined}>
         Docs
       </a>
       <a class={primaryLink} href={componentsHref} aria-current={onComponents ? "true" : undefined}>

@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
-import { buttonAttrs, Popover } from "@kimak/ui-react";
+import { buttonAttrs, Popover, PopoverContent, PopoverTrigger } from "@kimak/ui-react";
 import { chromeIdleVariant } from "../lib/chrome";
 import {
   getServerThemePreference,
@@ -28,7 +28,7 @@ export function ThemePicker() {
 
   return (
     <Popover open={open} onOpenChange={setOpen} align="end">
-      <Popover.Trigger
+      <PopoverTrigger
         {...buttonAttrs({ variant: chromeIdleVariant, size: "icon-sm" })}
         aria-label={`Theme: ${themeLabels[current]}`}
         title="Theme"
@@ -36,8 +36,8 @@ export function ThemePicker() {
         {/* Resolved theme comes from `html.dark`, so the icon never flashes on hydrate. */}
         <Sun className="dark:hidden" aria-hidden="true" />
         <Moon className="hidden dark:inline" aria-hidden="true" />
-      </Popover.Trigger>
-      <Popover.Content aria-label="Theme" className="w-40 p-1">
+      </PopoverTrigger>
+      <PopoverContent aria-label="Theme" className="w-40 p-1">
         <ul className="m-0 flex list-none flex-col p-0">
           {THEME_PREFERENCES.map((preference) => {
             const active = preference === current;
@@ -64,7 +64,7 @@ export function ThemePicker() {
             );
           })}
         </ul>
-      </Popover.Content>
+      </PopoverContent>
     </Popover>
   );
 }

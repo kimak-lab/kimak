@@ -1,23 +1,17 @@
+<!--
+  @component
+  Describes the popover content. While it is rendered, the content's `aria-describedby` points at it.
+-->
 <script lang="ts">
-  import type { Snippet } from "svelte";
-  import { applyCallbackRef, omitRef } from "../dom-props";
-  import { mergeProps } from "../merge-props";
-  import { usePopoverContext } from "./context";
+  import { mergeProps } from "../merge-props.js";
+  import { usePopoverContext } from "./context.js";
+  import type { PopoverDescriptionProps } from "./types.js";
 
-  let {
-    children,
-    as = "p",
-    ...rest
-  }: { children?: Snippet; as?: string } & Record<string, unknown> = $props();
+  let { children, as = "p", ...rest }: PopoverDescriptionProps = $props();
   const { getApi } = usePopoverContext();
-
-  let node = $state<HTMLElement | undefined>();
   const merged = $derived(mergeProps(getApi().getDescriptionProps(), rest));
-  $effect(() => {
-    applyCallbackRef(node ?? null, merged);
-  });
 </script>
 
-<svelte:element this={as} bind:this={node} {...omitRef(merged)}>
+<svelte:element this={as} {...merged}>
   {@render children?.()}
 </svelte:element>

@@ -1,0 +1,115 @@
+---
+title: Native Select
+description: A styled native select with a chevron, for picking one option from a list.
+group: Forms
+---
+
+import { nativeSelectSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import NativeSelectDemo from "../../../components/demos/NativeSelectDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<NativeSelectDemo example="demo" />
+
+## Features
+
+- Renders a native `<select>`, so the browser handles the keyboard, the option list, and touch devices.
+- Becomes the control of the `Field` it is rendered in, with no extra props.
+- Comes in three sizes whose heights match the `Input` sizes of the same name.
+- Binds its value with `v-model` in Vue and `bind:value` in Svelte.
+- Draws its chevron in CSS and keeps the option list readable in dark mode.
+
+## Installation
+
+<Installation component="native-select" />
+
+## Anatomy
+
+<AnatomyCode tree="NativeSelect" />
+
+<SpecAnatomy spec={nativeSelectSpec} />
+
+## Usage
+
+<NativeSelectDemo example="demo" view="code" />
+
+`NativeSelect` renders a `<select>` in a wrapper `<div>`, with the chevron after it. Put plain `<option>` and `<optgroup>` elements inside.
+
+Other attributes, such as `name`, `class`, and listeners, go to the `<select>`. Pass attributes for the wrapper in `rootProps`, for example a width class.
+
+Read and set the value the way your framework does for a native select. In React, pass `value` and `onChange`, or `defaultValue`. In Vue, use `v-model`; it supports `.number` and `multiple`. In Svelte, use `bind:value`.
+
+A select needs a name. Put it in a `Field` with a `FieldLabel`, point a `Label` at it, or give it an `aria-label`.
+
+## Examples
+
+### Sizes
+
+Use `size` to match the select to the controls around it. Omit it for `md`.
+
+<NativeSelectDemo example="sizes" />
+
+`size` writes `data-size` on the wrapper. It replaces the native `size` attribute, which turns a select into a list box; use `multiple` for that.
+
+### Groups
+
+Group related options with `<optgroup>`.
+
+<NativeSelectDemo example="groups" />
+
+### Disabled
+
+Use `disabled` when the choice does not apply right now. A disabled select cannot be focused and is not submitted.
+
+<NativeSelectDemo example="disabled" />
+
+### Invalid
+
+On a standalone select, set `aria-invalid` to mark the choice as wrong. The recipe draws a destructive border and focus ring.
+
+<NativeSelectDemo example="invalid" />
+
+### Inside a field
+
+Put the select in a `Field` to wire it to a label, help text, and an error message. Set the state on the field. Pick "Select a country" to see the error.
+
+<NativeSelectDemo example="field" />
+
+The select takes the id the label points at, `aria-describedby`, `aria-invalid`, and the field's `disabled` and `required`. Its own `disabled` and `required` win over the field's.
+
+<Callout title="No read-only state">
+  A native select cannot be read-only. Inside a `Field` with `readOnly`, it gets `data-readonly` for styling, but the reader can still change it. Use `disabled` when the value must not change, and a hidden input if it must still be submitted.
+</Callout>
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={nativeSelectSpec} />
+
+The select shares its border, surface, focus ring, and invalid style with `Input`. The browser's own arrow is removed and the chevron is drawn over the end of the select. A `multiple` select drops the chevron and grows to show its options.
+
+The wrapper is as wide as the select. To make the select full width, pass a `w-full` class in `rootProps`; to set a fixed width, put the class on the select.
+
+In dark mode the select sets `color-scheme: dark`, so the option list the browser draws matches the page.
+
+To give your own elements the native select look, spread `nativeSelectAttrs()` on the wrapper, `nativeSelectSelectAttrs()` on the `<select>`, and `nativeSelectIconAttrs()` on an empty `<span aria-hidden="true">` after it.
+
+## Accessibility
+
+`NativeSelect` is a native `<select>`, so it is announced as a combo box, or as a list box with `multiple`, and every key works as the browser defines.
+
+Name every select with a visible label: a `FieldLabel` inside a `Field`, or a `Label` with `htmlFor` in React and `for` in Vue and Svelte. An empty first option, such as "Select a country", is not a label.
+
+<SpecAria spec={nativeSelectSpec} />
+
+## API reference
+
+The tables below come from `nativeSelectSpec` in `@kimak/spec`. `NativeSelect` passes its attributes to the `<select>`, not to the wrapper its first block describes; reach the wrapper with `rootProps`.
+
+<SpecApi spec={nativeSelectSpec} />

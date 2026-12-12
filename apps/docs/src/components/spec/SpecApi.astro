@@ -1,0 +1,329 @@
+---
+/**
+ * The API reference of a component, from its spec: the root block (props, events, look props,
+ * and the root part's attributes), then one block per part that has props, `data-*` attributes,
+ * or CSS variables. Parts with nothing to say are left out.
+ */
+import type {
+  ComponentSpec,
+  EventContract,
+  LookContract,
+  PartContract,
+  PropContract,
+} from "@kimak/spec";
+import SpecProse from "./SpecProse.astro";
+import { specCaption, specRowHeader, specTable, specTableWrap } from "../../lib/chrome";
+import {
+  dataAttrs,
+  formatDefault,
+  hostSlot,
+  lookFor,
+  partComponentName,
+  pascalCase,
+  specEvents,
+  specParts,
+  specProps,
+  type DataAttrInfo,
+} from "../../lib/spec";
+
+interface Props {
+  spec: ComponentSpec;
+}
+
+const { spec } = Astro.props;
+
+interface Block {
+  name: string;
+  part?: PartContract;
+  /** The part that takes the component's attributes, when it is not the block's own part. */
+  host?: PartContract;
+  /** The data attributes of that host part. */
+  hostAttrs: DataAttrInfo[];
+  props: [string, PropContract][];
+  events: [string, EventContract][];
+  look: [string, LookContract][];
+  attrs: DataAttrInfo[];
+  cssVars: [string, string][];
+}
+
+function partBlock(slot: string, part: PartContract): Block {
+  return {
+    name: partComponentName(spec, slot),
+    part,
+    props: Object.entries(part.props ?? {}),
+    events: [],
+    look: lookFor(spec, slot),
+    attrs: dataAttrs(spec, slot, part),
+    hostAttrs: [],
+    cssVars: Object.entries(part.cssVars ?? {}),
+  };
+}
+
+const parts = specParts(spec);
+const rootPart = parts.find(([slot]) => slot === "root");
+const root: Block = rootPart
+  ? partBlock(rootPart[0], rootPart[1])
+  : {
+      name: pascalCase(spec.name),
+      props: [],
+      events: [],
+      look: [],
+      attrs: [],
+      hostAttrs: [],
+      cssVars: [],
+    };
+// Root props come first, then props the root part declares itself.
+root.props = [...specProps(spec), ...root.props];
+root.events = specEvents(spec);
+
+// A root component that bundles its host part (a table in its scroll container) documents both
+// parts in one block: there is no separate component for the host part.
+const host = hostSlot(spec);
+const hostPart = host === "root" ? undefined : parts.find(([slot]) => slot === host);
+if (hostPart) {
+  const [slot, part] = hostPart;
+  root.host = part;
+  root.props = [...root.props, ...Object.entries(part.props ?? {})];
+  root.look = [...root.look, ...lookFor(spec, slot)];
+  root.hostAttrs = dataAttrs(spec, slot, part);
+  root.cssVars = [...root.cssVars, ...Object.entries(part.cssVars ?? {})];
+}
+
+const blocks = [
+  root,
+  ...parts
+    .filter(([slot]) => slot !== "root" && slot !== host)
+    .map(([slot, part]) => partBlock(slot, part))
+    .filter(
+      (block) =>
+        block.props.length + block.look.length + block.attrs.length + block.cssVars.length > 0,
+    ),
+];
+
+/** The data attribute tables of a block: its own part's, then the bundled host part's. */
+function attrGroups(block: Block): { tag?: string; attrs: DataAttrInfo[] }[] {
+  return [
+    // Name the element only when the block documents two of them.
+    { tag: block.host ? block.part?.tag : undefined, attrs: block.attrs },
+    { tag: block.host?.tag, attrs: block.hostAttrs },
+  ].filter((group) => group.attrs.length > 0);
+}
+
+const badge =
+  "ml-1.5 rounded-full border border-border px-1.5 py-px align-middle text-[0.7rem] text-muted-foreground";
+const anchor = (name: string) => `api-${name.toLowerCase()}`;
+---
+
+{blocks.map((block) => (
+  <section>
+    <h3 id={anchor(block.name)}>{block.name}</h3>
+    {block.part && block.host ? (
+      <p class="text-[0.9rem] text-muted-foreground">
+        Renders <code>{`<${block.host.tag}>`}</code> inside <code>{`<${block.part.tag}>`}</code> and
+        passes other attributes to the <code>{`<${block.host.tag}>`}</code>.
+      </p>
+    ) : block.part ? (
+      <p class="text-[0.9rem] text-muted-foreground">
+        Renders <code>{`<${block.part.tag}>`}</code> and passes other attributes to it.
+      </p>
+    ) : null}
+
+    {block.props.length > 0 ? (
+      <>
+        <p class={specCaption}>Props</p>
+        <div class={specTableWrap}>
+          <table class={specTable}>
+            <thead>
+              <tr>
+                <th scope="col">Prop</th>
+                <th scope="col">Type</th>
+                <th scope="col">Default</th>
+                <th scope="col">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {block.props.map(([name, prop]) => (
+                <tr>
+                  <th scope="row" class={specRowHeader}>
+                    <code>{name}</code>
+                    {prop.required ? <span class={badge}>required</span> : null}
+                    {prop.controlled ? <span class={badge}>controlled</span> : null}
+                  </th>
+                  <td>
+                    <code>{prop.type}</code>
+                  </td>
+                  <td>
+                    {prop.default !== undefined ? (
+                      <code>{formatDefault(prop.type, prop.default)}</code>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td>
+                    <SpecProse text={prop.description} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ) : null}
+
+    {block.events.length > 0 ? (
+      <>
+        <p class={specCaption}>Events</p>
+        <div class={specTableWrap}>
+          <table class={specTable}>
+            <thead>
+              <tr>
+                <th scope="col">Prop</th>
+                <th scope="col">Payload</th>
+                <th scope="col">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {block.events.map(([name, event]) => (
+                <tr>
+                  <th scope="row" class={specRowHeader}>
+                    <code>{name}</code>
+                  </th>
+                  <td>
+                    <code>{event.payload}</code>
+                  </td>
+                  <td>
+                    <SpecProse text={event.description} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ) : null}
+
+    {block.look.length > 0 ? (
+      <>
+        <p class={specCaption}>Look props</p>
+        <p class="text-[0.9rem] text-muted-foreground">
+          Product sugar only. Each one writes a data attribute for the Tailwind plugin. They are not
+          machine props, so the headless parts do not take them.
+        </p>
+        <div class={specTableWrap}>
+          <table class={specTable}>
+            <thead>
+              <tr>
+                <th scope="col">Prop</th>
+                <th scope="col">Values</th>
+                <th scope="col">Default</th>
+                <th scope="col">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {block.look.map(([name, look]) => (
+                <tr>
+                  <th scope="row" class={specRowHeader}>
+                    <code>{name}</code>
+                  </th>
+                  <td>
+                    <span class="flex flex-wrap gap-1">
+                      {look.values.map((value) => (
+                        <code>{value}</code>
+                      ))}
+                    </span>
+                  </td>
+                  <td>{look.default !== undefined ? <code>{`"${look.default}"`}</code> : "—"}</td>
+                  <td>
+                    <SpecProse text={look.description} />
+                    {look.description.includes(look.attr) ? null : (
+                      <>
+                        {" "}
+                        Writes <code>{look.attr}</code>.
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ) : null}
+
+    {attrGroups(block).map((group) => (
+      <>
+        <p class={specCaption}>
+          Data attributes
+          {group.tag ? (
+            <>
+              {" of "}
+              <code>{`<${group.tag}>`}</code>
+            </>
+          ) : null}
+        </p>
+        <div class={specTableWrap}>
+          <table class={specTable}>
+            <thead>
+              <tr>
+                <th scope="col">Attribute</th>
+                <th scope="col">Values</th>
+              </tr>
+            </thead>
+            <tbody>
+              {group.attrs.map((attr) => (
+                <tr>
+                  <th scope="row" class={specRowHeader}>
+                    <code>{attr.name}</code>
+                  </th>
+                  <td>
+                    {attr.values ? (
+                      <span class="flex flex-wrap gap-1">
+                        {attr.values.map((value) => (
+                          <code>{value}</code>
+                        ))}
+                      </span>
+                    ) : attr.flagOf ? (
+                      <>
+                        Present while <code>{attr.flagOf}</code> is true.
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))}
+
+    {block.cssVars.length > 0 ? (
+      <>
+        <p class={specCaption}>CSS variables</p>
+        <div class={specTableWrap}>
+          <table class={specTable}>
+            <thead>
+              <tr>
+                <th scope="col">Variable</th>
+                <th scope="col">Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {block.cssVars.map(([name, description]) => (
+                <tr>
+                  <th scope="row" class={specRowHeader}>
+                    <code>{name}</code>
+                  </th>
+                  <td>
+                    <SpecProse text={description} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ) : null}
+  </section>
+))}

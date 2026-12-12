@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Button } from "../button";
+import { Button } from "../button/index.js";
 import {
   ButtonGroup,
   ButtonGroupSeparator,
@@ -8,7 +8,7 @@ import {
   buttonGroupAttrs,
   buttonGroupSeparatorAttrs,
   buttonGroupTextAttrs,
-} from "./index";
+} from "./index.js";
 
 describe("ButtonGroup", () => {
   it("emits group anatomy and merges className", () => {

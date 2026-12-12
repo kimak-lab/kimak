@@ -1,0 +1,124 @@
+---
+title: Input
+description: A native text input that wires itself to the field around it.
+group: Forms
+---
+
+import { inputSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Installation from "../../../components/Installation.astro";
+import InputDemo from "../../../components/demos/InputDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<InputDemo example="demo" />
+
+## Features
+
+- Renders a native `<input>`, so every `type`, autofill, and form behavior works as usual.
+- Becomes the control of the `Field` it is rendered in, with no extra props.
+- Comes in three sizes whose heights match the `Button` sizes of the same name.
+- Binds its value with `v-model` in Vue and `bind:value` in Svelte.
+- Styles focus, invalid, disabled, placeholder, and the file picker with the Tailwind plugin.
+
+## Installation
+
+<Installation component="input" />
+
+## Anatomy
+
+<AnatomyCode tree="Input" />
+
+<SpecAnatomy spec={inputSpec} />
+
+## Usage
+
+<InputDemo example="demo" view="code" />
+
+`Input` renders a native `<input>` and passes every attribute to it. Use it as you would use the element: `type`, `name`, `placeholder`, `autocomplete`, and so on.
+
+Read and set the value the way your framework does for a native input. In React, pass `value` and `onChange`, or `defaultValue`. In Vue, use `v-model`; it supports `.trim` and `.number`. In Svelte, use `bind:value`.
+
+An input needs a name. Put it in a `Field` with a `FieldLabel`, point a `Label` at it, or, when there is no room for visible text, give it an `aria-label`.
+
+## Examples
+
+### Sizes
+
+Use `size` to match the input to the controls around it. Omit it for `md`.
+
+<InputDemo example="sizes" />
+
+`size` writes `data-size`. It replaces the native `size` attribute, which sets a width in characters; set the width in CSS instead.
+
+### Types
+
+`type` works as on any native input. The recipe styles the file picker button to match the input.
+
+<InputDemo example="types" />
+
+Set `autocomplete` on inputs that hold personal data, such as `email`, `name`, or `current-password`. It lets the browser and password managers fill them in.
+
+### Disabled
+
+Use `disabled` when the input does not apply right now. A disabled input cannot be focused and is not submitted.
+
+<InputDemo example="disabled" />
+
+### Invalid
+
+On a standalone input, set `aria-invalid` to mark a value as wrong. The recipe draws a destructive border and focus ring.
+
+<InputDemo example="invalid" />
+
+A color change alone does not tell the reader what is wrong. Put the input in a `Field` and use `invalid` with a `FieldError`, as in the next example.
+
+### Inside a field
+
+Put the input in a `Field` to wire it to a label, help text, and an error message. Set the state on the field. The input picks it up.
+
+<InputDemo example="field" />
+
+The input takes the id the label points at, `aria-describedby`, `aria-invalid`, and the field's `disabled`, `required`, and `readOnly`. Its own `disabled`, `required`, and `readOnly` win over the field's. See [Field](/docs/components/field) for every option.
+
+An `id` you give the input stays, and the field's label points at it.
+
+### With a button
+
+Put the input in a `ButtonGroup` to attach an action to it. The input grows to fill the row, and its height matches a button of the same size.
+
+<InputDemo example="button" />
+
+## Styling
+
+The Tailwind plugin styles the part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={inputSpec} />
+
+The state data attributes appear only inside a `Field`. The invalid style applies on `[aria-invalid="true"]` or `[data-invalid]`, and the disabled style on `:disabled` or `[data-disabled]`, so a standalone input and one in a field look the same.
+
+The input is full width. Set a width or a `max-width` on it, or on its container.
+
+Below the `md` breakpoint the text is `1rem`, so iOS Safari does not zoom into the input on focus.
+
+To give your own element the input look, spread `inputAttrs()` onto it.
+
+## Accessibility
+
+`Input` is a native `<input>`, so it is announced with the role of its `type`, and every keyboard behavior is the browser's.
+
+Name every input with a visible label: a `FieldLabel` inside a `Field`, or a `Label` with `htmlFor` in React and `for` in Vue and Svelte. A placeholder is not a label.
+
+Inside a `Field`, the field wires the label, the description, the error, and the invalid state for you. Standalone, set `aria-invalid` yourself, and link an error message with `aria-describedby`.
+
+<SpecAria spec={inputSpec} />
+
+## API reference
+
+The table below comes from `inputSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue. The Svelte `Input` has no `as`; it always renders an `<input>`. Reach its node with `{@attach}`.
+
+In React, `Input` is a client component, because it reads the field around it. You can render it from a Server Component, but you cannot pass it event handlers from there. Render it from a client component to handle `onChange`.
+
+<SpecApi spec={inputSpec} />

@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
-import { mergeProps } from "./merge-props";
-import { Primitive } from "./primitive";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { mergeProps, Primitive } from "./index.js";
 
 describe("render / mergeProps", () => {
   it("forwards trigger props onto a consumer button without an extra wrapper", async () => {
@@ -44,5 +44,57 @@ describe("render / mergeProps", () => {
   it("composes refs and className", () => {
     const merged = mergeProps({ className: "a", ref: () => undefined }, { className: "b" });
     expect(merged.className).toBe("a b");
+  });
+
+  it("renders an arbitrary intrinsic element", () => {
+    render(
+      <Primitive.section aria-label="Settings" data-slot="panel">
+        Body
+      </Primitive.section>,
+    );
+    const host = screen.getByRole("region", { name: "Settings" });
+    expect(host.tagName).toBe("SECTION");
+    expect(host).toHaveAttribute("data-slot", "panel");
+    expect(Primitive.section).toBe(Primitive.section);
+  });
+
+  it("merges an arbitrary element passed as render", () => {
+    render(
+      <Primitive.article
+        className="part"
+        data-slot="panel"
+        render={<aside className="consumer" data-testid="host" />}
+      >
+        Body
+      </Primitive.article>,
+    );
+    const host = screen.getByTestId("host");
+    expect(host.tagName).toBe("ASIDE");
+    expect(host).toHaveClass("part", "consumer");
+    expect(host).toHaveAttribute("data-slot", "panel");
+    expect(host).toHaveTextContent("Body");
+  });
+
+  it("does not re-attach composed refs when it re-renders", async () => {
+    const user = userEvent.setup();
+    const partRef = vi.fn();
+    const consumerRef = vi.fn();
+    function Counter() {
+      const [count, setCount] = useState(0);
+      return (
+        <Primitive.button
+          ref={partRef}
+          render={<button type="button" ref={consumerRef} />}
+          onClick={() => setCount((current) => current + 1)}
+        >
+          Count {count}
+        </Primitive.button>
+      );
+    }
+    render(<Counter />);
+    await user.click(screen.getByRole("button", { name: "Count 0" }));
+    const host = screen.getByRole("button", { name: "Count 1" });
+    expect(partRef.mock.calls).toEqual([[host]]);
+    expect(consumerRef.mock.calls).toEqual([[host]]);
   });
 });

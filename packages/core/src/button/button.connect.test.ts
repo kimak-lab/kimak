@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { buttonSpec } from "@kimak/spec";
-import { identityPropTypes } from "../normalize";
-import { dataAttrKeys, expectedDataAttrKeys, machineParts } from "../spec-contract";
-import { connectButton } from "./button.connect";
-import { createButtonMachine } from "./button.machine";
+import { identityPropTypes } from "../normalize.js";
+import { expectConnectContract } from "@kimak/test-utils";
+import { connectButton } from "./button.connect.js";
+import { createButtonMachine } from "./button.machine.js";
 
 function api(props: Parameters<typeof createButtonMachine>[0] = { id: "btn" }) {
   const service = createButtonMachine(props);
@@ -31,21 +31,10 @@ describe("button connect", () => {
       disabled: true,
       loading: true,
     });
-    const propsBySlot = {
+    expectConnectContract(buttonSpec, {
       root: current().getRootProps(),
       indicator: current().getIndicatorProps(),
-    };
-
-    for (const [slot, part] of machineParts(buttonSpec.parts)) {
-      const props = propsBySlot[slot as keyof typeof propsBySlot];
-      expect(dataAttrKeys(props)).toEqual(expectedDataAttrKeys(part));
-      if (part.role) {
-        expect(props.role).toBe(part.role);
-      }
-      for (const attr of part.ariaAttrs ?? []) {
-        expect(props).toHaveProperty(attr);
-      }
-    }
+    });
   });
 
   it("fires onPress from press() and click", () => {

@@ -1,0 +1,187 @@
+---
+title: Checkbox
+description: Turns an option on or off, and submits with a form like a native checkbox.
+group: Forms
+---
+
+import { checkboxSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Installation from "../../../components/Installation.astro";
+import CheckboxDemo from "../../../components/demos/CheckboxDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<CheckboxDemo example="demo" />
+
+## Features
+
+- Toggles on click, on Space, and on a click on its label. Enter does nothing, as the WAI-ARIA checkbox pattern requires.
+- Shows a third, indeterminate state for a partial selection, announced as "mixed".
+- Submits, resets, and validates with its form through a hidden native input, and fires native `change` events for form libraries.
+- Becomes the control of the `Field` it is rendered in, with no extra props.
+- Works controlled or uncontrolled: `checked` and `onCheckedChange` in React, `v-model:checked` in Vue, `bind:checked` in Svelte.
+- Supports a read-only state that stays focusable and submitted.
+
+## Installation
+
+<Installation component="checkbox" />
+
+## Anatomy
+
+<AnatomyCode tree={["CheckboxRoot", ["CheckboxIndicator"]]} />
+
+`Checkbox` renders this tree for you: the root with the indicator inside. The root also renders the hidden input, right after itself. The hidden input is not a component; you reach it through the root.
+
+<SpecAnatomy spec={checkboxSpec} />
+
+## Usage
+
+<CheckboxDemo example="demo" view="code" />
+
+`Checkbox` renders a `<button>` with `role="checkbox"`. It takes focus, toggles, and is the element a label names. Other attributes, such as `aria-label`, go to it.
+
+The indicator is the mark inside the button. It is rendered only while the checkbox is checked or indeterminate. Leave it empty, and the Tailwind recipe draws a check or a dash. Children of `Checkbox` go into the indicator and replace the mark.
+
+The hidden input comes right after the button. It carries the form value. Give the checkbox a `name` to submit it. `value` sets what is submitted while it is checked, `"on"` by default.
+
+Set the starting state with `defaultChecked`: `true`, `false`, or `"indeterminate"`. To own the state yourself, see [Controlled](#controlled).
+
+## Examples
+
+### Label
+
+Wrap the checkbox in a `Label`, as in the demo above, when the text comes right after it. You need no id, and a click on the text toggles the checkbox.
+
+To place the label elsewhere, give the checkbox an `id` and point the label at it with `htmlFor` in React, or `for` in Vue and Svelte. Generate the id with `useId()` in React and Vue, or `$props.id()` in Svelte.
+
+<CheckboxDemo example="label" />
+
+The `id` lands on the button, so `id="terms"` renders `id="terms"`. The ids of the other parts are derived from it.
+
+### Controlled
+
+Control the state when other code reads it or changes it. Pass `checked` and `onCheckedChange` in React, use `v-model:checked` in Vue, or `bind:checked` in Svelte.
+
+<CheckboxDemo example="controlled" />
+
+The state is `true`, `false`, or `"indeterminate"`, so type it as `CheckboxCheckedState`, which the package exports. A user toggle always lands on `true` or `false`.
+
+`onCheckedChange` fires on every request for a new state: a user toggle, a call to `setChecked` from `useCheckbox()`, and a form reset that changes the state. A controlled checkbox shows what you pass. If you do not update your state, the checkbox does not change.
+
+### Indeterminate
+
+Use the indeterminate state for a checkbox that stands for a group, when only some of the group is checked. Set it through `checked` or `defaultChecked`.
+
+<CheckboxDemo example="indeterminate" />
+
+The state of "All channels" is computed from the list: checked when every channel is, indeterminate when some are, unchecked when none are. Checking it selects every channel. Unchecking it clears them.
+
+The user cannot make a checkbox indeterminate. A click on an indeterminate checkbox checks it, and a click on a checked one unchecks it. An indeterminate checkbox submits nothing, as a native one does.
+
+### Disabled and read-only
+
+Use `disabled` when the option does not apply right now. The checkbox leaves the tab order, ignores the pointer and the keyboard, and is not submitted.
+
+Use `readOnly` when the reader may see the value but not change it, such as a setting only an administrator can change. The checkbox stays focusable and is announced as read-only. Clicks, Space, and clicks on its label do nothing. It is still submitted and validated with its form.
+
+<CheckboxDemo example="states" />
+
+Read-only stops the user, not your code. A new `checked`, a call to `setChecked`, and a form reset still change the checkbox.
+
+### Form
+
+Put the checkbox in a `<form>` and give it a `name`. It takes part in the form like a native checkbox.
+
+<CheckboxDemo example="form" />
+
+- While checked, the form submits `value` under `name`. While unchecked or indeterminate, it submits nothing.
+- `required` blocks the submit while the checkbox is not checked, and focus moves to the checkbox.
+- A reset restores the state the checkbox started with, and reports it through `onCheckedChange`.
+- A user toggle fires bubbling `input` and `change` events on the hidden input, so form listeners see it. Changes from your code and from a reset fire no events.
+
+For a checkbox outside its form, set `form` to the form's id. To hand the hidden input to a form library, such as the `ref` and `onChange` from `register()`, pass them in `hiddenInputProps`.
+
+### Inside a field
+
+Put the checkbox in a `Field` to wire it to a label, help text, and an error message. Use `orientation="horizontal"` to place the checkbox beside its text.
+
+<CheckboxDemo example="field" />
+
+The `FieldLabel` names the checkbox and a click on the label toggles it. The label points at the `id` you give the checkbox, or at the field's control id when it has none. It is described by the `FieldDescription` and, while the field is invalid, by the `FieldError`. It inherits `disabled`, `invalid`, `required`, and `readOnly` from the field. Its own props win.
+
+`FieldContent` stacks the label, the description, and the error in one column beside the checkbox. The recipe aligns the checkbox with the first line of text. See [Field](/docs/components/field) for validation.
+
+### Custom indicator
+
+Pass an icon as the children of `Checkbox` to replace the drawn check and dash. The recipe sizes an `svg` in the indicator to `0.875rem`.
+
+<CheckboxDemo example="indicator" />
+
+The indicator shows the same children while checked and while indeterminate. To show a different icon per state, read the state. When you control it, use your own state, as in the example. Otherwise, call `useCheckbox()` in a component you render inside the checkbox; it returns `checked`.
+
+The indicator is `aria-hidden`, so the icon needs no label.
+
+### Parts
+
+Use `CheckboxRoot` and `CheckboxIndicator` when the button holds more than the mark, such as a chip with its text inside. `Checkbox` is these two parts with nothing in between. Both come from the same package.
+
+<CheckboxDemo example="parts" />
+
+The text inside the button is the checkbox's name, so the chips need no label. The utility classes replace the recipe's size, shape, and colors: utilities win over the recipes.
+
+Pass `forceMount` to `CheckboxIndicator`, or `indicatorProps={{ forceMount: true }}` to `Checkbox`, to keep the indicator rendered while unchecked. Use it for an exit animation, or for an icon that draws every state itself.
+
+## Styling
+
+The Tailwind plugin styles the root and the indicator. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={checkboxSpec} />
+
+The root and the indicator carry the same `data-state` and the four state flags, `data-invalid`, `data-disabled`, `data-required`, and `data-readonly`, inside a `Field` or not.
+
+The recipe draws the check and the dash only while the indicator is empty. The check keeps its shape in right-to-left text. The recipe has no motion: the mark appears and disappears at once. The indicator stays mounted until an exit animation you add has finished.
+
+The recipe styles a read-only checkbox like an enabled one. Select `[data-readonly]` to show the difference.
+
+A `Label` has no state, so it does not dim next to a disabled checkbox. A `FieldLabel` does, because it gets `data-disabled` from its field.
+
+## Accessibility
+
+The root is a native `<button>` with `role="checkbox"`. Its `aria-checked` is `true`, `false`, or `mixed`, so the state is announced, not read from the mark.
+
+Give every checkbox a label. There are three ways, and all of them toggle the checkbox once on a click on the label:
+
+- Wrap the checkbox in a `<label>` or a `Label`.
+- Point a `<label for>` at the checkbox's `id`.
+- Put the checkbox in a `Field` with a `FieldLabel`.
+
+This works because the button is the first labelable element in a wrapping label, and the hidden input after it has no id. When there is no room for visible text, use `aria-label`.
+
+Space toggles the checkbox. Enter does nothing: the root is a `<button>`, which would treat Enter as a click, and the WAI-ARIA checkbox pattern reserves that key. Enter does not submit the form either.
+
+For a group of checkboxes, name the group too: a `<fieldset>` with a `<legend>`, or `role="group"` with `aria-labelledby`. Say in the label text when a checkbox is required, and write error text that tells the reader what to do.
+
+<SpecKeyboard spec={checkboxSpec} />
+
+<SpecAria spec={checkboxSpec} />
+
+## API reference
+
+The tables below come from `checkboxSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The root also takes `hiddenInputProps`, and `Checkbox` takes `indicatorProps`.
+
+A few limits apply in every framework:
+
+- Keep the root a `<button>`. With `render` in React, render a `<button>`. Another tag through `as` loses native focus, Space activation, `disabled`, and activation by a label.
+- The hidden input is not a component. Reach it through `hiddenInputProps`: a `ref`, and listeners such as `onChange` in React and Vue, or `onchange` in Svelte. Its `type` and its checked state belong to the checkbox.
+- `useCheckbox()` returns the checkbox api: `checked`, `setChecked`, `toggle`, and the state flags. In Vue and Svelte it returns a getter, so reads stay reactive.
+
+Some limits are framework-specific:
+
+- In React, `Checkbox` is a client component. From a Server Component, use the flat names (`CheckboxRoot`): the static members (`Checkbox.Root`) exist only in client code.
+- In Vue, the root renders two elements, so a template `ref` on it receives the component instance, not the button.
+- In Svelte, `checked` without `bind:` is only the starting value: the checkbox changes it on a click, as with any bindable prop. To keep the state in the parent, use `bind:checked`, or a function binding (`bind:checked={() => value, (next) => …}`) to decide on each change.
+
+<SpecApi spec={checkboxSpec} />

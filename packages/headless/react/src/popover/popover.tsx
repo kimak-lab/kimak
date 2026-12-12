@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useId,
-  useLayoutEffect,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import {
   connectPopover,
   createPopoverMachine,
@@ -16,41 +9,51 @@ import {
   type PopoverProps as CorePopoverProps,
   type PopoverService,
 } from "@kimak/core";
-import { mergeProps } from "../merge-props";
-import { normalizeProps, type ReactPropTypes } from "../normalize-props";
-import { Presence } from "../presence";
-import { Primitive } from "../primitive";
-import { useDirection } from "../direction";
-import { useMachine } from "../use-machine";
-import type { WithRender } from "../use-render";
+import { createServiceContext } from "../create-service-context.js";
+import { useDirection } from "../direction.js";
+import { normalizeProps, type ReactPropTypes } from "../normalize-props.js";
+import { Primitive } from "../primitive.js";
+import { useMachine } from "../use-machine.js";
+import { useMergedProps } from "../use-merged-props.js";
+import { usePresence } from "../use-presence.js";
+import type { WithRender } from "../use-render.js";
+import { useSnapshot } from "../use-snapshot.js";
+import { useTrackWhile } from "../use-track-while.js";
 
-type ReactPopoverApi = PopoverApi<ReactPropTypes>;
+const [PopoverServiceContext, usePopoverService] = createServiceContext<PopoverService>("Popover");
 
-interface PopoverContextValue {
-  api: ReactPopoverApi;
-  service: PopoverService;
+function usePopoverApi(service: PopoverService): PopoverApi<ReactPropTypes> {
+  useSnapshot(service);
+  return connectPopover(service, normalizeProps);
 }
 
-const PopoverContext = createContext<PopoverContextValue | null>(null);
-
-function usePopoverContext(): PopoverContextValue {
-  const value = useContext(PopoverContext);
-  if (!value) {
-    throw new Error("[kimak] Popover parts must be wrapped in Popover.Root");
-  }
-  return value;
+/**
+ * Returns the api of the nearest {@link PopoverRoot} (`open`, `setOpen`, `side`, `align`, and
+ * the part prop getters) and re-renders the caller when it changes.
+ *
+ * @example
+ * ```tsx
+ * function Choice() {
+ *   const popover = usePopover();
+ *   return <button onClick={() => popover.setOpen(false)}>Pick</button>;
+ * }
+ * ```
+ */
+export function usePopover(): PopoverApi<ReactPropTypes> {
+  return usePopoverApi(usePopoverService());
 }
 
-/** Read the popover api from inside `Popover.Root` (e.g. to close from custom content). */
-export function usePopover(): ReactPopoverApi {
-  return usePopoverContext().api;
-}
-
+/** Props of {@link PopoverRoot}: the popover machine props and the parts. */
 export interface PopoverRootProps extends CorePopoverProps {
+  /** The popover parts. */
   children?: ReactNode;
 }
 
-function Root({ children, id, dir, ...props }: PopoverRootProps) {
+/**
+ * Runs the popover machine and provides it to the parts. Renders no DOM and does not
+ * re-render when the popover opens or closes; the parts do.
+ */
+export function PopoverRoot({ children, id, dir, ...props }: PopoverRootProps) {
   const reactId = useId();
   const resolvedDir = useDirection(dir);
   const service = useMachine(createPopoverMachine, {
@@ -58,80 +61,98 @@ function Root({ children, id, dir, ...props }: PopoverRootProps) {
     dir: resolvedDir,
     id: id ?? reactId,
   });
-  const api = connectPopover(service, normalizeProps);
 
-  return <PopoverContext.Provider value={{ api, service }}>{children}</PopoverContext.Provider>;
+  return <PopoverServiceContext value={service}>{children}</PopoverServiceContext>;
 }
 
+/** Props of {@link PopoverTrigger}: the native `<button>` attributes and `render`. */
 export type PopoverTriggerProps = WithRender<Omit<ComponentProps<"button">, "type">>;
 
-function Trigger({ render, ...props }: PopoverTriggerProps) {
-  const { api } = usePopoverContext();
-  return <Primitive.button render={render} {...mergeProps(api.getTriggerProps(), props)} />;
+/** Renders the `<button>` that toggles the popover and anchors its position. */
+export function PopoverTrigger({ render, ...props }: PopoverTriggerProps) {
+  const api = usePopoverApi(usePopoverService());
+  const triggerProps = useMergedProps(api.getTriggerProps(), props);
+  return <Primitive.button render={render} {...triggerProps} />;
 }
 
+/** Props of {@link PopoverPositioner}: the native `<div>` attributes, `render`, and `forceMount`. */
 export type PopoverPositionerProps = WithRender<ComponentProps<"div">> & {
-  /** Keep the positioner and content mounted while closed. */
+  /**
+   * Keeps the positioner and its content mounted while closed.
+   *
+   * @default false
+   */
   forceMount?: boolean;
 };
 
-function Positioner({ render, forceMount, ...props }: PopoverPositionerProps) {
-  const { api, service } = usePopoverContext();
-  const open = api.open;
+/**
+ * Renders the fixed-position `<div>` that places the content next to the trigger. While open it
+ * runs the popover effects (positioning, dismissal, focus); it stays mounted while closing until
+ * the exit animations of its subtree finish.
+ */
+export function PopoverPositioner({ render, forceMount, ...props }: PopoverPositionerProps) {
+  const service = usePopoverService();
+  const api = usePopoverApi(service);
+  const presence = usePresence(api.open, { forceMount });
+  const positionerProps = useMergedProps(api.getPositionerProps(), props, { ref: presence.ref });
 
-  useLayoutEffect(() => {
-    if (!open) return undefined;
-    return trackPopover(service);
-  }, [open, service]);
+  // Effects run while open only. During the exit animation the popover is already closed, so
+  // focus has returned and outside clicks are no longer intercepted.
+  useTrackWhile(api.open, service, trackPopover);
 
-  return (
-    <Presence present={open} forceMount={forceMount}>
-      <Primitive.div render={render} {...mergeProps(api.getPositionerProps(), props)} />
-    </Presence>
-  );
+  if (!presence.mounted) return null;
+  return <Primitive.div render={render} {...positionerProps} />;
 }
 
+/** Props of {@link PopoverContent}: the native `<div>` attributes, `render`, and `forceMount`. */
 export type PopoverContentProps = WithRender<ComponentProps<"div">> & {
-  /** Keep the content mounted while closed. */
+  /**
+   * Keeps the content mounted while closed.
+   *
+   * @default false
+   */
   forceMount?: boolean;
 };
 
-function Content({ render, forceMount, ...props }: PopoverContentProps) {
-  const { api } = usePopoverContext();
-  return (
-    <Presence present={api.open} forceMount={forceMount}>
-      <Primitive.div render={render} {...mergeProps(api.getContentProps(), props)} />
-    </Presence>
-  );
+/**
+ * Renders the `role="dialog"` panel, labelled by {@link PopoverTitle} and described by
+ * {@link PopoverDescription}. It stays mounted while closing until its exit animation finishes.
+ */
+export function PopoverContent({ render, forceMount, ...props }: PopoverContentProps) {
+  const api = usePopoverApi(usePopoverService());
+  const presence = usePresence(api.open, { forceMount });
+  const contentProps = useMergedProps(api.getContentProps(), props, { ref: presence.ref });
+
+  if (!presence.mounted) return null;
+  return <Primitive.div render={render} {...contentProps} />;
 }
 
+/** Props of {@link PopoverTitle}: the native `<h2>` attributes and `render`. */
 export type PopoverTitleProps = WithRender<ComponentProps<"h2">>;
 
-function Title({ render, ...props }: PopoverTitleProps) {
-  const { api } = usePopoverContext();
-  return <Primitive.h2 render={render} {...mergeProps(api.getTitleProps(), props)} />;
+/** Renders the `<h2>` that names the content (`aria-labelledby`). */
+export function PopoverTitle({ render, ...props }: PopoverTitleProps) {
+  const api = usePopoverApi(usePopoverService());
+  const titleProps = useMergedProps(api.getTitleProps(), props);
+  return <Primitive.h2 render={render} {...titleProps} />;
 }
 
+/** Props of {@link PopoverDescription}: the native `<p>` attributes and `render`. */
 export type PopoverDescriptionProps = WithRender<ComponentProps<"p">>;
 
-function Description({ render, ...props }: PopoverDescriptionProps) {
-  const { api } = usePopoverContext();
-  return <Primitive.p render={render} {...mergeProps(api.getDescriptionProps(), props)} />;
+/** Renders the `<p>` that describes the content (`aria-describedby`). */
+export function PopoverDescription({ render, ...props }: PopoverDescriptionProps) {
+  const api = usePopoverApi(usePopoverService());
+  const descriptionProps = useMergedProps(api.getDescriptionProps(), props);
+  return <Primitive.p render={render} {...descriptionProps} />;
 }
 
+/** Props of {@link PopoverClose}: the native `<button>` attributes and `render`. */
 export type PopoverCloseProps = WithRender<Omit<ComponentProps<"button">, "type">>;
 
-function Close({ render, ...props }: PopoverCloseProps) {
-  const { api } = usePopoverContext();
-  return <Primitive.button render={render} {...mergeProps(api.getCloseProps(), props)} />;
+/** Renders a `<button>` inside the content that closes the popover and returns focus. */
+export function PopoverClose({ render, ...props }: PopoverCloseProps) {
+  const api = usePopoverApi(usePopoverService());
+  const closeProps = useMergedProps(api.getCloseProps(), props);
+  return <Primitive.button render={render} {...closeProps} />;
 }
-
-export const Popover = {
-  Root,
-  Trigger,
-  Positioner,
-  Content,
-  Title,
-  Description,
-  Close,
-};

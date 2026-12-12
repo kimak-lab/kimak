@@ -1,4 +1,4 @@
-import type { Direction } from "../types";
+import type { Direction } from "../types.js";
 
 export function getDirection(dir?: Direction, fallback: Direction = "ltr"): Direction {
   return dir ?? fallback;

@@ -1,32 +1,17 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
-import { buttonSpec, type KeyCode } from "@kimak/spec";
+import { buttonSpec } from "@kimak/spec";
+import { expectNoAxeViolations, press } from "@kimak/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import Example from "./example.svelte";
-import FormExample from "./form-example.svelte";
-
-async function press(user: ReturnType<typeof userEvent.setup>, code: KeyCode) {
-  switch (code) {
-    case "Space":
-      await user.keyboard(" ");
-      return;
-    case "Enter":
-      await user.keyboard("{Enter}");
-      return;
-    case "Escape":
-      await user.keyboard("{Escape}");
-      return;
-    case "Tab":
-      await user.keyboard("{Tab}");
-      return;
-    default: {
-      const exhaustive: never = code;
-      throw new Error(`Unhandled key ${exhaustive}`);
-    }
-  }
-}
+import Example from "./__fixtures__/example.svelte";
+import FormExample from "./__fixtures__/form-example.svelte";
+import { Button, ButtonIndicator, ButtonRoot } from "./index.js";
 
 describe("Button", () => {
+  it("exposes each part as a flat export and a namespace member", () => {
+    expect(Button).toEqual({ Root: ButtonRoot, Indicator: ButtonIndicator });
+  });
+
   it("exposes root anatomy and fires onPress on click", async () => {
     const user = userEvent.setup();
     const onPress = vi.fn();
@@ -83,7 +68,7 @@ describe("Button", () => {
     const onPress = vi.fn();
     render(Example, { onPress });
     screen.getByRole("button", { name: "Save" }).focus();
-    await press(user, binding.code);
+    await press(user, binding);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
@@ -122,5 +107,10 @@ describe("Button", () => {
     expect(root).not.toHaveAttribute("type");
     expect(root).not.toHaveAttribute("disabled");
     expect(document.querySelector("button")).toBeNull();
+  });
+
+  it("has no axe violations", async () => {
+    const { container } = render(Example);
+    await expectNoAxeViolations(container);
   });
 });

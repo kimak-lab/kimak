@@ -1,57 +1,62 @@
 ---
+/**
+ * An install command with pnpm / npm tabs and a copy button. Pass a list for the same packages
+ * everywhere, or one list per framework to follow the framework picker (the toolbar then shows
+ * the framework toggle too).
+ */
 import { buttonAttrs, buttonGroupAttrs } from "@kimak/ui-react";
-import { chromeIdleVariant, chromeToggleVariant } from "../lib/chrome";
+import CopyButton from "./CopyButton.astro";
+import FrameworkToggle from "./FrameworkToggle.astro";
+import { chromeToggleVariant } from "../lib/chrome";
+import { FRAMEWORKS, type Framework } from "../lib/framework";
 
 interface Props {
-  packages: string[];
+  packages: readonly string[] | Readonly<Record<Framework, readonly string[]>>;
 }
 
 const { packages } = Astro.props;
-const command = packages.join(" ");
-const snippets = {
-  pnpm: `pnpm add ${command}`,
-  npm: `npm install ${command}`,
-} as const;
-const groupLook = buttonGroupAttrs();
-const copyLook = buttonAttrs({ variant: chromeIdleVariant, size: "sm" });
+const managers = ["pnpm", "npm"] as const;
+const commands = { pnpm: "pnpm add", npm: "npm install" } as const;
+const perFramework = !Array.isArray(packages);
+// One row per framework when the packages differ, else a single row without `data-fw`.
+const rows: { framework?: Framework; list: readonly string[] }[] = Array.isArray(packages)
+  ? [{ list: packages }]
+  : FRAMEWORKS.map((framework) => ({
+      framework,
+      list: (packages as Record<Framework, readonly string[]>)[framework],
+    }));
 ---
 
 <div
   class="my-6 overflow-hidden rounded-[calc(var(--radius)+0.25rem)] border border-border bg-docs-code"
   data-pkg
+  data-copy-root
 >
   <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-[0.55rem]">
-    <div {...groupLook} role="group" aria-label="Package manager">
-      <button
-        type="button"
-        {...buttonAttrs({ variant: chromeToggleVariant(true), size: "sm" })}
-        data-pkg-tab="pnpm"
-        aria-pressed="true"
-      >
-        pnpm
-      </button>
-      <button
-        type="button"
-        {...buttonAttrs({ variant: chromeToggleVariant(false), size: "sm" })}
-        data-pkg-tab="npm"
-        aria-pressed="false"
-      >
-        npm
-      </button>
+    <div {...buttonGroupAttrs()} role="group" aria-label="Package manager">
+      {managers.map((manager, index) => (
+        <button
+          type="button"
+          {...buttonAttrs({ variant: chromeToggleVariant(index === 0), size: "sm" })}
+          data-pkg-tab={manager}
+          aria-pressed={index === 0 ? "true" : "false"}
+        >
+          {manager}
+        </button>
+      ))}
     </div>
-    <button type="button" {...copyLook} data-copy-code>
-      Copy
-    </button>
+    <div class="flex flex-wrap items-center gap-[0.45rem]">
+      {perFramework ? <FrameworkToggle /> : null}
+      <CopyButton />
+    </div>
   </div>
-  <pre
-    class="m-0 overflow-auto border-t border-border px-[1.1rem] py-4 text-[0.85rem]"
-    data-pkg-panel="pnpm"
-    data-snippet={snippets.pnpm}
-  ><code>{snippets.pnpm}</code></pre>
-  <pre
-    class="m-0 overflow-auto border-t border-border px-[1.1rem] py-4 text-[0.85rem]"
-    data-pkg-panel="npm"
-    data-snippet={snippets.npm}
-    hidden
-  ><code>{snippets.npm}</code></pre>
+  {managers.map((manager, index) =>
+    rows.map(({ framework, list }) => <pre
+      class="m-0 overflow-auto px-[1.1rem] py-4 text-[0.85rem]"
+      data-pkg-panel={manager}
+      data-code
+      data-fw={framework}
+      hidden={index !== 0}
+    ><code>{`${commands[manager]} ${list.join(" ")}`}</code></pre>),
+  )}
 </div>

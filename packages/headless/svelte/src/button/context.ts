@@ -1,6 +1,12 @@
 import type { ButtonApi } from "@kimak/core";
-import type { SveltePropTypes } from "../normalize-props";
+import { createContext } from "../context.js";
+import type { SveltePropTypes } from "../normalize-props.js";
 
-export type GetButtonApi = () => ButtonApi<SveltePropTypes>;
+/** What `ButtonRoot` provides to its parts. */
+export interface ButtonContextValue {
+  /** Returns the current button api. Reactive: read it inside `$derived` or markup. */
+  getApi: () => ButtonApi<SveltePropTypes>;
+}
 
-export const BUTTON_KEY = Symbol("kimak-button");
+/** Reads and provides the context of the closest `ButtonRoot`. */
+export const [useButtonContext, provideButtonContext] = createContext<ButtonContextValue>("Button");

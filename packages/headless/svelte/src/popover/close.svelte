@@ -1,23 +1,19 @@
+<!--
+  @component
+  A button that closes the popover and returns focus to the trigger.
+-->
 <script lang="ts">
-  import type { Snippet } from "svelte";
-  import { applyCallbackRef, omitRef } from "../dom-props";
-  import { mergeProps } from "../merge-props";
-  import { usePopoverContext } from "./context";
+  import { omitNativeButtonAttrs } from "@kimak/core";
+  import { mergeProps } from "../merge-props.js";
+  import { usePopoverContext } from "./context.js";
+  import type { PopoverCloseProps } from "./types.js";
 
-  let {
-    children,
-    as = "button",
-    ...rest
-  }: { children?: Snippet; as?: string } & Record<string, unknown> = $props();
+  let { children, as = "button", ...rest }: PopoverCloseProps = $props();
   const { getApi } = usePopoverContext();
-
-  let node = $state<HTMLElement | undefined>();
   const merged = $derived(mergeProps(getApi().getCloseProps(), rest));
-  $effect(() => {
-    applyCallbackRef(node ?? null, merged);
-  });
+  const host = $derived(as === "button" ? merged : omitNativeButtonAttrs(merged));
 </script>
 
-<svelte:element this={as} bind:this={node} {...omitRef(merged)}>
+<svelte:element this={as} {...host}>
   {@render children?.()}
 </svelte:element>

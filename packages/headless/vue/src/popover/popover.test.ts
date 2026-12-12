@@ -1,20 +1,35 @@
 import { mount } from "@vue/test-utils";
 import userEvent from "@testing-library/user-event";
-import { popoverSpec, type KeyCode } from "@kimak/spec";
-import { defineComponent, h, nextTick, ref, type Component } from "vue";
+import { machinePropKeys } from "@kimak/core";
+import { popoverSpec } from "@kimak/spec";
+import { expectNoAxeViolations, press } from "@kimak/test-utils";
+import { createSSRApp, defineComponent, h, nextTick, ref, type Component } from "vue";
+import { renderToString } from "vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Popover } from "./popover";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverPositioner,
+  PopoverRoot,
+  PopoverTitle,
+  PopoverTrigger,
+} from "./index.js";
 
 const Example = defineComponent({
   name: "PopoverExample",
   inheritAttrs: false,
-  props: { withTitle: { type: Boolean, default: true } },
+  props: {
+    withTitle: { type: Boolean, default: true },
+    forceMount: { type: Boolean, default: undefined },
+  },
   setup(props, { attrs }) {
     return () => [
       h(Popover.Root, attrs, () => [
         h(Popover.Trigger, null, () => "Settings"),
-        h(Popover.Positioner, null, () =>
-          h(Popover.Content, null, () => [
+        h(Popover.Positioner, { forceMount: props.forceMount }, () =>
+          h(Popover.Content, { forceMount: props.forceMount }, () => [
             props.withTitle ? h(Popover.Title, null, () => "Display") : null,
             h(Popover.Description, null, () => "Pick a density."),
             h("button", { type: "button" }, "Compact"),
@@ -26,29 +41,6 @@ const Example = defineComponent({
     ];
   },
 });
-
-type User = ReturnType<typeof userEvent.setup>;
-
-async function press(user: User, code: KeyCode) {
-  switch (code) {
-    case "Space":
-      await user.keyboard(" ");
-      return;
-    case "Enter":
-      await user.keyboard("{Enter}");
-      return;
-    case "Escape":
-      await user.keyboard("{Escape}");
-      return;
-    case "Tab":
-      await user.keyboard("{Tab}");
-      return;
-    default: {
-      const exhaustive: never = code;
-      throw new Error(`Unhandled key ${exhaustive}`);
-    }
-  }
-}
 
 function button(name: string): HTMLElement {
   const match = Array.from(document.querySelectorAll<HTMLElement>("button")).find(
@@ -74,7 +66,68 @@ afterEach(() => {
   unmount = undefined;
 });
 
+/**
+ * Stubs `Element.getAnimations` with one running exit animation that ends when
+ * `finish()` is called. jsdom has no Web Animations, so without the stub
+ * presence parts unmount at once.
+ */
+function stubExitAnimation() {
+  let resolveFinished: () => void = () => {};
+  const animation = {
+    playState: "running" as AnimationPlayState,
+    effect: {
+      getTiming: () => ({ iterations: 1 }),
+      getComputedTiming: () => ({ endTime: 150 }),
+    },
+    finished: new Promise<void>((resolve) => {
+      resolveFinished = resolve;
+    }),
+  };
+  const prototype = Element.prototype as Partial<Element>;
+  const original = Object.getOwnPropertyDescriptor(Element.prototype, "getAnimations");
+  prototype.getAnimations = () =>
+    animation.playState === "running" ? [animation as unknown as Animation] : [];
+  return {
+    finish() {
+      animation.playState = "finished";
+      resolveFinished();
+    },
+    restore() {
+      if (original) Object.defineProperty(Element.prototype, "getAnimations", original);
+      else delete prototype.getAnimations;
+    },
+  };
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
 describe("Popover", () => {
+  it("exposes each part as a flat export and a namespace member", () => {
+    expect(Popover).toEqual({
+      Root: PopoverRoot,
+      Trigger: PopoverTrigger,
+      Positioner: PopoverPositioner,
+      Content: PopoverContent,
+      Title: PopoverTitle,
+      Description: PopoverDescription,
+      Close: PopoverClose,
+    });
+  });
+
+  it("declares every machine prop from the spec", () => {
+    expect(Object.keys(PopoverRoot.props)).toEqual(
+      expect.arrayContaining([...machinePropKeys(popoverSpec)]),
+    );
+  });
+
+  it("throws when a part renders outside PopoverRoot", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(() => mount(PopoverTrigger)).toThrow(
+      "[kimak] Popover parts must be wrapped in PopoverRoot",
+    );
+    warn.mockRestore();
+  });
+
   it("does not mount content while closed", () => {
     render(Example);
     expect(trigger()).toHaveAttribute("data-scope", "popover");
@@ -122,17 +175,17 @@ describe("Popover", () => {
       case "Enter":
       case "Space": {
         trigger().focus();
-        await press(user, binding.code);
+        await press(user, binding);
         expect(dialog()).not.toBeNull();
         trigger().focus();
-        await press(user, binding.code);
+        await press(user, binding);
         expect(dialog()).toBeNull();
         return;
       }
       case "Escape": {
         await user.click(trigger());
         expect(dialog()).not.toBeNull();
-        await press(user, binding.code);
+        await press(user, binding);
         expect(dialog()).toBeNull();
         expect(trigger()).toHaveFocus();
         return;
@@ -140,7 +193,7 @@ describe("Popover", () => {
       case "Tab": {
         await user.click(trigger());
         button("Done").focus();
-        await press(user, binding.code);
+        await press(user, binding);
         expect(button("Outside")).toHaveFocus();
         expect(dialog()).toBeNull();
         return;
@@ -224,5 +277,96 @@ describe("Popover", () => {
     expect(custom?.tagName).toBe("SPAN");
     expect(custom).toHaveAttribute("data-slot", "trigger");
     expect(custom).toHaveAttribute("aria-haspopup", "dialog");
+  });
+
+  it("has no axe violations", async () => {
+    const user = userEvent.setup();
+    render(Example);
+    await user.click(trigger());
+    expect(dialog()).not.toBeNull();
+    await expectNoAxeViolations(document.body);
+  });
+
+  it("keeps content mounted until its exit animation finishes", async () => {
+    const user = userEvent.setup();
+    const animations = stubExitAnimation();
+    try {
+      render(Example);
+      await user.click(trigger());
+      const content = dialog();
+      expect(content).toHaveAttribute("data-state", "open");
+
+      await user.keyboard("{Escape}");
+      await settle();
+      expect(dialog()).toBe(content);
+      expect(content).toHaveAttribute("data-state", "closed");
+      expect(content?.parentElement).toHaveAttribute("data-state", "closed");
+      expect(trigger()).toHaveAttribute("aria-expanded", "false");
+
+      animations.finish();
+      await vi.waitFor(() => expect(dialog()).toBeNull());
+      expect(document.querySelector('[data-slot="positioner"]')).toBeNull();
+    } finally {
+      animations.restore();
+    }
+  });
+
+  it("stays mounted when reopened during the exit animation", async () => {
+    const user = userEvent.setup();
+    const animations = stubExitAnimation();
+    try {
+      render(Example);
+      await user.click(trigger());
+      const content = dialog();
+      await user.keyboard("{Escape}");
+      await settle();
+      expect(content).toHaveAttribute("data-state", "closed");
+
+      await user.click(trigger());
+      expect(dialog()).toBe(content);
+      expect(content).toHaveAttribute("data-state", "open");
+
+      animations.finish();
+      await settle();
+      expect(dialog()).toBe(content);
+      expect(content).toHaveAttribute("data-state", "open");
+    } finally {
+      animations.restore();
+    }
+  });
+
+  it("keeps content mounted while closed with forceMount", async () => {
+    const user = userEvent.setup();
+    render(Example, { forceMount: true });
+    const content = dialog();
+    expect(content).toHaveAttribute("data-state", "closed");
+
+    await user.click(trigger());
+    expect(dialog()).toBe(content);
+    expect(content).toHaveAttribute("data-state", "open");
+
+    await user.keyboard("{Escape}");
+    expect(dialog()).toBe(content);
+    expect(content).toHaveAttribute("data-state", "closed");
+  });
+
+  it("starts its effects after mount when it is open from the start", async () => {
+    const user = userEvent.setup();
+    render(Example, { defaultOpen: true });
+    await nextTick();
+
+    // Focus moved into the content and the positioner was measured: both need the part refs,
+    // which do not exist yet while `setup()` runs.
+    expect(button("Compact")).toHaveFocus();
+    expect(dialog()?.parentElement?.style.transform).toContain("translate3d");
+
+    await user.keyboard("{Escape}");
+    expect(dialog()).toBeNull();
+  });
+
+  it("renders on the server while open without touching the document", async () => {
+    const html = await renderToString(createSSRApp(Example, { defaultOpen: true }));
+    expect(html).toContain('data-slot="content"');
+    expect(html).toContain('data-state="open"');
   });
 });

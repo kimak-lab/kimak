@@ -1,17 +1,14 @@
 import vue from "@vitejs/plugin-vue";
-import path from "node:path";
 import { defineConfig } from "vitest/config";
+import { kimakSourceAliases, kimakTestDefaults } from "../../../vitest.shared";
 
 export default defineConfig({
   plugins: [vue()],
   resolve: {
-    alias: {
-      "@kimak/headless-vue": path.resolve(__dirname, "../../headless/vue/src/index.ts"),
-      "@kimak/core": path.resolve(__dirname, "../../core/src/index.ts"),
-      "@kimak/spec": path.resolve(__dirname, "../../spec/src/index.ts"),
-    },
+    alias: kimakSourceAliases,
   },
   test: {
+    ...kimakTestDefaults,
     name: "ui-vue",
     environment: "jsdom",
     setupFiles: ["./src/setup.ts"],

@@ -1,43 +1,56 @@
 ---
 title: Button Group
-description: Joins related action buttons into one control. Look-only, with role="group".
-order: 55
-section: Components
+description: Joins related action buttons into one control.
+group: Actions
 ---
 
-import ButtonGroupDemo from "../../../components/ButtonGroupDemo.astro";
+import { buttonGroupSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
 import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import ButtonGroupDemo from "../../../components/demos/ButtonGroupDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
 
-Button Group has no machine. It is anatomy (`root`, `separator`, `text`) plus a Tailwind recipe. Every direct child joins the group: `Button`, a native `input`, a popover trigger, `ButtonGroupText`, or another `ButtonGroup`.
+<ButtonGroupDemo example="demo" />
 
-<ButtonGroupDemo example="basic" />
+## Features
+
+- Joins any direct child into one control: buttons, inputs, popover triggers, text, and other groups.
+- Lays the buttons out in a row or a column.
+- Divides buttons that have no border of their own with a separator.
+- Renders a labelled `role="group"`.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="button-group" />
+
+## Anatomy
+
+<AnatomyCode tree={["ButtonGroup", ["ButtonGroupText", "ButtonGroupSeparator"]]} />
+
+<SpecAnatomy spec={buttonGroupSpec} />
 
 ## Usage
 
-```tsx
-import { Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@kimak/ui-react";
+<ButtonGroupDemo example="demo" view="code" />
 
-<ButtonGroup aria-label="Archive">
-  <Button variant="outline">Archive</Button>
-  <Button variant="outline">Report</Button>
-</ButtonGroup>
-```
+`ButtonGroup` renders a `<div role="group">`. Every direct child joins the group: inner corners are squared and neighbouring borders are shared. Name the group with `aria-label` or `aria-labelledby`.
 
-## Accessibility
-
-- `ButtonGroup` renders `role="group"`. Name it with `aria-label` or `aria-labelledby`.
-- Focus moves between buttons with Tab. There is no arrow-key navigation. Pass `role="toolbar"` only if you add roving focus yourself.
-- `ButtonGroupSeparator` renders `role="separator"` with `aria-orientation`.
+`ButtonGroupSeparator` draws a line between two buttons. `ButtonGroupText` holds text, such as a unit or a URL prefix.
 
 <Callout title="Button Group or Toggle Group?">
-  Use Button Group for buttons that run actions. Use Toggle Group for buttons that switch a state on or off. Toggle Group is planned for the form family.
+  Use Button Group for buttons that run actions. Buttons that switch something on or off are toggles: they need `aria-pressed` and, in a set, arrow-key navigation, which Button Group does not add.
 </Callout>
 
 ## Examples
 
 ### Orientation
 
-`orientation` is `horizontal` (default) or `vertical`. It writes `data-orientation`.
+Use `orientation="vertical"` to stack the buttons, for example in a narrow toolbar.
 
 <ButtonGroupDemo example="orientation" />
 
@@ -49,25 +62,25 @@ Set `size` on each `Button`. The group has no size of its own.
 
 ### Nested
 
-Put groups inside a group. Each inner group keeps its own joins, and the outer group adds a gap between them.
+Put groups inside a group to keep related buttons together. Each inner group keeps its own joins, and the outer group adds a gap between them.
 
 <ButtonGroupDemo example="nested" />
 
 ### Separator
 
-`outline` buttons already have borders. Other variants need `ButtonGroupSeparator` to show where one button ends. Its `orientation` defaults to `vertical`, the divider for a horizontal group.
+Use `ButtonGroupSeparator` with variants that have no border, such as `secondary`, so the reader can see where one button ends. `outline` buttons do not need it.
 
 <ButtonGroupDemo example="separator" />
 
-### Split
+### Split button
 
-A main action and a menu trigger joined by a separator.
+Use a separator between a main action and a button that opens more options.
 
 <ButtonGroupDemo example="split" />
 
 ### Input
 
-`ButtonGroupText` renders a `<div>`. Make it the input's label with React `render={<label htmlFor />}` or Vue/Svelte `as="label"`. An `input` placed directly in the group grows to fill the row. Style it without radius or border utilities (see [Styling](#styling)).
+Put an `input` in the group to attach actions to it. It grows to fill the row. Make `ButtonGroupText` its label with `render={<label htmlFor />}` in React, or `as="label"` in Vue and Svelte.
 
 <ButtonGroupDemo example="input" />
 
@@ -79,35 +92,26 @@ A popover trigger joins the group like any other child. Spread `buttonAttrs()` o
 
 ## Styling
 
-| Selector | Part |
-| --- | --- |
-| `[data-scope="button-group"][data-slot="root"]` | Group container, with `data-orientation` |
-| `[data-scope="button-group"][data-slot="separator"]` | Divider, with `data-orientation` |
-| `[data-scope="button-group"][data-slot="text"]` | Text or label |
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={buttonGroupSpec} />
 
 <Callout kind="warning" title="Utilities on a child beat the join">
   The recipe lives in `@layer base`. A utility class on a child, such as `rounded-md` or `border`, wins over the group's square corners and shared border. Leave radius and border width off grouped children, or put their look in `@layer base` too.
 </Callout>
 
-`buttonGroupAttrs()`, `buttonGroupSeparatorAttrs()`, and `buttonGroupTextAttrs()` return only these `data-*` attributes. Add `role="group"` yourself when you spread `buttonGroupAttrs()` onto your own element.
+To give your own element the group look, spread `buttonGroupAttrs()`, `buttonGroupSeparatorAttrs()`, or `buttonGroupTextAttrs()` onto it. They return only the data attributes, so add `role="group"` (or `role="separator"` with `aria-orientation`) yourself. They work on the server too.
+
+## Accessibility
+
+A group needs a name. Pass `aria-label`, or `aria-labelledby` pointing at a visible heading.
+
+Tab moves between the buttons one by one. Button Group adds no keys of its own.
+
+<SpecAria spec={buttonGroupSpec} />
 
 ## API reference
 
-### ButtonGroup
+The tables below come from `buttonGroupSpec` in `@kimak/spec`. In React, `ButtonGroupText` also takes `render`; in Vue and Svelte it takes `as`.
 
-| Prop | Type | Default |
-| --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
-
-### ButtonGroupSeparator
-
-| Prop | Type | Default |
-| --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` |
-
-### ButtonGroupText
-
-| Prop | Type | Default |
-| --- | --- | --- |
-| `render` (React) | `ReactElement \| function` | — |
-| `as` (Vue / Svelte) | `string` | `"div"` |
+<SpecApi spec={buttonGroupSpec} />

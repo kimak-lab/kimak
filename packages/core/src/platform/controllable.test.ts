@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { requestControllable, resolveControllable } from "./controllable";
+import { requestControllable, resolveControllable } from "./controllable.js";
 
 describe("resolveControllable", () => {
   it("falls back to the uncontrolled value only for undefined", () => {

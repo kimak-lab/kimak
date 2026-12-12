@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { buttonAttrs, Popover } from "@kimak/ui-react";
+import { buttonAttrs, Popover, PopoverContent, PopoverTrigger } from "@kimak/ui-react";
 import {
   getIconLibrary,
   getServerIconLibrary,
@@ -21,7 +21,7 @@ export function IconLibraryPicker({ align = "end" }: { align?: "start" | "center
 
   return (
     <Popover open={open} onOpenChange={setOpen} align={align}>
-      <Popover.Trigger
+      <PopoverTrigger
         {...buttonAttrs({ variant: "outline", size: "sm" })}
         aria-label={`Icon library: ${label}`}
         title="Icon library"
@@ -33,8 +33,8 @@ export function IconLibraryPicker({ align = "end" }: { align?: "start" | "center
           </span>
         ))}
         <ChevronDown data-icon="inline-end" aria-hidden="true" />
-      </Popover.Trigger>
-      <Popover.Content aria-label="Icon library" className="w-48 p-1">
+      </PopoverTrigger>
+      <PopoverContent aria-label="Icon library" className="w-48 p-1">
         <ul className="m-0 flex list-none flex-col p-0">
           {ICON_LIBRARIES.map((library) => {
             const active = library === current;
@@ -57,7 +57,7 @@ export function IconLibraryPicker({ align = "end" }: { align?: "start" | "center
             );
           })}
         </ul>
-      </Popover.Content>
+      </PopoverContent>
     </Popover>
   );
 }

@@ -1,6 +1,2 @@
-export function spinnerAttrs() {
-  return {
-    "data-scope": "spinner",
-    "data-slot": "root",
-  };
-}
+// Look helpers live in `@kimak/spec`, so every framework shares one implementation.
+export { spinnerAttrs } from "@kimak/spec";

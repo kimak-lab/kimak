@@ -1,0 +1,90 @@
+---
+title: Skeleton
+description: A placeholder in the shape of content that is still loading.
+group: Display
+---
+
+import { skeletonSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import SkeletonDemo from "../../../components/demos/SkeletonDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<SkeletonDemo example="demo" />
+
+## Features
+
+- Draws a rounded block tinted with the text color, so it shows on any surface in light and dark mode.
+- Pulses with CSS only, and stops when the reader prefers reduced motion.
+- Takes any shape: you set its size and radius with utilities.
+- Stays hidden from assistive technology, so it never reads as content.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="skeleton" />
+
+## Anatomy
+
+<AnatomyCode tree="Skeleton" />
+
+<SpecAnatomy spec={skeletonSpec} />
+
+## Usage
+
+<SkeletonDemo example="demo" view="code" />
+
+`Skeleton` renders an empty `<div aria-hidden="true">`. It has no size of its own: set `width` and `height` with utilities such as `h-4 w-48`, and the radius with `rounded-full` for a circle.
+
+Shape the skeletons like the content that replaces them, so the layout does not jump when it arrives.
+
+The loading state belongs on the region, not on the skeleton. Put `aria-busy="true"` on the element that is loading, and a visually hidden "Loading…" inside it.
+
+## Examples
+
+### Card
+
+Use skeletons inside a `Card` to hold the place of its title, description, and image.
+
+<SkeletonDemo example="card" />
+
+### Replacing the skeleton
+
+Show the skeletons while the data loads, then swap them for the content. Set `aria-busy` from the same state, so it is removed when the content arrives.
+
+<SkeletonDemo example="loading" />
+
+## Styling
+
+The Tailwind plugin styles the part below. To write your own CSS, select on the same attribute.
+
+<SpecStyling spec={skeletonSpec} />
+
+The pulse is the `kimak-skeleton-pulse` keyframes. It runs only inside `@media (prefers-reduced-motion: no-preference)`, so a reader who asks for reduced motion sees a still block. Utilities such as `rounded-full` and `bg-muted` win over the recipe, because it lives in `@layer base`.
+
+To give your own element the skeleton look, spread `skeletonAttrs()` onto it and add `aria-hidden="true"`.
+
+## Accessibility
+
+A skeleton is decoration. A screen reader has nothing to read in a gray block, so every skeleton has `aria-hidden="true"`.
+
+Tell screen reader users about the loading state on the region instead:
+
+- Put `aria-busy="true"` on the element that is loading, and remove it when the content is there.
+- Add text that says what is loading, such as a visually hidden "Loading profile…". For a long wait, use a `role="status"` message so it is announced.
+
+<Callout title="Loading a button?">
+  Use `loading` on `Button` instead of a skeleton. It shows a spinner, keeps the button focusable, and sets `aria-busy`.
+</Callout>
+
+<SpecAria spec={skeletonSpec} />
+
+## API reference
+
+The table below comes from `skeletonSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+<SpecApi spec={skeletonSpec} />

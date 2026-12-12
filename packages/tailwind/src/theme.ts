@@ -1,8 +1,17 @@
 import type { CssInJs } from "./types";
 
-export const t = {
+/**
+ * The design tokens of `theme.css`, as `var()` references for recipes. Recipes use these instead
+ * of literal colors so an app restyles every component by overriding the CSS variables (light
+ * in `:root`, dark in `.dark`).
+ */
+export const tokens = {
   background: "var(--background)",
   foreground: "var(--foreground)",
+  card: "var(--card)",
+  cardForeground: "var(--card-foreground)",
+  popover: "var(--popover)",
+  popoverForeground: "var(--popover-foreground)",
   primary: "var(--primary)",
   primaryForeground: "var(--primary-foreground)",
   secondary: "var(--secondary)",
@@ -15,17 +24,38 @@ export const t = {
   border: "var(--border)",
   input: "var(--input)",
   ring: "var(--ring)",
-  popover: "var(--popover)",
-  popoverForeground: "var(--popover-foreground)",
+  // The radius scale is derived from `--radius` in `theme.css`, so one override rescales it.
+  radiusSm: "var(--radius-sm)",
   radiusMd: "var(--radius-md)",
   radiusLg: "var(--radius-lg)",
+  radiusXl: "var(--radius-xl)",
+  radius2xl: "var(--radius-2xl)",
+  radius3xl: "var(--radius-3xl)",
+  radius4xl: "var(--radius-4xl)",
 } as const;
 
+/**
+ * Returns `color` at `percent` opacity, as `color-mix()` so it works on any token, including
+ * colors that are already `oklch()` or carry their own alpha.
+ *
+ * @example
+ * ```ts
+ * mix(tokens.primary, 90); // "color-mix(in oklab, var(--primary) 90%, transparent)"
+ * ```
+ */
 export function mix(color: string, percent: number): string {
   return `color-mix(in oklab, ${color} ${percent}%, transparent)`;
 }
 
-export function focusRing(color: string = t.ring): CssInJs {
+/**
+ * The focus ring of interactive parts: a colored border plus a soft 3px halo. Spread it into a
+ * `:focus-visible` rule. It replaces the outline, so it must never be used without a visible
+ * shadow.
+ *
+ * @param color - The ring color.
+ * @default color tokens.ring
+ */
+export function focusRing(color: string = tokens.ring): CssInJs {
   return {
     outline: "none",
     borderColor: color,

@@ -1,26 +1,66 @@
 "use client";
 
+import { Portal } from "@kimak/headless-react";
 import {
-  Popover as Parts,
-  Portal,
-  type PopoverContentProps as PartsContentProps,
+  PopoverClose,
+  PopoverContent as PopoverContentPart,
+  PopoverDescription,
+  PopoverPositioner,
+  PopoverRoot,
+  PopoverTitle,
+  PopoverTrigger,
+  type PopoverContentProps as PopoverContentPartProps,
   type PopoverPositionerProps,
-} from "@kimak/headless-react";
+  type PopoverRootProps,
+} from "@kimak/headless-react/popover";
 
-export interface PopoverContentProps extends PartsContentProps {
+/** Props of {@link Popover}: the popover machine props (`open`, `side`, …) and the parts. */
+export type PopoverProps = PopoverRootProps;
+
+/**
+ * The popover root: runs the machine and provides it to `PopoverTrigger`, `PopoverContent`,
+ * and the other parts. Renders no DOM.
+ *
+ * The parts are also available as static members (`Popover.Trigger`, `Popover.Content`, …) for
+ * client components. From a Server Component use the flat names.
+ *
+ * @example
+ * ```tsx
+ * <Popover>
+ *   <PopoverTrigger>Open</PopoverTrigger>
+ *   <PopoverContent>
+ *     <PopoverTitle>Dimensions</PopoverTitle>
+ *   </PopoverContent>
+ * </Popover>
+ * ```
+ */
+export function Popover(props: PopoverProps) {
+  return <PopoverRoot {...props} />;
+}
+
+/** Props of {@link PopoverContent}: the headless content props plus portal and positioner options. */
+export interface PopoverContentProps extends PopoverContentPartProps {
   /**
-   * Render into a portal so the content escapes clipping ancestors.
+   * Renders into a portal so the content escapes clipping ancestors.
+   *
    * @default true
    */
   portalled?: boolean;
-  /** Portal target. Defaults to `document.body`. */
+  /**
+   * The portal target.
+   *
+   * @default document.body
+   */
   container?: HTMLElement | null;
-  /** Props forwarded to the positioner wrapper. */
+  /** Props forwarded to the positioner `<div>` that wraps the content. */
   positionerProps?: Omit<PopoverPositionerProps, "forceMount">;
 }
 
-/** Portal + Positioner + Content in one part. */
-function Content({
+/**
+ * The popover panel with its plumbing: a portal, the positioner, and the `role="dialog"`
+ * content in one part. Props other than the portal and positioner options go to the content.
+ */
+export function PopoverContent({
   portalled = true,
   container,
   positionerProps,
@@ -28,26 +68,22 @@ function Content({
   ...props
 }: PopoverContentProps) {
   const tree = (
-    <Parts.Positioner forceMount={forceMount} {...positionerProps}>
-      <Parts.Content forceMount={forceMount} {...props} />
-    </Parts.Positioner>
+    <PopoverPositioner forceMount={forceMount} {...positionerProps}>
+      <PopoverContentPart forceMount={forceMount} {...props} />
+    </PopoverPositioner>
   );
   return portalled ? <Portal container={container}>{tree}</Portal> : tree;
 }
 
-export const Popover = Object.assign(Parts.Root, {
-  Root: Parts.Root,
-  Trigger: Parts.Trigger,
-  Content,
-  Title: Parts.Title,
-  Description: Parts.Description,
-  Close: Parts.Close,
-});
-
-export type {
-  PopoverCloseProps,
-  PopoverDescriptionProps,
-  PopoverRootProps as PopoverProps,
-  PopoverTitleProps,
-  PopoverTriggerProps,
-} from "@kimak/headless-react";
+/** The headless root. Same as {@link Popover} itself. */
+Popover.Root = PopoverRoot;
+/** The trigger button. Same as `PopoverTrigger`. */
+Popover.Trigger = PopoverTrigger;
+/** The portalled, positioned panel. Same as {@link PopoverContent}. */
+Popover.Content = PopoverContent;
+/** The content's heading. Same as `PopoverTitle`. */
+Popover.Title = PopoverTitle;
+/** The content's description. Same as `PopoverDescription`. */
+Popover.Description = PopoverDescription;
+/** A button that closes the popover. Same as `PopoverClose`. */
+Popover.Close = PopoverClose;

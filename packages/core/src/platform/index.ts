@@ -1,41 +1,107 @@
-export { createCollection, type Collection, type CollectionItem } from "./collection";
+export { createCollection, type Collection, type CollectionItem } from "./collection.js";
 export {
   requestControllable,
   resolveControllable,
   type ControllableChange,
   type EqualityFn,
-} from "./controllable";
-export { getDirection, getLogicalNav } from "./direction";
-export { getOwnerDocument } from "./dom";
+} from "./controllable.js";
+export { getDirection, getLogicalNav } from "./direction.js";
+export { getOwnerDocument } from "./dom.js";
 export {
-  addDismissLayer,
-  getTopDismissLayer,
-  handleEscapeKey,
-  handleInteractOutside,
-  isTopDismissLayer,
   resetDismissStack,
-  type DismissLayer,
-} from "./dismiss";
-export { cycleTab, focusFirst, getTabbableCandidates, lockScroll } from "./focus";
-export { visuallyHiddenStyle } from "./hidden";
-export { createId, createIds } from "./ids";
-export { announce, type LivePoliteness } from "./live-region";
+  trackDismissableLayer,
+  type DismissReason,
+  type DismissableLayerOptions,
+} from "./dismiss.js";
+export {
+  focusFirst,
+  getTabbables,
+  trackFocusScope,
+  type FocusScopeOptions,
+  type FocusTarget,
+} from "./focus.js";
+export { visuallyHiddenStyle } from "./hidden.js";
+export { createId, createIds, createItemId } from "./ids.js";
+export { markOthersInert } from "./inert.js";
+export { announce, type LivePoliteness } from "./live-region.js";
 export {
   autoUpdate,
   computePosition,
+  getPositionerStyle,
   getViewportSize,
   samePosition,
+  trackPosition,
   type Align,
   type ComputePositionOptions,
+  type PlacementOptions,
   type Position,
+  type PositionerStyle,
   type Rect,
   type Side,
   type Size,
-} from "./position";
+  type TrackPositionOptions,
+  type VirtualElement,
+} from "./position.js";
 export {
   getPresenceState,
+  onAnimationsFinished,
   shouldMount,
   type PresenceDataState,
   type PresenceState,
-} from "./presence";
-export { getNextRovingId, type RovingFocusOptions } from "./roving-focus";
+} from "./presence.js";
+export { lockScroll } from "./scroll-lock.js";
+export {
+  findListItem,
+  getListEntryItem,
+  getListItemValue,
+  getListMove,
+  getNextListItem,
+  getNextListValue,
+  queryListItems,
+  scrollListItemIntoView,
+  type ListKeyEvent,
+  type ListKeyOptions,
+  type ListMove,
+  type ListNavigationOptions,
+  type ListOrientation,
+  type ListQueryOptions,
+} from "./list-navigation.js";
+export {
+  createTypeahead,
+  isTypeaheadEvent,
+  type Typeahead,
+  type TypeaheadItem,
+  type TypeaheadKeyEvent,
+  type TypeaheadOptions,
+} from "./typeahead.js";
+export { clamp, getDecimalCount, getPercent, getValueFromPercent, snapToStep } from "./numeric.js";
+export { createTimer, type Timer } from "./timer.js";
+export {
+  getPointRatio,
+  trackPointerDrag,
+  type Point,
+  type PointerDragOptions,
+  type PointRatioOptions,
+} from "./pointer-drag.js";
+export {
+  createDelayGroup,
+  createHoverIntent,
+  getSafePolygon,
+  isPointInPolygon,
+  trackSafePolygon,
+  type DelayGroup,
+  type DelayGroupOptions,
+  type HoverIntent,
+  type HoverIntentOptions,
+  type SafePolygonOptions,
+} from "./hover-intent.js";
+export {
+  getHiddenCheckableInputProps,
+  setInputChecked,
+  setInputValue,
+  trackCheckableInput,
+  trackFormReset,
+  type CheckableInputOptions,
+  type HiddenCheckableInputOptions,
+  type ValueControl,
+} from "./form.js";

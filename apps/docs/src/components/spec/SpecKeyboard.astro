@@ -1,0 +1,59 @@
+---
+/**
+ * The keyboard table: one row per binding in `spec.keyboard`, Shift combinations included.
+ * Renders nothing when the component handles no keys.
+ */
+import type { ComponentSpec } from "@kimak/spec";
+import SpecProse from "./SpecProse.astro";
+import { specRowHeader, specTable, specTableWrap } from "../../lib/chrome";
+import { keyCaps } from "../../lib/spec";
+
+interface Props {
+  spec: ComponentSpec;
+}
+
+const { spec } = Astro.props;
+---
+
+{spec.keyboard.length > 0 ? (
+  <>
+    <h3 id="keyboard">Keyboard</h3>
+    <div class={specTableWrap}>
+      <table class={specTable}>
+        <thead>
+          <tr>
+            <th scope="col">Key</th>
+            <th scope="col">Focus on</th>
+            <th scope="col">When</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {spec.keyboard.map((binding) => (
+            <tr>
+              <th scope="row" class={specRowHeader}>
+                {keyCaps(binding).map((key, index) => (
+                  <>
+                    {index > 0 ? " + " : null}
+                    <kbd class="rounded border border-border bg-muted px-1.5 py-px text-[0.8rem]">
+                      {key}
+                    </kbd>
+                  </>
+                ))}
+              </th>
+              <td>
+                <code>{binding.slot}</code>
+              </td>
+              <td>
+                <SpecProse text={binding.when} />
+              </td>
+              <td>
+                <SpecProse text={binding.then} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </>
+) : null}

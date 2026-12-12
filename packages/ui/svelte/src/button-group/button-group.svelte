@@ -1,15 +1,28 @@
-<script lang="ts">
-  import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
-  import { buttonGroupAttrs, type ButtonGroupOrientation } from "./button-group-attrs";
+<!--
+  @component
+  Groups related buttons into one visual unit (`role="group"`). Label it with
+  `aria-label` or `aria-labelledby`. Groups can nest. Look-only: no machine.
 
-  // Groups related action buttons. Label it with `aria-label` or `aria-labelledby`.
+  ```svelte
+  <ButtonGroup aria-label="Archive">
+    <Button variant="outline">Archive</Button>
+    <Button variant="outline">Report</Button>
+  </ButtonGroup>
+  ```
+-->
+<script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
+  import { buttonGroupAttrs, type ButtonGroupOrientation } from "./button-group-attrs.js";
+
   let {
     children,
     orientation,
     ...props
   }: HTMLAttributes<HTMLDivElement> & {
-    children?: Snippet;
+    /**
+     * Direction the buttons are laid out in, written as `data-orientation`.
+     * @default "horizontal"
+     */
     orientation?: ButtonGroupOrientation;
   } = $props();
 

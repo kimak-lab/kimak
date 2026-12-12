@@ -1,0 +1,86 @@
+---
+title: Spinner
+description: A decorative loading indicator that turns in place.
+group: Display
+---
+
+import { spinnerSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import SpinnerDemo from "../../../components/demos/SpinnerDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<SpinnerDemo example="demo" />
+
+## Features
+
+- Draws a ring that turns with CSS only.
+- Takes its color from the text color and its size from `width` and `height`.
+- Stays hidden from assistive technology, so it never announces twice.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="spinner" />
+
+## Anatomy
+
+<AnatomyCode tree="Spinner" />
+
+<SpecAnatomy spec={spinnerSpec} />
+
+## Usage
+
+<SpinnerDemo example="demo" view="code" />
+
+`Spinner` renders an empty `<span aria-hidden="true">`. The Tailwind plugin draws the ring and turns it. Other attributes, such as `class`, go to the `<span>`.
+
+<Callout title="Loading a button?">
+  Use `loading` on `Button` instead. It shows a spinner for you, keeps the button focusable, and sets `aria-busy`.
+</Callout>
+
+## Examples
+
+### Size
+
+The spinner is `1rem` square. Set `width` and `height` to change it, for example with the `size-*` utilities.
+
+<SpinnerDemo example="sizes" />
+
+### Color
+
+The ring uses the current text color. Set `color` on the spinner or on its parent.
+
+<SpinnerDemo example="color" />
+
+### With a status message
+
+Put the spinner next to text in a `role="status"` region. The text is what screen readers announce.
+
+<SpinnerDemo example="status" />
+
+## Styling
+
+The Tailwind plugin styles the part below. To write your own CSS, select on the same attribute.
+
+<SpecStyling spec={spinnerSpec} />
+
+The animation is the `kimak-spin` keyframes. It keeps turning when the reader prefers reduced motion, because the rotation is the only sign of progress and it stays in place.
+
+To render the spinner look on your own element, spread `spinnerAttrs()` onto it and add `aria-hidden="true"`.
+
+## Accessibility
+
+The spinner is decorative. Announce the busy state where it belongs: `aria-busy` on the control or region that is loading, or a `role="status"` message next to the spinner.
+
+<SpecAria spec={spinnerSpec} />
+
+## API reference
+
+The table below comes from `spinnerSpec` in `@kimak/spec`.
+
+<SpecApi spec={spinnerSpec} />

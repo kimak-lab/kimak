@@ -1,0 +1,93 @@
+---
+title: Alert
+description: A callout for a message that needs the reader's attention.
+group: Display
+---
+
+import { alertSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import AlertDemo from "../../../components/demos/AlertDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<AlertDemo example="demo" />
+
+## Features
+
+- Lays out an optional icon next to a title and a description.
+- Comes in a default and a destructive variant.
+- Stays a static callout by default, so it is not announced when the page loads.
+- Becomes a live region when you pass `role="status"` or `role="alert"`.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="alert" />
+
+## Anatomy
+
+<AnatomyCode tree={["Alert", ["AlertIcon", "AlertTitle", "AlertDescription"]]} />
+
+<SpecAnatomy spec={alertSpec} />
+
+## Usage
+
+<AlertDemo example="demo" view="code" />
+
+`Alert` renders a `<div>` with a border and the card background. Other attributes, such as `class`, go to the `<div>`.
+
+`AlertIcon` holds an icon at the start. The recipe sizes it to 1rem and gives it the text color of the alert. Leave it out for a text-only alert. The demo follows the icon library picker; see [Icons](/docs/icons) for install commands.
+
+`AlertTitle` is a short summary. `AlertDescription` holds the details, in the muted color. It can hold paragraphs and links.
+
+## Examples
+
+### Destructive
+
+Use `variant="destructive"` for an error or a failed action. The title, the description, and an icon if you add one turn red.
+
+<AlertDemo example="destructive" />
+
+### Status message
+
+Pass `role="status"` when the alert reports the result of something the user did, such as saving. Render it from the start and change its text: a screen reader announces the change politely, after what it is reading.
+
+<AlertDemo example="status" />
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={alertSpec} />
+
+With an `AlertIcon`, the alert becomes a two-column grid: the icon in the first column, every other part in the second. Without one, the text takes the full width.
+
+To give your own element the alert look, spread `alertAttrs()` or a part helper such as `alertTitleAttrs()` onto it. They return only the data attributes, so add `aria-hidden="true"` to your icon yourself.
+
+## Accessibility
+
+An alert has no role by default. That is the right choice for a callout that is part of the page from the start, such as a notice above a form: screen readers read it in place, like a paragraph.
+
+Choose the role from when and why the message appears:
+
+- **No role** for a message that is on the page from the start. It is not announced; screen readers read it in place.
+- **`role="status"`** for the result of an action that can wait, such as "Changes saved". It is announced politely, after the current text.
+- **`role="alert"`** for an urgent message the user must know now, such as "Payment failed". It is announced at once and interrupts the reader.
+
+<Callout title="Use role=alert sparingly">
+  An alert interrupts whatever the screen reader is saying. Keep it for errors and time-sensitive messages. For everything else, `role="status"` is enough.
+</Callout>
+
+The alert never takes focus. When the user must act on the message before going on, move focus to it yourself, or use an alert dialog.
+
+<SpecAria spec={alertSpec} />
+
+## API reference
+
+The tables below come from `alertSpec` in `@kimak/spec`. Every part takes `render` in React and `as` in Vue and Svelte; composition is framework-specific and not part of the spec.
+
+<SpecApi spec={alertSpec} />

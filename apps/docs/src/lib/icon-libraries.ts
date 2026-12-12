@@ -1,4 +1,4 @@
-import type { Framework } from "./nav";
+import type { Framework } from "./framework";
 
 export const ICON_LIBRARIES = ["lucide", "tabler", "hugeicons", "phosphor", "remix"] as const;
 

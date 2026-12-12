@@ -2,6 +2,7 @@ packages:
   - packages/spec
   - packages/core
   - packages/tailwind
+  - packages/test-utils
   - packages/headless/*
   - packages/ui/*
   - apps/*
@@ -24,13 +25,14 @@ catalog:
   "@vitejs/plugin-vue": ^6.0.1
   "@vue/test-utils": ^2.4.6
   jsdom: ^27.0.0
+  axe-core: ^4.14.1
   react: ^19.2.0
   react-dom: ^19.2.0
   svelte: ^5.39.0
   "@sveltejs/package": ^2.5.0
   svelte-check: ^4.7.6
   vue: ^3.5.21
-  vue-tsc: ^3.3.11
+  vue-tsc: ^3.4.1
   "@tailwindcss/node": ^4.1.13
   "@tailwindcss/vite": ^4.1.13
   tailwindcss: ^4.1.13

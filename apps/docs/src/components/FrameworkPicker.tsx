@@ -1,15 +1,16 @@
 import { useState, useSyncExternalStore } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { IconBrandReact, IconBrandSvelte, IconBrandVue } from "@tabler/icons-react";
-import { buttonAttrs, Popover } from "@kimak/ui-react";
+import { buttonAttrs, Popover, PopoverContent, PopoverTrigger } from "@kimak/ui-react";
 import {
+  FRAMEWORKS,
   frameworkLabels,
   getFramework,
   getServerFramework,
   setFramework,
   subscribeFramework,
+  type Framework,
 } from "../lib/framework";
-import { FRAMEWORKS, type Framework } from "../lib/nav";
 
 /** Brand marks; color is docs chrome, not component look. */
 function FrameworkMark({ framework }: { framework: Framework }) {
@@ -42,7 +43,7 @@ export function FrameworkPicker() {
         Select your framework
       </span>
       <Popover open={open} onOpenChange={setOpen} align="start">
-        <Popover.Trigger
+        <PopoverTrigger
           {...buttonAttrs({ variant: "outline", size: "md" })}
           className="h-11 w-full justify-start gap-2.5 rounded-[0.8rem] px-3 text-[0.95rem]"
           aria-label={`Framework: ${frameworkLabels[current]}`}
@@ -55,8 +56,8 @@ export function FrameworkPicker() {
             </span>
           ))}
           <ChevronsUpDown className="ml-auto text-muted-foreground" aria-hidden="true" />
-        </Popover.Trigger>
-        <Popover.Content aria-label="Framework" className="w-(--kimak-anchor-width) p-1">
+        </PopoverTrigger>
+        <PopoverContent aria-label="Framework" className="w-(--kimak-anchor-width) p-1">
           <ul className="m-0 flex list-none flex-col p-0">
             {FRAMEWORKS.map((framework) => {
               const active = framework === current;
@@ -82,7 +83,7 @@ export function FrameworkPicker() {
               );
             })}
           </ul>
-        </Popover.Content>
+        </PopoverContent>
       </Popover>
     </div>
   );

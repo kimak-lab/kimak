@@ -1,9 +1,10 @@
 import { popoverAnatomy } from "@kimak/spec";
-import { createIds } from "../platform/ids";
-import { getPresenceState } from "../platform/presence";
-import type { DictPropTypes, NormalizeProps, PropTypes } from "../normalize";
-import { isPopoverOpen, type PopoverService } from "./popover.machine";
-import { popoverDefaults, type PopoverAlign, type PopoverSide } from "./popover.types";
+import { createIds } from "../platform/ids.js";
+import { getPositionerStyle } from "../platform/position.js";
+import { getPresenceState } from "../platform/presence.js";
+import type { DictPropTypes, NormalizeProps, PropTypes } from "../normalize.js";
+import { isPopoverOpen, type PopoverService } from "./popover.machine.js";
+import { popoverDefaults, type PopoverAlign, type PopoverSide } from "./popover.types.js";
 
 export interface PopoverApi<T extends PropTypes = DictPropTypes> {
   open: boolean;
@@ -56,9 +57,7 @@ export function connectPopover<T extends PropTypes>(
         "aria-haspopup": "dialog",
         "aria-expanded": open,
         "aria-controls": open ? ids.content : undefined,
-        ref: (node: HTMLElement | null) => {
-          service.refs.trigger = node;
-        },
+        ref: service.ref("trigger"),
         onClick: () => {
           service.send({ type: "TOGGLE" });
         },
@@ -71,20 +70,8 @@ export function connectPopover<T extends PropTypes>(
         "data-state": state,
         "data-side": side,
         "data-align": align,
-        style: {
-          position: "fixed",
-          top: 0,
-          left: 0,
-          minWidth: "max-content",
-          transform: position ? `translate3d(${position.x}px, ${position.y}px, 0)` : undefined,
-          "--kimak-available-width": position ? `${position.availableWidth}px` : undefined,
-          "--kimak-available-height": position ? `${position.availableHeight}px` : undefined,
-          "--kimak-anchor-width": position ? `${position.anchorWidth}px` : undefined,
-          "--kimak-anchor-height": position ? `${position.anchorHeight}px` : undefined,
-        },
-        ref: (node: HTMLElement | null) => {
-          service.refs.positioner = node;
-        },
+        style: getPositionerStyle(position),
+        ref: service.ref("positioner"),
       }),
     getContentProps: () =>
       normalize.element({
@@ -98,19 +85,24 @@ export function connectPopover<T extends PropTypes>(
         "data-align": align,
         "aria-labelledby": context.rendered.title ? ids.title : undefined,
         "aria-describedby": context.rendered.description ? ids.description : undefined,
-        ref: (node: HTMLElement | null) => {
-          service.refs.content = node;
-        },
+        ref: service.ref("content"),
       }),
     getTitleProps: () =>
       normalize.element({
         ...popoverAnatomy.title.attrs(),
         id: ids.title,
+        // The title is optional: the content references it only while it is in the DOM.
+        ref: service.ref("title", (rendered) => {
+          service.send({ type: "PART_RENDERED", part: "title", rendered });
+        }),
       }),
     getDescriptionProps: () =>
       normalize.element({
         ...popoverAnatomy.description.attrs(),
         id: ids.description,
+        ref: service.ref("description", (rendered) => {
+          service.send({ type: "PART_RENDERED", part: "description", rendered });
+        }),
       }),
     getCloseProps: () =>
       normalize.button({

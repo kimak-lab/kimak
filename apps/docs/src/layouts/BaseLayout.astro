@@ -2,15 +2,18 @@
 import "../styles/global.css";
 import { buttonAttrs } from "@kimak/ui-react";
 import { chromeIdleVariant, chromePressedVariant } from "../lib/chrome";
-import { DEFAULT_FRAMEWORK } from "../lib/framework";
+import { DEFAULT_FRAMEWORK, FRAMEWORKS } from "../lib/framework";
+import { ICON_LIBRARIES } from "../lib/icon-libraries";
 
 interface Props {
   title: string;
   description?: string;
 }
 
-const { title, description = "Headless UI primitives. React-first. Framework-agnostic kernel." } =
-  Astro.props;
+const {
+  title,
+  description = "Headless UI components for React, Vue, and Svelte. Behavior in the kernel, look in your CSS.",
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -24,11 +27,14 @@ const { title, description = "Headless UI primitives. React-first. Framework-agn
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
     <script
       is:inline
       define:vars={{
         defaultFramework: DEFAULT_FRAMEWORK,
+        frameworks: [...FRAMEWORKS],
+        iconLibraries: [...ICON_LIBRARIES],
         pressedVariant: chromePressedVariant,
         idleVariant: chromeIdleVariant,
       }}
@@ -44,11 +50,11 @@ const { title, description = "Headless UI primitives. React-first. Framework-agn
           root.dataset.themePreference = theme;
           root.classList.toggle("dark", dark);
           const framework = localStorage.getItem("kimak.docs.framework");
-          if (framework === "react" || framework === "vue" || framework === "svelte") {
+          if (frameworks.includes(framework)) {
             root.dataset.framework = framework;
           }
           const iconLibrary = localStorage.getItem("kimak.docs.iconLibrary");
-          if (["lucide", "tabler", "hugeicons", "phosphor", "remix"].includes(iconLibrary)) {
+          if (iconLibraries.includes(iconLibrary)) {
             root.dataset.iconLibrary = iconLibrary;
           }
         } catch {

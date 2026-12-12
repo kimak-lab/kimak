@@ -1,0 +1,113 @@
+---
+title: Pagination
+description: Links to the pages of a long list, with previous and next links.
+group: Navigation
+---
+
+import { paginationSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import PaginationDemo from "../../../components/demos/PaginationDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<PaginationDemo example="demo" />
+
+## Features
+
+- Renders a named `nav` landmark around a list of links.
+- Marks the current page with `aria-current="page"` and an outline.
+- Disables previous and next links so they cannot be followed, and still announces them.
+- Computes which pages to show with `getPaginationRange()`, the same in React, Vue, and Svelte.
+- Draws the chevrons and the ellipsis in CSS, in the look of `Button`.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="pagination" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Pagination",
+    [
+      [
+        "PaginationContent",
+        [
+          ["PaginationItem", ["PaginationPrevious"]],
+          ["PaginationItem", ["PaginationLink"]],
+          ["PaginationItem", ["PaginationEllipsis"]],
+          ["PaginationItem", ["PaginationNext"]],
+        ],
+      ],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={paginationSpec} />
+
+## Usage
+
+<PaginationDemo example="demo" view="code" />
+
+`Pagination` renders a `<nav aria-label="Pagination">`. `PaginationContent` renders the `<ul>` inside it, and each `PaginationItem` an `<li>`.
+
+`PaginationLink` renders an `<a>` to one page. Pass `active` on the link to the current page.
+
+`PaginationPrevious` and `PaginationNext` render links with the text "Previous" and "Next". Pass `disabled` on the first and the last page.
+
+`PaginationEllipsis` stands for pages that are not shown.
+
+## Examples
+
+### Page range
+
+`getPaginationRange()` returns the pages to show for the current page: the first and the last page, one page on each side of the current one, and an ellipsis for each gap. Map it to items, and keep the current page in your state or in the URL.
+
+<PaginationDemo example="range" />
+
+The function takes `page`, `pageCount`, `siblingCount` (default `1`), and `boundaryCount` (default `1`). It returns page numbers and the strings `"start-ellipsis"` and `"end-ellipsis"`, which you can use as keys. Once there are enough pages for an ellipsis, it always returns the same number of items, so the links do not move as the reader pages.
+
+The links keep real URLs, so they work before JavaScript loads and the reader can open a page in a new tab. The click handler pages in place.
+
+### Labels in another language
+
+Pass your own text to `PaginationPrevious` and `PaginationNext`, and an `aria-label` to `Pagination`.
+
+<PaginationDemo example="labels" />
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={paginationSpec} />
+
+Page links look like a ghost `Button` in the `icon` size, and the current page like an outline `Button`. The current-page style also applies to `[aria-current="page"]`, so a router link that sets the attribute itself looks right.
+
+The chevrons on `PaginationPrevious` and `PaginationNext` are drawn while the link holds no `svg`. Put an icon in the link to replace them. They point the other way in right-to-left text.
+
+To give your own elements the pagination look, spread `paginationLinkAttrs({ active })` and `paginationLinkAriaAttrs({ active })` onto them, and the matching helpers for the other parts.
+
+## Accessibility
+
+The landmark is named "Pagination". Pass `aria-label` to translate the name, or to tell two paginations on one page apart.
+
+The current page has `aria-current="page"`, so screen readers announce "current page". The outline is not the only cue.
+
+<Callout title="Disabled links">
+  A link has no native disabled state. With `disabled`, the link renders without `href`, so it leaves the tab order and cannot be followed. It keeps `role="link"` and gets `aria-disabled="true"`, so a screen reader still finds it and announces it as unavailable. A disabled link also ignores `render` and `as`, so a router link cannot navigate either.
+</Callout>
+
+Previous and Next use their visible text as their name. If you replace the text with an icon only, give the link an `aria-label`, such as "Go to previous page".
+
+<SpecAria spec={paginationSpec} />
+
+## API reference
+
+The tables below come from `paginationSpec` in `@kimak/spec`. Every part also takes `render` in React and `as` in Vue and Svelte. In Vue, the links accept a component in `as`, such as `RouterLink`.
+
+<SpecApi spec={paginationSpec} />

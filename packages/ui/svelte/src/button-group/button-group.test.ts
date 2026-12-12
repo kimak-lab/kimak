@@ -4,8 +4,8 @@ import {
   buttonGroupAttrs,
   buttonGroupSeparatorAttrs,
   buttonGroupTextAttrs,
-} from "./button-group-attrs";
-import Fixture from "./button-group.fixture.test.svelte";
+} from "./button-group-attrs.js";
+import Fixture from "./__fixtures__/button-group.svelte";
 
 describe("buttonGroupAttrs", () => {
   it("defaults orientation to horizontal", () => {

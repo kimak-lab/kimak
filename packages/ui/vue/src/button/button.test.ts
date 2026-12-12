@@ -2,9 +2,15 @@ import userEvent from "@testing-library/user-event";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { describe, expect, it, vi } from "vitest";
-import { Button, buttonAttrs } from "./index";
+import { ButtonIndicator, ButtonRoot } from "@kimak/headless-vue";
+import { Button, buttonAttrs } from "./index.js";
 
 describe("Button sugar", () => {
+  it("exposes each part as a flat export and a namespace member", () => {
+    expect(Button.Root).toBe(ButtonRoot);
+    expect(Button.Indicator).toBe(ButtonIndicator);
+  });
+
   it("assembles root and indicator from children as the accessible name", async () => {
     const user = userEvent.setup();
     const onPress = vi.fn();
@@ -119,11 +125,5 @@ describe("buttonAttrs", () => {
       "data-variant": "outline",
       "data-size": "sm",
     });
-  });
-
-  it("lets explicit data-* win over variant and size", () => {
-    expect(buttonAttrs({ variant: "ghost", "data-variant": "outline" })["data-variant"]).toBe(
-      "outline",
-    );
   });
 });

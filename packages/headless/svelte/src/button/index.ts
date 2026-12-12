@@ -1,15 +1,13 @@
-import Root from "./root.svelte";
-import Indicator from "./indicator.svelte";
-import type { ButtonProps as CoreButtonProps } from "@kimak/core";
+import ButtonIndicator from "./indicator.svelte";
+import ButtonRoot from "./root.svelte";
 
-export type ButtonAs = "button" | "a";
+export { ButtonIndicator, ButtonRoot };
 
+/** The button parts as one namespace: `Button.Root`, `Button.Indicator`. */
 export const Button = {
-  Root,
-  Indicator,
+  Root: ButtonRoot,
+  Indicator: ButtonIndicator,
 };
 
-export interface ButtonRootProps extends CoreButtonProps {
-  as?: ButtonAs;
-}
+export type { ButtonAs, ButtonIndicatorProps, ButtonRootProps } from "./types.js";
 export { buttonAnatomy } from "@kimak/spec";

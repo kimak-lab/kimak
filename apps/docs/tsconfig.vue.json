@@ -1,0 +1,10 @@
+{
+  // Type-checks the Vue examples only. `astro check` skips `.vue` files, and the examples are
+  // what readers copy, so they must compile against the published types.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src/demos/**/*.vue", "src/lib/remix-vue.ts", "src/env.d.ts", ".astro/types.d.ts"],
+  "exclude": ["dist"]
+}

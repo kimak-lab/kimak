@@ -1,25 +1,46 @@
 "use client";
 
-import { Button as Parts, mergeProps, type ButtonRootProps } from "@kimak/headless-react";
-import { buttonAttrs, type ButtonSize, type ButtonVariant } from "./button-attrs";
+import { mergeProps } from "@kimak/headless-react";
+import { ButtonIndicator, ButtonRoot, type ButtonRootProps } from "@kimak/headless-react/button";
+import { buttonAttrs, type ButtonSize, type ButtonVariant } from "./button-attrs.js";
 
+/** Props of {@link Button}: the headless root props plus the look props. */
 export interface ButtonProps extends ButtonRootProps {
+  /**
+   * The look, written as `data-variant`. A `data-variant` attribute passed directly wins.
+   *
+   * @default "default"
+   */
   variant?: ButtonVariant;
+  /**
+   * The size, written as `data-size`. A `data-size` attribute passed directly wins.
+   *
+   * @default "md"
+   */
   size?: ButtonSize;
 }
 
-function ButtonField({ children, variant, size, ...props }: ButtonProps) {
-  const look = buttonAttrs({ variant, size });
-
+/**
+ * A button with the default look: the headless root with `variant` and `size` written as data
+ * attributes, and the loading indicator already inside. Its children are the accessible name.
+ *
+ * `Button.Root` and `Button.Indicator` are the headless parts, for a custom layout.
+ *
+ * @example
+ * ```tsx
+ * <Button variant="outline" loading={saving} onPress={save}>Save</Button>
+ * ```
+ */
+export function Button({ children, variant, size, ...props }: ButtonProps) {
   return (
-    <Parts.Root {...mergeProps(look, props)}>
+    <ButtonRoot {...mergeProps(buttonAttrs({ variant, size }), props)}>
       {children}
-      <Parts.Indicator />
-    </Parts.Root>
+      <ButtonIndicator />
+    </ButtonRoot>
   );
 }
 
-export const Button = Object.assign(ButtonField, {
-  Root: Parts.Root,
-  Indicator: Parts.Indicator,
-});
+/** The headless root, for a button with a custom layout. Same as `ButtonRoot`. */
+Button.Root = ButtonRoot;
+/** The headless loading indicator. Same as `ButtonIndicator`. */
+Button.Indicator = ButtonIndicator;

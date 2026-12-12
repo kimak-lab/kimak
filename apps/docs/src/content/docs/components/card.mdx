@@ -1,0 +1,104 @@
+---
+title: Card
+description: A surface that groups related content and actions under one title.
+group: Display
+---
+
+import { cardSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import CardDemo from "../../../components/demos/CardDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<CardDemo example="demo" />
+
+## Features
+
+- Lays out a header, content, and a footer with one shared spacing.
+- Puts an action in the top end corner of the header, next to the title and the description.
+- Lets you choose the heading level of the title, so it fits your page outline.
+- Comes in a compact size.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="card" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Card",
+    [
+      ["CardHeader", ["CardTitle", "CardDescription", "CardAction"]],
+      "CardContent",
+      "CardFooter",
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={cardSpec} />
+
+## Usage
+
+<CardDemo example="demo" view="code" />
+
+`Card` renders a `<div>` with a border, the card background, and a shadow. Every part is a `<div>` too. Other attributes, such as `class`, go to the element.
+
+`CardHeader` stacks `CardTitle` and `CardDescription`. Put `CardAction` in the header to place a button or a link in the top end corner.
+
+`CardContent` holds the body. `CardFooter` is a row at the bottom, usually for actions.
+
+All parts are optional. Use only the ones your card needs.
+
+<Callout title="Choose the heading level of the title">
+  `CardTitle` renders a `<div>`, so it adds no heading by default. Kimak cannot know where the card sits in your page, and a heading of the wrong level breaks the outline that screen reader users navigate by. Pick the level after the heading the card sits under: `render={<h2 />}` in React, or `as="h2"` in Vue and Svelte. The examples on this page use `<h4>`, because they sit inside the page's own sections.
+</Callout>
+
+## Examples
+
+### Size
+
+Use `size="sm"` for a compact card, for example in a sidebar or a dense grid. It reduces the inner spacing from 1.5rem to 1rem.
+
+<CardDemo example="size" />
+
+### List of articles
+
+Render a card as an `<article>` when it is a self-contained item in a list or a feed: `render={<article />}` in React, or `as="article"` in Vue and Svelte.
+
+Put the link on the title, not on the whole card. The link then has a short name, and other controls in the card stay reachable.
+
+<CardDemo example="article" />
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={cardSpec} />
+
+The root sets `--kimak-card-spacing`. The gap between parts, the padding of the root, and the inline padding of header, content, and footer all read it. Override it on the root to change the spacing everywhere, for example with `class="[--kimak-card-spacing:2rem]"`.
+
+<Callout title="A border between header and content">
+  The recipe does not add padding next to a border. When you add `border-b` to `CardHeader`, also add `pb-6` (or `pb-4` with `size="sm"`). Do the same with `border-t` and `pt-6` on `CardFooter`.
+</Callout>
+
+To give your own element the card look, spread `cardAttrs()` or a part helper such as `cardTitleAttrs()` onto it. They return only the data attributes and work on the server too.
+
+## Accessibility
+
+A card has no role of its own. A screen reader reads its content in order, like any other content.
+
+Give the title a heading level that continues your page outline. When the card is a region of the page, render the root as a `<section>` and point `aria-labelledby` at the title. When it is an item in a list, render it as an `<article>`.
+
+<SpecAria spec={cardSpec} />
+
+## API reference
+
+The tables below come from `cardSpec` in `@kimak/spec`. Every part takes `render` in React and `as` in Vue and Svelte; composition is framework-specific and not part of the spec.
+
+<SpecApi spec={cardSpec} />

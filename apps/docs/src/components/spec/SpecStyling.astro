@@ -1,0 +1,97 @@
+---
+/**
+ * The styling table: the anatomy selector of each part and the attributes a stylesheet can
+ * select on (state, look, and other data attributes), plus the CSS variables parts set.
+ */
+import type { ComponentSpec } from "@kimak/spec";
+import SpecProse from "./SpecProse.astro";
+import { specRowHeader, specTable, specTableWrap } from "../../lib/chrome";
+import { dataAttrs, lookFor, partSelector, specParts } from "../../lib/spec";
+
+interface Props {
+  spec: ComponentSpec;
+}
+
+const { spec } = Astro.props;
+
+const rows = specParts(spec).map(([slot, part]) => {
+  const attrs = dataAttrs(spec, slot, part);
+  // Look attributes the part does not list itself (sugar writes them on top of the machine's).
+  const look = lookFor(spec, slot).filter(([, entry]) => !part.dataAttrs.includes(entry.attr));
+  const selectors = [
+    ...attrs.map((attr) =>
+      attr.values ? attr.values.map((value) => `[${attr.name}="${value}"]`) : [`[${attr.name}]`],
+    ),
+    ...look.map(([, entry]) => entry.values.map((value) => `[${entry.attr}="${value}"]`)),
+  ].flat();
+  return { slot, selector: partSelector(spec, slot), selectors };
+});
+
+const cssVars = specParts(spec).flatMap(([slot, part]) =>
+  Object.entries(part.cssVars ?? {}).map(([name, description]) => ({ name, slot, description })),
+);
+---
+
+<div class={specTableWrap}>
+  <table class={specTable}>
+    <thead>
+      <tr>
+        <th scope="col">Part</th>
+        <th scope="col">Selector</th>
+        <th scope="col">Attributes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row" class={specRowHeader}>
+            <code>{row.slot}</code>
+          </th>
+          <td>
+            <code class="whitespace-nowrap">{row.selector}</code>
+          </td>
+          <td>
+            {row.selectors.length > 0 ? (
+              <span class="flex flex-wrap gap-1">
+                {row.selectors.map((selector) => (
+                  <code class="whitespace-nowrap">{selector}</code>
+                ))}
+              </span>
+            ) : (
+              "—"
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+{cssVars.length > 0 ? (
+  <div class={specTableWrap}>
+    <table class={specTable}>
+      <thead>
+        <tr>
+          <th scope="col">CSS variable</th>
+          <th scope="col">Set on</th>
+          <th scope="col">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {cssVars.map((cssVar) => (
+          <tr>
+            <th scope="row" class={specRowHeader}>
+              <code>{cssVar.name}</code>
+            </th>
+            <td>
+              <code>{cssVar.slot}</code>
+            </td>
+            <td>
+              <SpecProse text={cssVar.description} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+) : null}

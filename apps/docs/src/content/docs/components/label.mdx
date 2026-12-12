@@ -1,0 +1,88 @@
+---
+title: Label
+description: A native label that names a form control.
+group: Forms
+---
+
+import { labelSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import LabelDemo from "../../../components/demos/LabelDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<LabelDemo example="demo" />
+
+## Features
+
+- Renders a native `<label>`, so a click on it focuses or toggles its control.
+- Names its control for assistive technology.
+- Looks the same as `FieldLabel`, so standalone controls and fields match.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="label" />
+
+## Anatomy
+
+<AnatomyCode tree="Label" />
+
+<SpecAnatomy spec={labelSpec} />
+
+## Usage
+
+<LabelDemo example="demo" view="code" />
+
+`Label` renders a native `<label>` and passes every attribute to it.
+
+Point it at a control with `htmlFor` in React, or `for` in Vue and Svelte, set to the control's `id`. Generate the id with your framework's id API (`useId()` in React and Vue, `$props.id()` in Svelte), so it is unique and stable across server and client rendering.
+
+<Callout title="Inside a Field, use FieldLabel">
+  `Label` is not wired to anything. In a `Field`, use `FieldLabel`: it points at the field's control for you and looks the same.
+</Callout>
+
+## Examples
+
+### Wrapping a control
+
+Put the control inside the label instead of pointing at it. You need no id. This suits a checkbox or a radio button next to its text.
+
+<LabelDemo example="wrap" />
+
+The recipe lays the label out as a row with a gap, so the control and the text line up.
+
+### Inside a field
+
+Use `FieldLabel` when the control is in a `Field`. The field points the label at the control, whether you give the control an `id` or not. It also connects the help text and the error message, which a plain `Label` cannot do.
+
+<LabelDemo example="field" />
+
+## Styling
+
+The Tailwind plugin styles the part below. To write your own CSS, select on the same attribute.
+
+<SpecStyling spec={labelSpec} />
+
+`FieldLabel` shares this look through the field recipe, under its own selector, `[data-scope="field"][data-slot="label"]`. The field recipe also colors an invalid label and dims a disabled one. A standalone `Label` has no state, so it does neither.
+
+To give your own `<label>` the look, spread `labelAttrs()` onto it.
+
+## Accessibility
+
+The label text becomes the accessible name of its control. Keep it short and visible, and make it say what the control is for.
+
+A label only names a control it points at or wraps. A label without `for` and without a control inside names nothing. For a caption that labels a group of controls, use a `<fieldset>` with a `<legend>`, or `aria-labelledby` on the group.
+
+A click on the label focuses a text input and toggles a checkbox or a radio button. Keep links and buttons out of the label: their text becomes part of the control's name.
+
+<SpecAria spec={labelSpec} />
+
+## API reference
+
+The table below comes from `labelSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+<SpecApi spec={labelSpec} />

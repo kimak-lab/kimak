@@ -1,6 +1,6 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import path from "node:path";
 import { defineConfig } from "vitest/config";
+import { kimakSourceAliases, kimakTestDefaults } from "../../../vitest.shared";
 
 export default defineConfig({
   plugins: [
@@ -12,13 +12,10 @@ export default defineConfig({
   ],
   resolve: {
     conditions: ["browser"],
-    alias: {
-      "@kimak/headless-svelte": path.resolve(__dirname, "../../headless/svelte/src/index.ts"),
-      "@kimak/core": path.resolve(__dirname, "../../core/src/index.ts"),
-      "@kimak/spec": path.resolve(__dirname, "../../spec/src/index.ts"),
-    },
+    alias: kimakSourceAliases,
   },
   test: {
+    ...kimakTestDefaults,
     name: "ui-svelte",
     environment: "jsdom",
     setupFiles: ["./src/setup.ts"],

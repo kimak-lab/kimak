@@ -1,5 +1,5 @@
-import type { CommonProps } from "../types";
-import type { ButtonPart } from "./button.anatomy";
+import type { CommonProps } from "../types.js";
+import type { ButtonPart } from "./button.anatomy.js";
 
 export type ButtonType = "button" | "submit" | "reset";
 

@@ -1,0 +1,82 @@
+---
+title: Separator
+description: A horizontal or vertical line between content.
+group: Display
+---
+
+import { separatorSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Installation from "../../../components/Installation.astro";
+import SeparatorDemo from "../../../components/demos/SeparatorDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<SeparatorDemo example="demo" />
+
+## Features
+
+- Draws a 1px line in the border color, across the full width or the full height.
+- Stays hidden from assistive technology by default.
+- Is announced as a separator when you pass `decorative={false}`.
+- Renders as another element, such as an `<hr>` or an `<li>`.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="separator" />
+
+## Anatomy
+
+<AnatomyCode tree="Separator" />
+
+<SpecAnatomy spec={separatorSpec} />
+
+## Usage
+
+<SeparatorDemo example="demo" view="code" />
+
+`Separator` renders an empty `<div>`. `orientation` sets the direction of the line and writes `data-orientation`. Other attributes, such as `class`, go to the `<div>`. Add space around the line with margin utilities, such as `my-4`.
+
+## Examples
+
+### Horizontal
+
+Use a horizontal separator to divide stacked content. It fills the width of its container.
+
+<SeparatorDemo example="horizontal" />
+
+### Vertical
+
+Use `orientation="vertical"` to divide items in a row. The line stretches to the height of the row, so put it in a flex or grid container and give the row a height, or let its content set one.
+
+<SeparatorDemo example="vertical" />
+
+### Between sections
+
+Pass `decorative={false}` when the line marks the boundary between two sections and nothing else marks it, such as a heading. Screen readers then announce a separator there. Keep the default when the line only adds visual space, or when headings already structure the content.
+
+<SeparatorDemo example="sections" />
+
+## Styling
+
+The Tailwind plugin styles the part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={separatorSpec} />
+
+The recipe removes the border and margin of the element, so a separator rendered as an `<hr>` looks the same as the default `<div>`. Utilities such as `my-4` still win, because the recipe lives in `@layer base`.
+
+To give your own element the separator look, spread `separatorAttrs()` and `separatorAriaAttrs()` onto it. The second one returns the role and `aria-orientation` for the same props.
+
+## Accessibility
+
+A decorative separator has `role="none"`, so assistive technology skips it. With `decorative={false}` it has `role="separator"`, and `aria-orientation="vertical"` when it is vertical. A separator is never focusable.
+
+<SpecAria spec={separatorSpec} />
+
+## API reference
+
+The table below comes from `separatorSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+<SpecApi spec={separatorSpec} />

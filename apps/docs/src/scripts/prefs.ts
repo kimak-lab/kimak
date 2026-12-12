@@ -1,6 +1,6 @@
 import { chromeToggleVariant } from "../lib/chrome";
-import { FRAMEWORK_EVENT, getFramework, setFramework } from "../lib/framework";
-import { isFramework } from "../lib/nav";
+import { FRAMEWORK_EVENT, getFramework, isFramework, setFramework } from "../lib/framework";
+import { DEFAULT_ICON_LIBRARY } from "../lib/icon-libraries";
 import { watchSystemTheme } from "../lib/theme";
 import { initSearch } from "./search";
 
@@ -67,7 +67,10 @@ function buildToc() {
   if (!(article instanceof HTMLElement) || !(list instanceof HTMLElement)) return;
 
   list.replaceChildren();
-  const headings = [...article.querySelectorAll("h2, h3")];
+  // Headings inside a live preview belong to the example, not to the page outline.
+  const headings = [...article.querySelectorAll("h2, h3")].filter(
+    (heading) => !heading.closest("[data-demo]"),
+  );
   for (const heading of headings) {
     if (!(heading instanceof HTMLElement)) continue;
     if (!heading.id) heading.id = slugify(heading.textContent ?? "");
@@ -123,20 +126,57 @@ function spyToc(headings: HTMLElement[], list: HTMLElement) {
   update();
 }
 
-function visibleSnippet(block: Element) {
-  if (block.hasAttribute("data-pkg")) {
-    const panel = [...block.querySelectorAll("[data-pkg-panel]")].find(
-      (el): el is HTMLElement => el instanceof HTMLElement && !el.hidden,
-    );
-    return panel?.dataset.snippet ?? panel?.textContent ?? "";
-  }
-
+/**
+ * The code a copy button copies: the first `[data-code]` in the block whose framework and icon
+ * library (when it has them) are the active ones and that is not itself `hidden`. Matching on
+ * attributes rather than visibility lets Copy work while the Preview tab is open.
+ */
+function currentCode(block: Element): string {
   const framework = getFramework();
-  const library = document.documentElement.dataset.iconLibrary ?? "lucide";
-  const node =
-    block.querySelector(`[data-fw="${framework}"][data-icon-lib="${library}"][data-snippet]`) ??
-    block.querySelector(`[data-fw="${framework}"]:not([data-icon-lib])[data-snippet]`);
-  return node instanceof HTMLElement ? (node.dataset.snippet ?? "") : "";
+  const library = document.documentElement.dataset.iconLibrary ?? DEFAULT_ICON_LIBRARY;
+  const node = [...block.querySelectorAll<HTMLElement>("[data-code]")].find(
+    (el) =>
+      !el.hidden &&
+      (el.dataset.fw === undefined || el.dataset.fw === framework) &&
+      (el.dataset.iconLib === undefined || el.dataset.iconLib === library),
+  );
+  return node?.textContent?.trim() ?? "";
+}
+
+/** How long "Copied" stays on the button. */
+const COPIED_MS = 2000;
+const copiedTimers = new WeakMap<Element, number>();
+
+/** Shows the result on the button and announces it through the block's status region. */
+function confirmCopy(button: Element, ok: boolean) {
+  const label = button.querySelector("[data-copy-label]");
+  const status = button.parentElement?.querySelector("[data-copy-status]");
+  if (ok) button.setAttribute("data-copied", "");
+  if (label) label.textContent = ok ? "Copied" : "Copy failed";
+  if (status) status.textContent = ok ? "Copied to clipboard" : "Could not copy to the clipboard";
+
+  window.clearTimeout(copiedTimers.get(button));
+  copiedTimers.set(
+    button,
+    window.setTimeout(() => {
+      button.removeAttribute("data-copied");
+      if (label) label.textContent = "Copy";
+      // Cleared so the same message is announced again on the next copy.
+      if (status) status.textContent = "";
+    }, COPIED_MS),
+  );
+}
+
+async function copyFrom(button: Element) {
+  const block = button.closest("[data-copy-root]");
+  const text = block ? currentCode(block) : "";
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    confirmCopy(button, true);
+  } catch {
+    confirmCopy(button, false);
+  }
 }
 
 function setDemoView(block: Element, view: "preview" | "code") {
@@ -191,11 +231,7 @@ document.addEventListener("click", (event) => {
 
   const copyButton = target.closest("[data-copy-code]");
   if (copyButton) {
-    const block = copyButton.closest("[data-demo], [data-pkg]");
-    if (block) {
-      const text = visibleSnippet(block).trim();
-      if (text) void navigator.clipboard.writeText(text);
-    }
+    void copyFrom(copyButton);
     return;
   }
 

@@ -1,0 +1,21 @@
+---
+import Demo from "../Demo.astro";
+import type { DemoProps } from "../../lib/demos";
+import ReactPreview from "../../demos/pagination/DemoPreview.tsx";
+import VuePreview from "../../demos/pagination/DemoPreview.vue";
+import SveltePreview from "../../demos/pagination/DemoPreview.svelte";
+
+type Props = DemoProps<"pagination">;
+---
+
+<Demo component="pagination" {...Astro.props}>
+  {(framework: string, file: string) =>
+    framework === "react" ? (
+      <ReactPreview client:visible example={file} />
+    ) : framework === "vue" ? (
+      <VuePreview client:visible example={file} />
+    ) : (
+      <SveltePreview client:visible example={file} />
+    )
+  }
+</Demo>

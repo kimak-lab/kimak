@@ -1,39 +1,79 @@
 ---
 title: Styling
-description: Anatomy selectors are the public look API. Product variant and size write host data attributes, not machine props.
+description: Style components through their data attributes, with the Tailwind plugin or your own CSS.
+group: Guides
 order: 30
-section: Guides
 ---
 
 import Callout from "../../components/Callout.astro";
 
-The public styling API is `data-scope`, `data-slot`, and `data-state`. Treat those as semver. Product `<Button>` takes `variant` and `size` and writes `data-variant` / `data-size` on the host. Neither is a machine prop.
+Every part of every component carries the same three attributes. They are the public styling API, versioned like the rest of the API:
+
+- `data-scope`: the component, such as `button` or `popover`.
+- `data-slot`: the part, such as `root`, `trigger`, or `content`.
+- `data-state`: the state of a part that has one, such as `open` or `closed`.
+
+The Tailwind plugin styles components through these attributes. Your own CSS can do the same.
 
 <Callout>
-  If a className, hex color, or theme token lands in `@kimak/core` or a headless adapter, it is a bug. Look lives in `@kimak/tailwind` (optional plugin) and in your CSS.
+  The components ship behavior only: no class names, no colors, no tokens. Look lives in `@kimak/tailwind` and in your CSS.
 </Callout>
 
-## Anatomy selectors
+## Select a part
+
+Combine `data-scope` and `data-slot` to select one part. Add `data-state` or another data attribute to select a state:
 
 ```css
-[data-scope="button"][data-slot="root"][data-variant="outline"] { }
+[data-scope="popover"][data-slot="content"][data-state="open"] {
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
 ```
 
-Product sugar takes `variant` / `size` and writes the same `data-*`:
+Each component page lists its selectors and state attributes in its Styling section, generated from the component's spec.
+
+## Look props
+
+Some components take look props, such as `variant` and `size` on `Button`. A look prop only writes a data attribute (`data-variant`, `data-size`) for the stylesheet. It is not part of the component's behavior, and the headless parts do not take it.
 
 ```tsx
-<Button variant="outline" size="sm">Save</Button>
+<Button variant="outline" size="sm">
+  Save
+</Button>
 ```
 
-`size` is `xs` | `sm` | `md` | `lg` | `icon-xs` | `icon-sm` | `icon` | `icon-lg`. Omit it for the `md` default.
+renders a `<button>` with, among others, these attributes:
 
-Button `variant` is `default` | `secondary` | `outline` | `ghost` | `destructive` | `link`.
+```html
+<button type="button" data-scope="button" data-slot="root" data-variant="outline" data-size="sm">
+  Save
+</button>
+```
 
-Icon spacing is `data-icon="inline-start"` | `"inline-end"` on children.
+The values of each look prop are in the component's API reference.
+
+## Style your own element
+
+Each look prop has a matching attrs helper that returns the same attributes. Spread it onto any element to give it a component's look without the behavior, such as a link that looks like a button:
+
+```tsx
+import { buttonAttrs } from "@kimak/ui-react";
+
+<a href="/docs" {...buttonAttrs({ variant: "outline" })}>
+  Docs
+</a>;
+```
+
+The helpers are plain functions, so they also work in React Server Components. In Vue, bind them with `v-bind="buttonAttrs({ variant: 'outline' })"`; in Svelte, spread them with `{...buttonAttrs({ variant: "outline" })}`.
+
+## Class names
+
+`class` (or `className` in React) on any part goes to its element, like any other attribute. When you compose a part with `render` in React, the classes of both elements are combined.
+
+Utilities win over the plugin's recipes, because the recipes live in `@layer base`. Use utilities for one-off changes, such as the width of a popover.
 
 ## Tokens
 
-Override raw tokens after importing `theme.css`:
+`theme.css` defines the color and radius tokens on `:root` and `.dark`, and maps them to Tailwind utilities (`bg-primary`, `text-muted-foreground`, `rounded-md`). Override the raw tokens after the import, not the `--color-*` variables:
 
 ```css
 @import "tailwindcss";
@@ -47,18 +87,24 @@ Override raw tokens after importing `theme.css`:
 }
 ```
 
-Loading spinner motion stays in the Tailwind keyframes.
+Dark mode follows the `dark` class on an ancestor, usually `<html>`.
 
-## Links that look like buttons
+## Ship only what you use
 
-Apply `buttonAttrs()` on an `<a>` when you only need the look. Compose the machine onto a link with React `render={<a href />}` or Vue/Svelte `as="a"` — adapters omit native button attrs on the anchor.
+The plugin emits the CSS of every component by default. List the components you use with `include`, or leave some out with `exclude`. `exclude` applies after `include`.
 
-```tsx
-import { buttonAttrs } from "@kimak/ui-react";
-
-<a href="/docs" {...buttonAttrs({ variant: "outline" })}>
-  Docs
-</a>
+```css
+@plugin "@kimak/tailwind" {
+  include: button, button-group, popover;
+}
 ```
 
-`className` on a part is a host DOM prop, not a machine prop. Adapters concatenate it with any class from `render`.
+The names are the `data-scope` values. An unknown name fails the build and lists the valid ones.
+
+## Motion
+
+Animations are CSS keyframes in the recipes. Enter animations run on `data-state="open"`, exit animations on `data-state="closed"`, and the component stays mounted until its exit animation ends. Animations that move content are skipped when the reader prefers reduced motion.
+
+## Icons
+
+Icons are children. The recipes size and space them from the component's attributes. See [Icons](/docs/icons).

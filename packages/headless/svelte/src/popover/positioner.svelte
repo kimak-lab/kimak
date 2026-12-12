@@ -1,45 +1,43 @@
+<!--
+  @component
+  The fixed-position wrapper that places the content next to the trigger
+  (flipping and shifting to stay in view). Mounted while the popover is open,
+  with `forceMount`, and until the exit animations below it finish. Starts the
+  popover behavior (dismiss, focus, positioning) while open.
+-->
 <script lang="ts">
-  import { shouldMount, trackPopover } from "@kimak/core";
-  import type { Snippet } from "svelte";
+  import { trackPopover } from "@kimak/core";
   import { tick } from "svelte";
-  import { applyCallbackRef, omitRef } from "../dom-props";
-  import { mergeProps } from "../merge-props";
-  import { usePopoverContext } from "./context";
+  import { mergeProps } from "../merge-props.js";
+  import { usePresence } from "../use-presence.svelte.js";
+  import { usePopoverContext } from "./context.js";
+  import type { PopoverPositionerProps } from "./types.js";
 
-  let {
-    children,
-    as = "div",
-    forceMount = false,
-    ...rest
-  }: { children?: Snippet; as?: string; forceMount?: boolean } & Record<string, unknown> = $props();
+  let { children, as = "div", forceMount = false, ...rest }: PopoverPositionerProps = $props();
   const { getApi, service } = usePopoverContext();
+  const open = $derived(getApi().open);
+  const presence = usePresence(() => ({ present: open, forceMount }));
+  const merged = $derived(mergeProps(getApi().getPositionerProps(), { ref: presence.ref }, rest));
 
-  let node = $state<HTMLElement | undefined>();
-  const api = $derived(getApi());
-  const open = $derived(api.open);
-  const merged = $derived(mergeProps(api.getPositionerProps(), rest));
-  $effect(() => {
-    applyCallbackRef(node ?? null, merged);
-  });
-
-  // Child ref effects (content) are not guaranteed to run before this one when
-  // the popover reopens, so wait a tick before `trackPopover` reads the refs.
+  // Only while open, not during the exit animation. The content's attachment
+  // is not guaranteed to have run before this effect when the popover opens,
+  // so wait a tick before `trackPopover` reads `service.refs`.
   $effect(() => {
     if (!open) return;
     let cancelled = false;
-    let cleanup: (() => void) | undefined;
+    let stop: (() => void) | undefined;
     void tick().then(() => {
-      if (!cancelled) cleanup = trackPopover(service);
+      if (!cancelled) stop = trackPopover(service);
     });
     return () => {
       cancelled = true;
-      cleanup?.();
+      stop?.();
     };
   });
 </script>
 
-{#if shouldMount({ present: open, forceMount })}
-  <svelte:element this={as} bind:this={node} {...omitRef(merged)}>
+{#if presence.mounted}
+  <svelte:element this={as} {...merged}>
     {@render children?.()}
   </svelte:element>
 {/if}

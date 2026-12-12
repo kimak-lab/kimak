@@ -1,27 +1,30 @@
-import type { KeyBinding } from "../types";
-import type { ButtonPart } from "./button.anatomy";
+import type { KeyBinding } from "../types.js";
+import type { ButtonPart } from "./button.anatomy.js";
 
+/** Keys the button handles. Activation is native, so both keys come from the browser. */
 export const buttonKeyboard = [
   {
     key: "Enter",
     code: "Enter",
     slot: "root",
-    when: "root focused and not disabled/loading",
-    then: "press",
+    when: "The button has focus and is not disabled or loading.",
+    then: "Activates the button.",
   },
   {
     key: "Space",
     code: "Space",
     slot: "root",
-    when: "root focused and not disabled/loading",
-    then: "press",
+    when: "The button has focus and is not disabled or loading.",
+    then: "Activates the button.",
   },
 ] as const satisfies readonly KeyBinding<ButtonPart>[];
 
+/** What the button does for assistive technology. */
 export const buttonAria = [
-  "root is a native button (implicit role=button)",
-  "aria-disabled when disabled or loading",
-  "aria-busy when loading",
-  "loading omits native disabled so the control stays in the tab order",
-  "focusableWhenDisabled omits native disabled while disabled",
+  "The root is a native button element, so its role is implicit.",
+  "aria-disabled is set while the button is disabled or loading.",
+  "aria-busy is set while the button is loading.",
+  "A loading button omits the native disabled attribute, so it stays in the tab order and screen readers can still reach it.",
+  "focusableWhenDisabled keeps a disabled button in the tab order the same way.",
+  "The indicator is aria-hidden. The busy state is announced through aria-busy on the root.",
 ] as const;

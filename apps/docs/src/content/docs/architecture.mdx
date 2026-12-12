@@ -1,46 +1,62 @@
 ---
 title: Architecture
-description: Spec is the source of truth. Core owns machines. Adapters bind connect(). Product sugar is per framework.
+description: How Kimak is built. One spec and one state machine per component, thin adapters for each framework, and look in CSS.
+group: Guides
 order: 40
-section: Guides
 ---
 
-Kimak is a kernel plus thin adapters. React is first, not the source of behavior. The portable surface is `connect()`, not JSX.
+Kimak keeps behavior in one framework-agnostic kernel and binds it to React, Vue, and Svelte with thin adapters. The three frameworks get the same components, because they run the same code.
 
-## Package graph
+## Layers
 
 <div class="mb-6 grid gap-[0.55rem] rounded-lg border border-border bg-muted px-[1.1rem] py-4 font-mono text-[0.82rem]">
-  <div>@kimak/spec → docs, types, a11y tests</div>
-  <div>@kimak/core → machines, connect(), platform primitives</div>
-  <div>adapters → @kimak/headless-react | vue | svelte</div>
-  <div>product sugar → @kimak/ui-react | vue | svelte</div>
-  <div>optional look → @kimak/tailwind</div>
+  <div>@kimak/spec → the contract: parts, props, keyboard, ARIA, look vocabulary</div>
+  <div>@kimak/core → state machines, connect(), DOM effects, platform utilities</div>
+  <div>@kimak/headless-react | -vue | -svelte → compound parts per framework</div>
+  <div>@kimak/ui-react | -vue | -svelte → product components with defaults</div>
+  <div>@kimak/tailwind → optional look, through anatomy selectors</div>
 </div>
 
-Folders are layer then framework (`packages/headless/react`). Published names use a hyphen because `@kimak/headless/react` would be a subpath, not a package.
+| Package | Owns | Never contains |
+| --- | --- | --- |
+| `@kimak/spec` | Anatomy, the contracts of parts, props, events, keyboard, and ARIA, and the look vocabulary | Behavior, framework code |
+| `@kimak/core` | State machines, `connect()`, DOM effects, platform utilities | Framework code, look, class names |
+| `@kimak/headless-*` | Binding a machine to the framework, compound parts, composition | State logic, look |
+| `@kimak/ui-*` | Defaults, look props, parts bundled for the common case | State logic, CSS |
+| `@kimak/tailwind` | CSS recipes that target anatomy selectors | Framework code |
 
-Look never enters the machine. Product sugar lives in `@kimak/ui-*`.
+Folders name the layer first, then the framework (`packages/headless/react`). Published names use a hyphen (`@kimak/headless-react`), because `@kimak/headless/react` would be a subpath of a package, not a package.
+
+There are two kinds of component. A **machine** component, such as Button or Popover, has a state machine in `@kimak/core`. A **look** component, such as Spinner or Button Group, has only anatomy, a recipe, and product components.
+
+## The spec
+
+Each component starts as a spec in `@kimak/spec`: its parts and the element each one renders, its props and events, every key it handles, its ARIA rules, and its look props. The spec is the source of truth:
+
+- The reference tables on every component page (anatomy, keyboard, ARIA, styling, and API) are generated from it.
+- The adapters split machine props from other props with it.
+- The tests check that each part emits exactly the attributes the spec lists, and that every key in the spec works in all three frameworks.
 
 ## `connect()`
 
-`connect(service, normalize)` yields props per part. Adapters pass a `NormalizeProps` map from `createNormalizer`.
+A machine holds state and nothing else. `connect(service, normalize)` reads the current state and returns the props of each part: attributes, ARIA, and event handlers. It never touches the DOM.
 
-`connect()` emits a React-shaped DOM dialect (`onClick`, `htmlFor`, object `style`, callback `ref`). Remap in the adapter, not in the machine.
+`connect()` returns props in one shape (`onClick`, `htmlFor`, an object `style`, a callback `ref`). Each adapter passes a `normalize` map that turns them into its framework's shape. Vue and Svelte rename keys; React keeps them as they are.
 
-React 19: `ref` is a prop. No `forwardRef`. Compound parts. `render` + `mergeProps` on Trigger and Root (Base UI composition, not Radix `asChild`).
+DOM work that a machine needs, such as dismissing on Escape or positioning a popover, lives in `track*()` effects in `@kimak/core`. Adapters start them after the parts mount and stop them when the behavior ends.
 
-Composition APIs (`render`, `as`, snippets) are adapter-local and not a portable contract.
+## Adapters
 
-## Adapter contract
+An adapter binds; it does not decide. Each one:
 
-1. Bind `createService` to the framework store (React: `useMachine` / `useSyncExternalStore`).
-2. Pass `createNormalizer` (identity on React; remap keys on Vue/Svelte).
-3. Render compound parts. Spec parts with `owner: "adapter"` are not emitted by `connect()`.
-4. Keep look out of the adapter.
-5. Prove the adapter with spec keyboard / ARIA / `data-state` tests, not JSX snapshots.
+1. Binds the machine to the framework's reactivity (React `useSyncExternalStore`, Vue refs, Svelte runes).
+2. Renders compound parts that call `connect()` and spread its props.
+3. Generates ids with the framework's SSR-safe API, so server-rendered ARIA links survive hydration.
+4. Offers composition in the framework's idiom: `render` in React, `as` in Vue and Svelte. Composition is not part of the shared contract.
+5. Proves itself with the spec's keyboard, ARIA, and `data-state` tests, not with markup snapshots.
 
-## Catalog
+Every part is a named export (`PopoverTrigger`), and a namespace object (`Popover.Trigger`) is built from them. In React, components with state are client components, and look-only components have no `"use client"`, so they render as Server Components.
 
-Button is first. Do not add Checkbox, Dialog, DatePicker, Command, or Toast until Button is proven and the form / disclosure / overlay / menu / selection families exist.
+## Look
 
-The machine tables on [Button](/docs/components/button) are generated from `buttonSpec` in `@kimak/spec`. Look props (`variant`, `size`) come from `@kimak/ui-*`. JSX is not the source of truth.
+Look never enters the kernel. The Tailwind plugin maps anatomy selectors to CSS, and product components only write data attributes such as `data-variant` and `data-size`. Motion is CSS keyframes; there is no animation library. See [Styling](/docs/styling).

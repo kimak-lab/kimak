@@ -1,52 +1,62 @@
 ---
 import HomeLayout from "../layouts/HomeLayout.astro";
-import ButtonDemo from "../components/ButtonDemo.astro";
 import LinkButton from "../components/LinkButton.astro";
+import ButtonDemo from "../components/demos/ButtonDemo.astro";
+import { getComponentGroups } from "../lib/docs";
 
 const headingClass =
   "mb-[0.85rem] text-[clamp(2rem,4vw,2.85rem)] font-[650] leading-[1.08] tracking-[-0.045em]";
 const cardClass =
   "block rounded-[1rem] border border-border bg-docs-article px-[1.15rem] py-[1.1rem] hover:border-[color-mix(in_oklab,var(--foreground)_18%,var(--border))]";
+
+// Counted from the docs collection, so the home page stays true as components land.
+const componentCount = (await getComponentGroups()).reduce(
+  (count, { links }) => count + links.length,
+  0,
+);
 ---
 
 <HomeLayout
   title="Kimak"
-  description="Headless UI primitives. React-first. Framework-agnostic kernel."
+  description="Headless UI components for React, Vue, and Svelte. Behavior in the kernel, look in your CSS."
 >
   <p class="mb-3 text-xs tracking-[0.08em] text-muted-foreground uppercase">Headless UI</p>
   <div>
     <h1 class={headingClass}>Behavior in the kernel. Look in your CSS.</h1>
     <p class="mb-6 max-w-[40rem] text-[1.12rem] text-muted-foreground">
-      Kimak owns keyboard, focus, and ARIA. Style with anatomy selectors — or opt into the Tailwind
-      plugin. React is first. Vue and Svelte ship Button in lockstep.
+      Kimak components handle keyboard, focus, and ARIA for you, in React, Vue, and Svelte. Style
+      them through their data attributes, or add the Tailwind plugin for a ready look.
     </p>
     <div class="mt-6 mb-9 flex flex-wrap gap-3">
       <LinkButton href="/docs/getting-started">Get started</LinkButton>
-      <LinkButton href="/docs/components/button" variant="outline">
-        View Button
+      <LinkButton href="/docs/components" variant="outline">
+        Browse components
       </LinkButton>
     </div>
   </div>
 
-  <ButtonDemo example="playground" />
+  <ButtonDemo example="demo" />
 
   <div class="mt-9 grid grid-cols-3 gap-[0.85rem] max-nav:grid-cols-1">
     <a class={cardClass} href="/docs/installation">
       <h2 class="mb-[0.35rem] text-[0.95rem] tracking-[-0.03em]">Install</h2>
       <p class="m-0 text-[0.85rem] text-muted-foreground">
-        React on npm. Vue and Svelte from the workspace. Tailwind plugin for look.
+        One package per framework, plus the optional Tailwind plugin. Works with React Server
+        Components.
       </p>
     </a>
     <a class={cardClass} href="/docs/styling">
       <h2 class="mb-[0.35rem] text-[0.95rem] tracking-[-0.03em]">Style</h2>
       <p class="m-0 text-[0.85rem] text-muted-foreground">
-        data-scope, data-slot, and data-state. Size and variant stay off the machine.
+        Select on data-scope, data-slot, and data-state. Look props only write data attributes.
       </p>
     </a>
-    <a class={cardClass} href="/docs/components/button">
-      <h2 class="mb-[0.35rem] text-[0.95rem] tracking-[-0.03em]">Button</h2>
+    <a class={cardClass} href="/docs/components">
+      <h2 class="mb-[0.35rem] text-[0.95rem] tracking-[-0.03em]">Components</h2>
       <p class="m-0 text-[0.85rem] text-muted-foreground">
-        Variants, sizes, loading that stays in the tab order, and the spec tables.
+        {componentCount}
+        {componentCount === 1 ? "component" : "components"}, each in React, Vue, and Svelte, with a
+        reference generated from its spec.
       </p>
     </a>
   </div>

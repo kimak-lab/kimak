@@ -9,14 +9,18 @@
     "dev:docs": "turbo run dev --filter=@kimak/docs",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/check-relative-imports.mjs",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean": "turbo run clean && rm -rf node_modules",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build --filter=\"./packages/**\" && changeset publish"
+    "release": "pnpm build --filter=\"./packages/**\" && changeset publish",
+    "sync": "node scripts/sync-exports.mjs",
+    "smoke": "node scripts/smoke-pack.mjs",
+    "check:docs-svelte": "packages/headless/svelte/node_modules/.bin/svelte-check --workspace apps/docs --tsconfig ./tsconfig.json",
+    "check:docs-vue": "pnpm --filter @kimak/docs exec vue-tsc --noEmit -p tsconfig.vue.json"
   },
   "devDependencies": {
     "@changesets/changelog-github": "catalog:",

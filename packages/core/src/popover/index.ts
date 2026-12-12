@@ -1,6 +1,6 @@
-export { connectPopover, getPopoverIds, type PopoverApi } from "./popover.connect";
-export { trackPopover } from "./popover.effects";
-export { createPopoverMachine, isPopoverOpen, type PopoverService } from "./popover.machine";
+export { connectPopover, getPopoverIds, type PopoverApi } from "./popover.connect.js";
+export { trackPopover } from "./popover.effects.js";
+export { createPopoverMachine, isPopoverOpen, type PopoverService } from "./popover.machine.js";
 export {
   popoverDefaults,
   type PopoverAlign,
@@ -9,4 +9,4 @@ export {
   type PopoverProps,
   type PopoverRendered,
   type PopoverSide,
-} from "./popover.types";
+} from "./popover.types.js";

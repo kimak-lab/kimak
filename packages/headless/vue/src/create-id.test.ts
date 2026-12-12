@@ -1,8 +1,9 @@
 import { createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { describe, expect, it, vi } from "vitest";
-import { Button } from "./button";
-import { Popover } from "./popover";
+import { Button } from "./button/index.js";
+import { createKimakId } from "./create-id.js";
+import { Popover } from "./popover/index.js";
 
 const App = defineComponent({
   setup() {
@@ -53,5 +54,9 @@ describe("createKimakId", () => {
     second.innerHTML = await renderToString(createApp("s2"));
     const all = [...ids(first), ...ids(second)];
     expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("throws outside a component's setup", () => {
+    expect(() => createKimakId()).toThrow("[kimak] createKimakId() must be called inside");
   });
 });

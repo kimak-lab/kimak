@@ -1,64 +1,105 @@
 ---
 title: Popover
-description: Non-modal dialog anchored to a trigger. Flips and shifts to stay in view.
-order: 60
-section: Components
+description: Shows rich content in a panel anchored to a trigger. It flips and shifts to stay in view.
+group: Overlays
 ---
 
-import PopoverDemo from "../../../components/PopoverDemo.astro";
-import SpecTable from "../../../components/SpecTable.astro";
 import { popoverSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import PopoverDemo from "../../../components/demos/PopoverDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<PopoverDemo example="demo" />
+
+## Features
+
+- Opens and closes from its trigger with the mouse, Enter, or Space.
+- Moves focus into the panel when it opens and back to the trigger when it closes.
+- Closes on Escape, on a click outside, and when focus leaves it.
+- Places itself on any side of the trigger, then flips and shifts to stay in the viewport.
+- Exposes the available space as CSS variables, so the panel can size itself.
+- Works controlled or uncontrolled, and keeps its exit animation.
+
+## Installation
+
+<Installation component="popover" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Popover",
+    [
+      "PopoverTrigger",
+      ["PopoverContent", ["PopoverTitle", "PopoverDescription", "PopoverClose"]],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={popoverSpec} />
+
+The product `PopoverContent` renders three parts in one: a portal, the positioner, and the content. To place them yourself, use `PopoverPositioner` and `PopoverContent` from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
 
 ## Usage
 
-```tsx
-import { Popover, buttonAttrs } from "@kimak/ui-react";
+<PopoverDemo example="demo" view="code" />
 
-<Popover>
-  <Popover.Trigger {...buttonAttrs({ variant: "outline" })}>Open</Popover.Trigger>
-  <Popover.Content>
-    <Popover.Title>Dimensions</Popover.Title>
-    <Popover.Description>Set the dimensions for the layer.</Popover.Description>
-    <Popover.Close>Done</Popover.Close>
-  </Popover.Content>
-</Popover>
-```
+`Popover` owns the open state and renders no element.
 
-`Popover.Content` from `@kimak/ui-react`, `@kimak/ui-vue`, or `@kimak/ui-svelte` renders a portal, the positioner, and the content. Pass `portalled={false}` to render in place. To assemble the parts yourself, use `Popover.Positioner` and `Popover.Content` from the matching headless package (`@kimak/headless-react`, `@kimak/headless-vue`, `@kimak/headless-svelte`).
+`PopoverTrigger` is the button that opens and closes the popover. It has no look of its own. Spread `buttonAttrs()` onto it to make it look like a button.
 
-The trigger has no look of its own. Spread `buttonAttrs()` onto it to make it look like a button: that swaps its `data-scope` / `data-slot` to the button anatomy, so button recipes apply and `[data-scope="popover"][data-slot="trigger"]` no longer matches. ARIA, ids, and `data-state` stay. Without `buttonAttrs()`, style the trigger through the popover selector.
+`PopoverContent` is the panel. It renders into `document.body`, so a parent with `overflow: hidden` does not clip it. Pass `portalled={false}` to render it in place.
+
+`PopoverTitle` labels the panel and `PopoverDescription` describes it. `PopoverClose` closes the popover and returns focus to the trigger.
 
 ## Examples
 
-### Basic
-
-<PopoverDemo example="basic" />
-
 ### Sides
 
-`side` is `top` | `right` | `bottom` | `left`. When the preferred side does not fit, the popover flips to the opposite side. `align` (`start` | `center` | `end`) sets the cross axis and follows `dir`.
+Use `side` to choose where the panel opens. When that side has no room, the panel flips to the opposite side. `align` sets the position along the trigger (`start`, `center`, or `end`) and follows `dir`.
 
 <PopoverDemo example="sides" />
 
 ### Controlled
 
-Pass `open` and `onOpenChange` in React, `v-model:open` in Vue, or `bind:open` in Svelte. Inside the content, `usePopover().setOpen(false)` closes without lifting state. In Vue and Svelte, `usePopover()` returns a getter so reads stay reactive: `const popover = usePopover(); popover().setOpen(false)`.
+Control the open state when other code needs to open or close the popover. Pass `open` and `onOpenChange` in React, `v-model:open` in Vue, or `bind:open` in Svelte.
 
 <PopoverDemo example="controlled" />
 
-## Positioning
+To close the popover from inside the content without lifting state, call `usePopover().setOpen(false)`. In Vue and Svelte, `usePopover()` returns a getter so reads stay reactive: `const popover = usePopover(); popover().setOpen(false)`.
 
-The positioner is `position: fixed` and moved with `transform`. It re-measures on scroll, resize, and element resize. It exposes CSS variables for content sizing:
+## Styling
 
-| Variable | Value |
-| --- | --- |
-| `--kimak-available-width` | Room on the cross axis (or main axis for left/right), in px |
-| `--kimak-available-height` | Room on the main axis (or cross axis for left/right), in px |
-| `--kimak-anchor-width` | Trigger width, in px |
-| `--kimak-anchor-height` | Trigger height, in px |
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
 
-`data-side` and `data-align` on the positioner and content report the placement after collision handling.
+<SpecStyling spec={popoverSpec} />
+
+The positioner is `position: fixed` and moves with `transform`. It measures again on scroll, on resize, and when the trigger or content resizes. `data-side` and `data-align` on the positioner and the content report the placement after flipping.
+
+The content animates in on `data-state="open"` and out on `data-state="closed"`. It stays mounted until the exit animation ends, and the animation is skipped for readers who prefer reduced motion.
+
+<Callout title="A trigger with buttonAttrs() takes the button look">
+  `buttonAttrs()` sets the trigger's `data-scope` and `data-slot` to the button anatomy, so the button recipe styles it and `[data-scope="popover"][data-slot="trigger"]` no longer matches. ARIA, ids, and `data-state` stay. Without `buttonAttrs()`, style the trigger through the popover selector.
+</Callout>
+
+## Accessibility
+
+The content is a non-modal `role="dialog"`. Focus moves into it when it opens, and is not trapped. Give it a `PopoverTitle`, or an `aria-label` on `PopoverContent` when it has no visible heading.
+
+Name an icon-only trigger with `aria-label`.
+
+<SpecKeyboard spec={popoverSpec} />
+
+<SpecAria spec={popoverSpec} />
 
 ## API reference
 
-<SpecTable spec={popoverSpec} />
+The tables below come from `popoverSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The product `PopoverContent` also takes `portalled`, `container`, and `positionerProps`.
+
+<SpecApi spec={popoverSpec} />

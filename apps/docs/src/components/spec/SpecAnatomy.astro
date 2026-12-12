@@ -1,0 +1,44 @@
+---
+/** The parts of a component: element, role, and what each part is. From `spec.parts`. */
+import type { ComponentSpec } from "@kimak/spec";
+import SpecProse from "./SpecProse.astro";
+import { specRowHeader, specTable, specTableWrap } from "../../lib/chrome";
+import { specParts } from "../../lib/spec";
+
+interface Props {
+  spec: ComponentSpec;
+}
+
+const { spec } = Astro.props;
+const parts = specParts(spec);
+---
+
+<div class={specTableWrap}>
+  <table class={specTable}>
+    <thead>
+      <tr>
+        <th scope="col">Part</th>
+        <th scope="col">Element</th>
+        <th scope="col">Role</th>
+        <th scope="col">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {parts.map(([slot, part]) => (
+        <tr>
+          <th scope="row" class={specRowHeader}>
+            <code>{slot}</code>
+          </th>
+          <td>
+            <code>{`<${part.tag}>`}</code>
+          </td>
+          <td>{part.role ? <code>{part.role}</code> : "—"}</td>
+          <td>
+            {part.description ? <SpecProse text={part.description} /> : "—"}
+            {part.owner === "adapter" ? " Rendered by the framework adapter." : null}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

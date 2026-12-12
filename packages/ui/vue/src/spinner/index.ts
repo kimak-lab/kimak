@@ -1,2 +1,2 @@
-export { Spinner } from "./spinner";
-export { spinnerAttrs } from "./spinner-attrs";
+export { Spinner } from "./spinner.js";
+export { spinnerAttrs } from "./spinner-attrs.js";

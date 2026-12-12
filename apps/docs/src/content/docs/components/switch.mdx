@@ -1,0 +1,184 @@
+---
+title: Switch
+description: Turns a setting on or off right away, and submits with a form like a native checkbox.
+group: Forms
+---
+
+import { switchSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import SwitchDemo from "../../../components/demos/SwitchDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<SwitchDemo example="demo" />
+
+## Features
+
+- Toggles on click, on Space, on Enter, and on a click on its label.
+- Submits, resets, and validates with its form through a hidden native input, and fires native `change` events for form libraries.
+- Becomes the control of the `Field` it is rendered in, with no extra props.
+- Works controlled or uncontrolled: `checked` and `onCheckedChange` in React, `v-model:checked` in Vue, `bind:checked` in Svelte.
+- Comes in two sizes, `sm` and `md`.
+- Supports a read-only state that stays focusable and submitted.
+
+## Installation
+
+<Installation component="switch" />
+
+## Anatomy
+
+<AnatomyCode tree={["SwitchRoot", ["SwitchThumb"]]} />
+
+`Switch` renders this tree for you: the root with the thumb inside. The root also renders the hidden input, right after itself. The hidden input is not a component; you reach it through the root.
+
+<SpecAnatomy spec={switchSpec} />
+
+## Usage
+
+<SwitchDemo example="demo" view="code" />
+
+`Switch` renders a `<button>` with `role="switch"`. It takes focus, toggles, and is the element a label names. Other attributes, such as `aria-label`, go to it.
+
+The thumb is the knob inside the button. It is always rendered and slides to the end of the track while the switch is on. Leave it empty for a plain round knob. Children of `Switch` go into the thumb, so you can put an icon there.
+
+The hidden input comes right after the button. It carries the form value. Give the switch a `name` to submit it. `value` sets what is submitted while it is on, `"on"` by default.
+
+Set the starting state with `defaultChecked`. To own the state yourself, see [Controlled](#controlled).
+
+## Examples
+
+### Label
+
+Wrap the switch in a `Label`, as in the demo above, when the text comes right after it. You need no id, and a click on the text toggles the switch.
+
+To place the label elsewhere, point it at the switch. Give the switch an `id`, and set the same id on the label with `htmlFor` in React, or `for` in Vue and Svelte. Generate it with `useId()` in React and Vue, or `$props.id()` in Svelte.
+
+<SwitchDemo example="label" />
+
+The `id` goes to the button itself. The ids of the other parts are built from it, as `<id>:thumb`.
+
+### Controlled
+
+Control the state when other code reads it or changes it. Pass `checked` and `onCheckedChange` in React, use `v-model:checked` in Vue, or `bind:checked` in Svelte.
+
+<SwitchDemo example="controlled" />
+
+The state is a plain `boolean`. `onCheckedChange` fires on every request for a new state: a user toggle, a call to `setChecked` from `useSwitch()`, and a form reset that changes the state. A controlled switch shows what you pass. If you do not update your state, the switch does not change.
+
+<Callout kind="warning" title="In Svelte, checked without bind: is only the starting value">
+  `<Switch checked={on} />` sets the starting state and never reads `on` again. The switch changes
+  itself on a click and your variable stays as it was. Use `bind:checked={on}`.
+</Callout>
+
+### Sizes
+
+Use `size` to choose the track and the thumb. It takes `sm` or `md`, and `md` is the default.
+
+<SwitchDemo example="sizes" />
+
+`size` is look only. It writes `data-size` on the root and changes no behavior.
+
+### Disabled and read-only
+
+Use `disabled` when the setting does not apply right now. The switch leaves the tab order, ignores the pointer and the keyboard, and is not submitted.
+
+Use `readOnly` when the reader may see the value but not change it, such as a setting an administrator controls. The switch stays focusable and is announced as read-only. Clicks, Space, Enter, and clicks on its label do nothing. It is still submitted and validated with its form.
+
+<SwitchDemo example="states" />
+
+Read-only stops the user, not your code. A new `checked`, a call to `setChecked`, and a form reset still change the switch.
+
+### Form
+
+Put the switch in a `<form>` and give it a `name`. It takes part in the form like a native checkbox.
+
+<SwitchDemo example="form" />
+
+- While on, the form submits `value` under `name`. While off, it submits nothing.
+- `required` blocks the submit while the switch is off, and focus moves to the switch.
+- A reset restores the state the switch started with, and reports it through `onCheckedChange`.
+- A user toggle fires bubbling `input` and `change` events on the hidden input, so form listeners see it. Changes from your code and from a reset fire no events.
+
+For a switch outside its form, set `form` to the form's id. To hand the hidden input to a form library, such as the `ref` and `onChange` from `register()`, pass them in `hiddenInputProps`.
+
+A switch without a `name` is not submitted, even while on.
+
+### Inside a field
+
+Put the switch in a `Field` to wire it to a label, help text, and an error message. Use `orientation="horizontal"` to place the switch beside its text, and wrap the text in `FieldContent` so the label, the description, and the error stay in one column.
+
+<SwitchDemo example="field" />
+
+The switch takes the field's control id, so the `FieldLabel` names it and a click on the label toggles it. It is described by the `FieldDescription` and, while the field is invalid, by the `FieldError`. It inherits `disabled`, `invalid`, `required`, and `readOnly` from the field. Its own props win.
+
+The switch can come before or after `FieldContent`. See [Field](/docs/components/field) for validation.
+
+<Callout kind="warning" title="Do not set id on a switch inside a field">
+  The field gives the switch its control id so the label can name it. To choose that id, set
+  `ids.control` on the field.
+</Callout>
+
+### Settings list
+
+Put each setting in a horizontal `Field`, with the text first and the switch last. The text takes the free space, so the switches line up on the right edge.
+
+<SwitchDemo example="settings" />
+
+Each switch has its own `name`, so the list submits as a form if you wrap it in one. Without a form, give each switch `checked` and `onCheckedChange` to save the change at once, which is what a switch promises its user.
+
+## Styling
+
+The Tailwind plugin styles the root and the thumb. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={switchSpec} />
+
+The root and the thumb carry the same `data-state` and the four state flags, `data-invalid`, `data-disabled`, `data-required`, and `data-readonly`, inside a `Field` or not.
+
+The thumb slides with a CSS transition, which is off under reduced motion. The thumb moves to the left in right-to-left text.
+
+The recipe styles a read-only switch like an enabled one. Select `[data-readonly]` to show the difference.
+
+A `Label` has no state, so it does not dim next to a disabled switch. A `FieldLabel` does, because it gets `data-disabled` from its field.
+
+## Accessibility
+
+The root is a native `<button>` with `role="switch"`. Its `aria-checked` is `true` or `false`, so the state is announced, not read from the position of the thumb.
+
+Give every switch a label. There are three ways, and all of them toggle the switch once on a click on the label:
+
+- Wrap the switch in a `<label>` or a `Label`.
+- Point a `<label for>` at the switch's `id`.
+- Put the switch in a `Field` with a `FieldLabel`.
+
+This works because the button is the first labelable element in a wrapping label, and the hidden input after it has no id. When there is no room for visible text, use `aria-label`.
+
+Name the setting, not the action: "Airplane mode", not "Turn on airplane mode". The state is announced for you. Write a label that stays true in both states.
+
+Space and Enter toggle the switch. Enter does not submit the form.
+
+<SpecKeyboard spec={switchSpec} />
+
+<SpecAria spec={switchSpec} />
+
+## API reference
+
+The tables below come from `switchSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The root also takes `hiddenInputProps`, and `Switch` takes `thumbProps`.
+
+A few limits apply in every framework:
+
+- Keep the root a `<button>`. With `render` in React, render a `<button>`. Another tag through `as` loses native focus, Space activation, `disabled`, and activation by a label.
+- The hidden input is not a component. Reach it through `hiddenInputProps`: a `ref`, and listeners such as `onChange` in React and Vue, or `onchange` in Svelte. Its `type` and its checked state belong to the switch.
+- `useSwitch()` returns the switch api: `checked`, `setChecked`, `toggle`, and the state flags. In Vue and Svelte it returns a getter, so reads stay reactive.
+
+Some limits are framework-specific:
+
+- In React, `Switch` is a client component. From a Server Component, use the flat names (`SwitchRoot`): the static members (`Switch.Root`) exist only in client code.
+- In Vue, the root renders two elements, so a template `ref` on it receives the component instance, not the button.
+- In Svelte, `checked` without `bind:` is only the starting value. To keep the state in the parent, use `bind:checked`, or a function binding (`bind:checked={() => value, (next) => …}`) to decide on each change.
+
+<SpecApi spec={switchSpec} />

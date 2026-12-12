@@ -1,0 +1,91 @@
+---
+title: Badge
+description: A small label for a status, a category, or a count.
+group: Display
+---
+
+import { badgeSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Installation from "../../../components/Installation.astro";
+import BadgeDemo from "../../../components/demos/BadgeDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<BadgeDemo example="demo" />
+
+## Features
+
+- Comes in four variants that share their colors with the `Button` variants of the same name.
+- Sizes and spaces an icon before or after the text.
+- Renders as a link or a button, with a hover style and a focus ring.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="badge" />
+
+## Anatomy
+
+<AnatomyCode tree="Badge" />
+
+<SpecAnatomy spec={badgeSpec} />
+
+## Usage
+
+<BadgeDemo example="demo" view="code" />
+
+`Badge` renders a `<span>` around its children. `variant` sets the colors. It writes `data-variant` for the Tailwind plugin and does nothing else. Other attributes, such as `class`, go to the `<span>`.
+
+## Examples
+
+### Variants
+
+Use `variant` to set how much the badge stands out. Omit it for `default`. Use `destructive` for errors and failures.
+
+<BadgeDemo example="variants" />
+
+### Icons
+
+Put an icon before or after the text with `data-icon="inline-start"` or `data-icon="inline-end"`. The recipe sizes the icon and trims the padding on that side. Mark the icon `aria-hidden="true"`, because the text already says what the badge means.
+
+<BadgeDemo example="icons" />
+
+The example follows the icon library picker. See [Icons](/docs/icons) for install commands and edge cases.
+
+### Link
+
+Make a badge a link when it leads somewhere, such as a tag that opens its page. Use `render={<a href />}` in React, or `as="a"` with `href` in Vue and Svelte. A badge that is a link or a button gets a hover style and a focus ring; a plain badge does not.
+
+<BadgeDemo example="link" />
+
+### Count
+
+Put a badge next to a label to show a count. Add the word the number stands for as visually hidden text, so a screen reader reads "Inbox 12 unread", not "Inbox 12".
+
+<BadgeDemo example="count" />
+
+## Styling
+
+The Tailwind plugin styles the part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={badgeSpec} />
+
+The `outline` and `destructive` variants change in dark mode, so they keep their contrast on a dark background.
+
+To give your own element the badge look, spread `badgeAttrs()` onto it, for example `badgeAttrs({ variant: "secondary" })`. It returns only the data attributes and works on the server too.
+
+## Accessibility
+
+A badge is plain text. Screen readers read it inline with the content around it, so its text must make sense there. Do not rely on color alone: write "Failed", not only a red badge.
+
+When the badge is a link or a button, it takes that element's role and its name comes from its text.
+
+<SpecAria spec={badgeSpec} />
+
+## API reference
+
+The table below comes from `badgeSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+<SpecApi spec={badgeSpec} />

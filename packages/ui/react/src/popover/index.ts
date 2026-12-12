@@ -1,11 +1,13 @@
+export { Popover, PopoverContent, type PopoverContentProps, type PopoverProps } from "./popover.js";
 export {
-  Popover,
+  PopoverClose,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+  usePopover,
   type PopoverCloseProps,
-  type PopoverContentProps,
   type PopoverDescriptionProps,
-  type PopoverProps,
   type PopoverTitleProps,
   type PopoverTriggerProps,
-} from "./popover";
-export { popoverContentAttrs } from "./popover-attrs";
-export { usePopover } from "@kimak/headless-react";
+} from "@kimak/headless-react/popover";
+export { popoverContentAttrs } from "./popover-attrs.js";

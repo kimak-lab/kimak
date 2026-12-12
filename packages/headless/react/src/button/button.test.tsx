@@ -2,8 +2,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState, type FormEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { buttonSpec, type KeyCode } from "@kimak/spec";
-import { Button } from "./button";
+import { buttonSpec } from "@kimak/spec";
+import { expectNoAxeViolations, press } from "@kimak/test-utils";
+import { Button, ButtonIndicator, ButtonRoot } from "./index.js";
 
 function Example(props: {
   disabled?: boolean;
@@ -15,35 +16,26 @@ function Example(props: {
   value?: string;
 }) {
   return (
-    <Button.Root {...props}>
+    <ButtonRoot {...props}>
       Save
-      <Button.Indicator />
-    </Button.Root>
+      <ButtonIndicator />
+    </ButtonRoot>
   );
 }
 
-async function press(user: ReturnType<typeof userEvent.setup>, code: KeyCode) {
-  switch (code) {
-    case "Space":
-      await user.keyboard(" ");
-      return;
-    case "Enter":
-      await user.keyboard("{Enter}");
-      return;
-    case "Escape":
-      await user.keyboard("{Escape}");
-      return;
-    case "Tab":
-      await user.keyboard("{Tab}");
-      return;
-    default: {
-      const exhaustive: never = code;
-      throw new Error(`Unhandled key ${exhaustive}`);
-    }
-  }
-}
-
 describe("Button", () => {
+  it("exposes each part as a flat export and a namespace member", () => {
+    expect(Button).toEqual({ Root: ButtonRoot, Indicator: ButtonIndicator });
+  });
+
+  it("throws when a part is used outside its root", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<ButtonIndicator />)).toThrow(
+      "[kimak] Button parts must be wrapped in ButtonRoot",
+    );
+    vi.restoreAllMocks();
+  });
+
   it("exposes root anatomy and fires onPress on click", async () => {
     const user = userEvent.setup();
     const onPress = vi.fn();
@@ -59,10 +51,10 @@ describe("Button", () => {
 
   it("merges render onto the consumer button", () => {
     render(
-      <Button.Root render={<button type="button" data-testid="custom" />}>
+      <ButtonRoot render={<button type="button" data-testid="custom" />}>
         Save
-        <Button.Indicator />
-      </Button.Root>,
+        <ButtonIndicator />
+      </ButtonRoot>,
     );
     const root = screen.getByTestId("custom");
     expect(root.tagName).toBe("BUTTON");
@@ -72,20 +64,20 @@ describe("Button", () => {
 
   it("forwards data-size as a host attribute", () => {
     render(
-      <Button.Root data-size="sm">
+      <ButtonRoot data-size="sm">
         Save
-        <Button.Indicator />
-      </Button.Root>,
+        <ButtonIndicator />
+      </ButtonRoot>,
     );
     expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("data-size", "sm");
   });
 
   it("forwards consumer className onto root and indicator", () => {
     render(
-      <Button.Root className="btn-save">
+      <ButtonRoot className="btn-save">
         Save
-        <Button.Indicator className="btn-spin" />
-      </Button.Root>,
+        <ButtonIndicator className="btn-spin" />
+      </ButtonRoot>,
     );
     const root = screen.getByRole("button", { name: "Save" });
     expect(root).toHaveClass("btn-save");
@@ -123,7 +115,7 @@ describe("Button", () => {
     const onPress = vi.fn();
     render(<Example onPress={onPress} />);
     screen.getByRole("button", { name: "Save" }).focus();
-    await press(user, binding.code);
+    await press(user, binding);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
@@ -150,10 +142,10 @@ describe("Button", () => {
     function Controlled() {
       const [loading, setLoading] = useState(false);
       return (
-        <Button.Root loading={loading} onPress={() => setLoading(true)}>
+        <ButtonRoot loading={loading} onPress={() => setLoading(true)}>
           Save
-          <Button.Indicator />
-        </Button.Root>
+          <ButtonIndicator />
+        </ButtonRoot>
       );
     }
     render(<Controlled />);
@@ -197,5 +189,28 @@ describe("Button", () => {
     root.focus();
     await user.keyboard("{Enter}");
     expect(submitted).toBe(false);
+  });
+
+  it("does not re-attach a consumer ref when the button re-renders", async () => {
+    const user = userEvent.setup();
+    const ref = vi.fn();
+    function Counter() {
+      const [count, setCount] = useState(0);
+      return (
+        <ButtonRoot ref={ref} onPress={() => setCount((current) => current + 1)}>
+          Count {count}
+          <ButtonIndicator />
+        </ButtonRoot>
+      );
+    }
+    render(<Counter />);
+    await user.click(screen.getByRole("button", { name: "Count 0" }));
+    await user.click(screen.getByRole("button", { name: "Count 1" }));
+    expect(ref.mock.calls).toEqual([[screen.getByRole("button", { name: "Count 2" })]]);
+  });
+
+  it("has no axe violations", async () => {
+    const { container } = render(<Example />);
+    await expectNoAxeViolations(container);
   });
 });

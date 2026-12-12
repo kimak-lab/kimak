@@ -53,16 +53,6 @@
   kbd {
     @apply font-mono text-[0.9em];
   }
-
-  /* Demo-only input look. It sits in @layer base, like the Kimak recipes, so
-     Button Group joins (radius, shared border) still win over it. */
-  [data-demo-input] {
-    @apply h-9 min-w-0 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none;
-  }
-
-  [data-demo-input]:focus-visible {
-    @apply border-ring ring-[3px] ring-ring/50;
-  }
 }
 
 html[data-framework="react"] [data-fw]:not([data-fw="react"]),
@@ -124,47 +114,67 @@ html[data-icon-library="remix"] [data-icon-lib]:not([data-icon-lib="remix"]) {
     @apply pl-[1.15rem] text-[0.82rem];
   }
 
-  .prose h2 {
+  /* Article typography. Live previews are excluded: these rules sit in a later layer than the
+     component recipes and would override them inside a demo. */
+  .prose h2:not(:where([data-demo-panel="preview"] *)) {
     @apply mt-9 mb-3 scroll-mt-20 text-[1.3rem] font-[650] tracking-[-0.03em];
   }
 
-  .prose h3 {
+  .prose h3:not(:where([data-demo-panel="preview"] *)) {
     @apply mt-7 mb-2 scroll-mt-20 text-[1.05rem] font-[650] tracking-[-0.02em];
   }
 
-  .prose p,
-  .prose li {
+  .prose p:not(:where([data-demo-panel="preview"] *)),
+  .prose li:not(:where([data-demo-panel="preview"] *)) {
     @apply text-foreground;
   }
 
-  .prose p {
+  .prose p:not(:where([data-demo-panel="preview"] *)) {
     @apply mb-4;
   }
 
-  .prose ol,
-  .prose ul {
+  .prose ol:not(:where([data-demo-panel="preview"] *)),
+  .prose ul:not(:where([data-demo-panel="preview"] *)) {
     @apply mb-4 pl-[1.2rem];
   }
 
-  .prose a:not([data-scope="button"]) {
+  /* Preflight removes list markers; prose lists keep them so items scan as a list. */
+  .prose ul:not(:where([data-demo-panel="preview"] *)) {
+    @apply list-disc;
+  }
+
+  .prose ol:not(:where([data-demo-panel="preview"] *)) {
+    @apply list-decimal;
+  }
+
+  .prose li:not(:where([data-demo-panel="preview"] *))::marker {
+    @apply text-muted-foreground;
+  }
+
+  .prose a:not([data-scope="button"]):not(:where([data-demo-panel="preview"] *)) {
     @apply text-foreground underline decoration-[color-mix(in_oklab,var(--foreground)_28%,transparent)] underline-offset-[0.18em];
   }
 
-  .prose code {
+  .prose code:not(:where([data-demo-panel="preview"] *)) {
     @apply rounded-[0.3rem] bg-muted px-[0.35em] py-[0.1em];
   }
 
-  .prose pre {
+  .prose pre:not(:where([data-demo-panel="preview"] *)) {
     @apply mt-0 mb-5 overflow-auto rounded-lg border border-border px-[1.1rem] py-4 text-[0.85rem] bg-docs-code!;
   }
 
-  .prose pre code {
+  .prose pre code:not(:where([data-demo-panel="preview"] *)) {
     @apply bg-transparent p-0;
   }
 
   [data-demo] pre,
   [data-pkg] pre {
     @apply m-0 overflow-auto px-[1.1rem] py-4 text-[0.85rem] bg-transparent! text-foreground;
+  }
+
+  /* Long examples scroll inside the frame instead of pushing the page. */
+  [data-demo] pre {
+    @apply max-h-[32rem];
   }
 
   html.dark .astro-code,

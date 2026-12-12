@@ -1,12 +1,12 @@
 ---
-import { adjacent } from "../lib/nav";
+import { getAdjacentDocs } from "../lib/docs";
 
 interface Props {
   current: string;
 }
 
 const { current } = Astro.props;
-const { prev, next } = adjacent(current);
+const { prev, next } = await getAdjacentDocs(current);
 
 const linkClass =
   "block rounded-[0.9rem] border border-border px-4 py-[0.9rem] no-underline hover:bg-muted";

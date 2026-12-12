@@ -1,0 +1,31 @@
+---
+/**
+ * The install command for the active framework (product sugar plus the Tailwind plugin) and
+ * where to import the component from.
+ */
+import PackageTabs from "./PackageTabs.astro";
+import { FRAMEWORKS, uiPackage, type Framework } from "../lib/framework";
+
+interface Props {
+  /** The component's kebab-case name, used for its subpath import. */
+  component: string;
+}
+
+const { component } = Astro.props;
+const packages = Object.fromEntries(
+  FRAMEWORKS.map((framework) => [framework, [uiPackage(framework), "@kimak/tailwind"]]),
+) as Record<Framework, string[]>;
+---
+
+<PackageTabs packages={packages} />
+<p>
+  Import from
+  {FRAMEWORKS.map((framework) => (
+    <span data-fw={framework}>
+      <code>{uiPackage(framework)}</code>, or from{" "}
+      <code>{`${uiPackage(framework)}/${component}`}</code>
+    </span>
+  ))}{" "}
+  to load only this component. The plugin needs Tailwind CSS v4; see{" "}
+  <a href="/docs/installation">Installation</a> for the CSS setup.
+</p>

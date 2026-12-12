@@ -1,24 +1,32 @@
 ---
 title: Getting started
-description: Install Kimak, add the Tailwind plugin, then render a Button.
+description: Install Kimak, add the Tailwind plugin, and render your first component.
+group: Start
 order: 10
-section: Start
 ---
 
-import ButtonDemo from "../../components/ButtonDemo.astro";
 import PackageTabs from "../../components/PackageTabs.astro";
+import ButtonDemo from "../../components/demos/ButtonDemo.astro";
 
-Three steps. Behavior stays in the kernel. Look stays in the plugin.
+Kimak is a headless component library for React, Vue, and Svelte. Each component handles keyboard, focus, and ARIA for you. You decide how it looks: add the Tailwind plugin for a ready look, or write your own CSS against the component's data attributes.
+
+The three frameworks get the same components with the same names and the same behavior. Pick yours in the sidebar; every example on this site follows it.
 
 ## 1. Install
 
-<PackageTabs packages={["@kimak/ui-react", "@kimak/tailwind"]} />
+Add the components for your framework and the Tailwind plugin:
 
-Vue: `@kimak/ui-vue`. Svelte: `@kimak/ui-svelte`. Same Tailwind plugin.
+<PackageTabs
+  packages={{
+    react: ["@kimak/ui-react", "@kimak/tailwind"],
+    vue: ["@kimak/ui-vue", "@kimak/tailwind"],
+    svelte: ["@kimak/ui-svelte", "@kimak/tailwind"],
+  }}
+/>
 
 ## 2. Add the look
 
-Requires Tailwind CSS v4. The plugin styles anatomy `data-*` attributes, so any adapter that emits them is styled.
+The plugin needs Tailwind CSS v4. Add it and the theme tokens to your main stylesheet:
 
 ```css
 @import "tailwindcss";
@@ -26,18 +34,20 @@ Requires Tailwind CSS v4. The plugin styles anatomy `data-*` attributes, so any 
 @plugin "@kimak/tailwind";
 ```
 
-Override **raw** tokens after the import (`--primary`, `--radius`) — not `--color-*`. See [Styling](/docs/styling).
+The plugin styles components through their `data-scope`, `data-slot`, and `data-state` attributes, so it works the same for every framework. [Styling](/docs/styling) shows how to change tokens and how to ship only the CSS of the components you use.
 
-## 3. Render a Button
+## 3. Render a component
 
-Switch React, Vue, or Svelte. The choice is stored and reused across the docs.
+Import a component and use it like any other:
 
-```tsx
-import { Button } from "@kimak/ui-react";
+<ButtonDemo example="demo" view="code" />
 
-<Button size="sm">Save</Button>
-```
+The result:
 
-<ButtonDemo example="playground" />
+<ButtonDemo example="demo" />
 
-Next: [Installation](/docs/installation) for peers and the other adapters, then [Button](/docs/components/button) for variants, loading, and the spec tables.
+## Next steps
+
+- [Installation](/docs/installation) covers peer dependencies, the headless packages, and React Server Components.
+- [Styling](/docs/styling) explains the data attributes, tokens, and look props.
+- [Components](/docs/components) lists every component.

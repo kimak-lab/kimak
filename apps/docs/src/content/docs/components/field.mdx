@@ -1,0 +1,170 @@
+---
+title: Field
+description: Connects a form control to its label, help text, and error message.
+group: Forms
+---
+
+import { fieldSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Installation from "../../../components/Installation.astro";
+import FieldDemo from "../../../components/demos/FieldDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<FieldDemo example="demo" />
+
+## Features
+
+- Points the label at the control, so the control has a name and a click on the label focuses it.
+- Describes the control by the help text and, while the field is invalid, by the error message.
+- Announces the error message when it appears.
+- Passes `disabled`, `required`, and `readOnly` to the control as native attributes. The control can override each one.
+- Writes the field state as data attributes on every part, so one prop styles the whole field.
+- Wires Kimak controls such as `Input` and `Textarea` with no extra props. Any other element joins through `FieldControl`.
+
+## Installation
+
+<Installation component="field" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Field",
+    ["FieldControl", ["FieldContent", ["FieldLabel", "FieldDescription", "FieldError"]]],
+  ]}
+/>
+
+<SpecAnatomy spec={fieldSpec} />
+
+The control part is the element the label points at. Most fields render an `Input` or a `Textarea` in its place. They take the control role on their own, so you do not need `FieldControl` for them.
+
+`FieldContent` is optional. Use it in a horizontal field, to stack the label, the description, and the error in one column beside the control. In a vertical field, put those parts directly in `Field`, in the order you want to read them.
+
+## Usage
+
+<FieldDemo example="demo" view="code" />
+
+`Field` renders a `<div>` and holds the field state: `invalid`, `disabled`, `required`, and `readOnly`. Set them on `Field`, not on the parts.
+
+`FieldLabel` renders a `<label>` whose `for` points at the control.
+
+The control is the `Input`, `Textarea`, or other Kimak form control you put inside the field. It takes the id the label points at, `aria-describedby`, `aria-invalid`, and the native state attributes.
+
+`FieldDescription` renders a `<p>` of help text. The control is described by it.
+
+`FieldContent` renders a `<div>` that groups the label, the description, and the error. It adds no ARIA: the parts inside keep their own wiring.
+
+`FieldError` renders the error message, but only while the field is `invalid`. Until then it is not in the DOM.
+
+### How controls join a field
+
+A control joins the field it is rendered in. You do not pass ids or props between them. This works at any depth, so a control can sit in a wrapper or in a component of your own.
+
+`Input` and `Textarea` are native elements. Inside a field, they take the id the label points at, `aria-describedby`, and `aria-invalid`. They also inherit `disabled`, `required`, and `readOnly`, and get the four state data attributes. Their own `disabled`, `required`, and `readOnly` win over the field's. Outside a field, they are plain elements.
+
+A control keeps the `id` you give it, and the label points at that id. Without one, the field gives the control an id. An `htmlFor` (`for` in Vue and Svelte) you set on `FieldLabel` wins over both.
+
+Kimak controls with their own state, such as Checkbox, join the same way. The field gives them its control id, `aria-describedby`, and its state. Each control renders that state on its own element: the label points at the element that takes focus, and the control sets `aria-invalid` and the data attributes itself. A control whose element cannot be labelled with `for`, such as a `<div role="radiogroup">`, is named with `aria-labelledby` pointing at the label instead.
+
+To build your own control, read the field with `useFieldControl()`. It returns the control id, the `aria-describedby` value, and the four flags, or `null` outside a field. In Vue and Svelte it returns a getter. For a single native element, `FieldControl` is simpler.
+
+## Examples
+
+### Invalid
+
+Set `invalid` when the value fails your check. The error message appears, the control gets `aria-invalid="true"`, and every part gets `data-invalid` for styling.
+
+<FieldDemo example="invalid" />
+
+For a screen reader, three things change. The control is announced as invalid. The error message joins its description, after the help text, so it is read every time the control is focused. And the error is announced once, as soon as it appears.
+
+### Disabled, read-only, and required
+
+Set `disabled`, `readOnly`, or `required` on the field. The control gets the native attribute, and every part gets the matching data attribute. In Vue, write `readonly` as on a native element; `read-only` and `readOnly` work too.
+
+<FieldDemo example="states" />
+
+A disabled control cannot be focused and is not submitted with its form. A read-only control can be focused and is submitted, but the user cannot change it. A required control is announced as required, and the browser blocks a form submit while it is empty.
+
+The field does not draw a required marker. Add one to the label text, or style `[data-required]` on the label.
+
+### Textarea
+
+Put a `Textarea` in the field for text that spans several lines. It joins the field like an `Input`.
+
+<FieldDemo example="textarea" />
+
+### Horizontal
+
+Use `orientation="horizontal"` to put the label beside the control. It suits a checkbox or a switch. Put the label, the description, and the error in a `FieldContent`: it stacks them in one column that takes the free space, and the control lines up with the first line of text.
+
+<FieldDemo example="horizontal" />
+
+### Custom control
+
+Use `FieldControl` for an element that is not a Kimak control, such as a native `<select>`. It renders an `<input>` by default. Compose it onto another element with `render` in React, or `as` in Vue and Svelte. It takes the same id, ARIA, and state attributes as `Input`.
+
+<FieldDemo example="control" />
+
+The example spreads `inputAttrs()` onto the select to give it the `Input` look. That replaces its `data-scope` and `data-slot`, so the input recipe styles it and `[data-scope="field"][data-slot="control"]` no longer matches. Leave `inputAttrs()` out to style the control yourself.
+
+In Vue, `FieldControl` does not support `v-model`. Bind `:value` and listen to `@change` instead.
+
+### Validation
+
+`Field` does not validate. You decide when the value is wrong and set `invalid`. This keeps the field free of rules and works with any validation library.
+
+A common pattern: check the value on blur, and after the first blur, check it again on every change. The error does not appear while the reader is still typing, and it disappears as soon as the value is fixed.
+
+<FieldDemo example="validation" />
+
+`required` on the field also turns on the browser's own validation, which blocks the submit and shows the browser's message. To show only your own messages, add `novalidate` to the `<form>` (`noValidate` in React), then on submit mark every field as checked and focus the first invalid control.
+
+## Styling
+
+The Tailwind plugin styles the label, the description, and the error. The control keeps its own look. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={fieldSpec} />
+
+Every part carries `data-invalid`, `data-disabled`, `data-required`, and `data-readonly`, and so do `Input` and `Textarea` inside a field. Style any part from the field state, for example a required marker:
+
+```css
+[data-scope="field"][data-slot="label"][data-required]::after {
+  content: " *";
+  color: var(--destructive);
+}
+```
+
+The recipe turns an invalid label and error destructive and dims a disabled label. A field label looks the same as a standalone `Label`.
+
+`FieldError` is removed from the DOM while the field is valid. Pass `forceMount` to keep it rendered, for example to reserve its space so the layout does not shift. The control refers to it only while the field is invalid.
+
+A mounted error shows its children, valid or not. With `forceMount`, render the message text only while the field is invalid. Text inserted into the mounted alert is still announced.
+
+## Accessibility
+
+Give every field a visible `FieldLabel`. A placeholder is not a label: it disappears when the reader types, and many screen readers do not read it as the name.
+
+The field wires the rest. When the control gets focus, a screen reader reads the label as its name, then its role and its state, such as required or invalid, then the description and, while the field is invalid, the error. When the field turns invalid, the error is announced right away, once, because it is inserted with `role="alert"`. The attributes behind this are listed under ARIA below.
+
+Some things stay your job:
+
+- Write error text that says how to fix the value, not only that it is wrong: "Enter an email address like name@example.com", not "Invalid input".
+- Choose when to set `invalid`. Showing an error before the reader has finished typing is noise.
+- An error that is already present when the page loads is usually not announced. After a server-side check, move focus to the first invalid control or to a summary of the errors.
+- Do not rely on color alone. The recipe colors the border and the label, and the error text carries the message.
+
+The field adds no keys. The control keeps its own keyboard behavior.
+
+<SpecAria spec={fieldSpec} />
+
+## API reference
+
+The tables below come from `fieldSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+In React, `Field` and its parts are client components. From a Server Component, use the flat names (`FieldLabel`): the static members (`Field.Label`) exist only in client code.
+
+<SpecApi spec={fieldSpec} />

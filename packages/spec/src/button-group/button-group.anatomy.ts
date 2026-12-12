@@ -1,6 +1,6 @@
-import { createAnatomy } from "../anatomy";
+import { createAnatomy } from "../anatomy.js";
 
-export const buttonGroupAnatomy = createAnatomy("button-group", [
+export const buttonGroupAnatomy = /* @__PURE__ */ createAnatomy("button-group", [
   "root",
   "separator",
   "text",

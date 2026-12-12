@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeProps } from "./normalize-props";
+import { normalizeProps } from "./normalize-props.js";
 
 describe("normalizeProps", () => {
   it("remaps htmlFor to for", () => {
@@ -13,6 +13,17 @@ describe("normalizeProps", () => {
     expect(normalizeProps.button({ className: "rounded-full", type: "button" })).toEqual({
       class: "rounded-full",
       type: "button",
+    });
+  });
+
+  it("writes the initial checked state of a hidden input as checked", () => {
+    expect(normalizeProps.input({ type: "checkbox", defaultChecked: true })).toEqual({
+      type: "checkbox",
+      checked: true,
+    });
+    expect(normalizeProps.input({ type: "checkbox", defaultChecked: false })).toEqual({
+      type: "checkbox",
+      checked: false,
     });
   });
 

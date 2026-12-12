@@ -6,10 +6,15 @@ import svelte from "@astrojs/svelte";
 import vue from "@astrojs/vue";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import { kimakSourceAliases } from "../../vitest.shared";
+import { demoTypes } from "./integrations/demo-types";
+import { refreshGlobals } from "./integrations/refresh-globals";
 import { docsShikiThemes } from "./src/lib/shiki";
 
 const repoRoot = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
 const pkg = (...segments: string[]) => path.join(repoRoot, "packages", ...segments);
+const docsSrc = (...segments: string[]) =>
+  fileURLToPath(new URL(path.posix.join("src", ...segments), import.meta.url));
 
 export default defineConfig({
   output: "static",
@@ -25,6 +30,8 @@ export default defineConfig({
     vue(),
     svelte(),
     mdx(),
+    demoTypes(),
+    refreshGlobals(),
   ],
   server: {
     port: 5176,
@@ -32,18 +39,16 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     resolve: {
-      alias: {
-        "@kimak/tailwind/theme.css": pkg("tailwind/src/theme.css"),
-        "@kimak/headless-react": pkg("headless/react/src/index.ts"),
-        "@kimak/headless-vue": pkg("headless/vue/src/index.ts"),
-        "@kimak/headless-svelte": pkg("headless/svelte/src/index.ts"),
-        "@kimak/ui-react": pkg("ui/react/src/index.ts"),
-        "@kimak/ui-vue": pkg("ui/vue/src/index.ts"),
-        "@kimak/ui-svelte": pkg("ui/svelte/src/index.ts"),
-        "@kimak/core": pkg("core/src/index.ts"),
-        "@kimak/spec": pkg("spec/src/index.ts"),
-        "@kimak/tailwind": pkg("tailwind/src/index.ts"),
-      },
+      // Workspace packages resolve to source (root and `/<component>` subpaths) so the docs
+      // never need a package build. The theme CSS is not code and has no shared alias.
+      alias: [
+        { find: "@kimak/tailwind/theme.css", replacement: pkg("tailwind/src/theme.css") },
+        ...kimakSourceAliases,
+        // `@remixicon/vue` is one 2.7 MB module that does not tree-shake. The Vue icon examples
+        // keep the real import (the Code tab shows it); the preview gets the same glyphs from a
+        // local copy. See src/lib/remix-vue.ts.
+        { find: /^@remixicon\/vue$/, replacement: docsSrc("lib/remix-vue.ts") },
+      ],
     },
     ssr: {
       noExternal: [/^@kimak\//],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeProps } from "./normalize-props";
+import { normalizeProps } from "./normalize-props.js";
 
 describe("normalizeProps", () => {
   it("remaps htmlFor to for", () => {
@@ -22,6 +22,11 @@ describe("normalizeProps", () => {
 
   it("remaps tabIndex to tabindex", () => {
     expect(normalizeProps.element({ tabIndex: -1 })).toEqual({ tabindex: -1 });
+  });
+
+  it("remaps readOnly to the native readonly", () => {
+    expect(normalizeProps.input({ readOnly: true })).toEqual({ readonly: true });
+    expect(normalizeProps.input({ readOnly: undefined })).toEqual({ readonly: undefined });
   });
 
   it("serializes object style, keeps custom properties, and skips empty values", () => {

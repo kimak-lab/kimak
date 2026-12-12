@@ -1,0 +1,15 @@
+---
+// A sentence from a spec, with its code spans rendered as code.
+import { proseSegments } from "../../lib/spec";
+
+interface Props {
+  /** The spec text. Backtick spans and attribute names render as code. */
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{proseSegments(text).map((segment) =>
+  segment.code ? <code>{segment.text}</code> : <Fragment>{segment.text}</Fragment>,
+)}

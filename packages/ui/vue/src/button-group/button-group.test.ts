@@ -8,7 +8,7 @@ import {
   buttonGroupAttrs,
   buttonGroupSeparatorAttrs,
   buttonGroupTextAttrs,
-} from "./index";
+} from "./index.js";
 
 function mountRender(render: () => ReturnType<typeof h>) {
   return mount(defineComponent({ setup: () => render }));

@@ -1,0 +1,87 @@
+---
+title: Kbd
+description: A keyboard key, or the keys of one shortcut, shown as text.
+group: Display
+---
+
+import { kbdSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Installation from "../../../components/Installation.astro";
+import KbdDemo from "../../../components/demos/KbdDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<KbdDemo example="demo" />
+
+## Features
+
+- Renders the native `<kbd>` element, styled as a small bordered keycap that shows on any surface.
+- Groups the keys of one shortcut in a `<kbd>`, the way HTML marks up a key combination.
+- Keeps the font of the surrounding text, so it sits evenly in a sentence or a button.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="kbd" />
+
+## Anatomy
+
+<AnatomyCode tree={["KbdGroup", ["Kbd"]]} />
+
+<SpecAnatomy spec={kbdSpec} />
+
+## Usage
+
+<KbdDemo example="demo" view="code" />
+
+`Kbd` renders one key as a `<kbd>`. Other attributes, such as `class`, go to the `<kbd>`.
+
+`KbdGroup` renders a `<kbd>` around several `Kbd` keys that form one shortcut. Put a `+` between keys pressed together, so the text says how to press them.
+
+## Examples
+
+### In a sentence
+
+Use `Kbd` inline to tell the reader which key to press. It reads as part of the sentence.
+
+<KbdDemo example="text" />
+
+### Symbols
+
+A symbol such as ⌘ or ⇧ may be read as nothing, or as an odd name. Hide the symbol with `aria-hidden="true"` and add its name as visually hidden text.
+
+<KbdDemo example="symbols" />
+
+### In a button
+
+Show the shortcut of an action inside its button. Hide the `Kbd` with `aria-hidden="true"`, so the button's name stays "Save", and put the shortcut in `aria-keyshortcuts` instead.
+
+<KbdDemo example="button" />
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={kbdSpec} />
+
+The recipe sets `font-family: inherit`, so the key uses the font of the text around it instead of the browser's monospace default. A key has `pointer-events: none` and cannot be selected, as in shadcn/ui.
+
+To give your own element the key look, spread `kbdAttrs()` or `kbdGroupAttrs()` onto it.
+
+## Accessibility
+
+A key is the native `<kbd>` element, with no role. Screen readers read its text inline, so write the key name as the reader would say it: "Ctrl", "Enter", "Esc".
+
+Do not use `aria-label` on a key. It is not supported on an element without a role, and many screen readers ignore it. Use visually hidden text instead.
+
+Showing a shortcut does not make it work. Register the key handler yourself.
+
+<SpecAria spec={kbdSpec} />
+
+## API reference
+
+The tables below come from `kbdSpec` in `@kimak/spec`. Both parts take `render` in React and `as` in Vue and Svelte; composition is framework-specific and not part of the spec.
+
+<SpecApi spec={kbdSpec} />

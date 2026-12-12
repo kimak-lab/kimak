@@ -1,4 +1,4 @@
-import type { Dict } from "./types";
+import type { Dict } from "./types.js";
 
 /**
  * Tags `connect()` knows how to emit. Add a key here when a new part needs a

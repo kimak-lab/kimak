@@ -1,44 +1,40 @@
-import Root from "./root.svelte";
-import Trigger from "./trigger.svelte";
-import Positioner from "./positioner.svelte";
-import Content from "./content.svelte";
-import Title from "./title.svelte";
-import Description from "./description.svelte";
-import Close from "./close.svelte";
-import type { PopoverProps as CorePopoverProps } from "@kimak/core";
-import type { Snippet } from "svelte";
+import PopoverClose from "./close.svelte";
+import PopoverContent from "./content.svelte";
+import PopoverDescription from "./description.svelte";
+import PopoverPositioner from "./positioner.svelte";
+import PopoverRoot from "./root.svelte";
+import PopoverTitle from "./title.svelte";
+import PopoverTrigger from "./trigger.svelte";
 
-export const Popover = {
-  Root,
-  Trigger,
-  Positioner,
-  Content,
-  Title,
-  Description,
-  Close,
+export {
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverPositioner,
+  PopoverRoot,
+  PopoverTitle,
+  PopoverTrigger,
 };
 
-export { usePopover } from "./context";
+/** The popover parts as one namespace: `Popover.Root`, `Popover.Trigger`, … */
+export const Popover = {
+  Root: PopoverRoot,
+  Trigger: PopoverTrigger,
+  Positioner: PopoverPositioner,
+  Content: PopoverContent,
+  Title: PopoverTitle,
+  Description: PopoverDescription,
+  Close: PopoverClose,
+};
 
-export interface PopoverRootProps extends CorePopoverProps {
-  children?: Snippet;
-}
-
-export interface PopoverPartProps {
-  children?: Snippet;
-  /** Host tag. Adapter-local composition, not a portable contract. */
-  as?: string;
-}
-
-export interface PopoverPresenceProps extends PopoverPartProps {
-  forceMount?: boolean;
-}
-
-export type PopoverTriggerProps = PopoverPartProps;
-export type PopoverPositionerProps = PopoverPresenceProps;
-export type PopoverContentProps = PopoverPresenceProps;
-export type PopoverTitleProps = PopoverPartProps;
-export type PopoverDescriptionProps = PopoverPartProps;
-export type PopoverCloseProps = PopoverPartProps;
-
+export { usePopover } from "./context.js";
+export type {
+  PopoverCloseProps,
+  PopoverContentProps,
+  PopoverDescriptionProps,
+  PopoverPositionerProps,
+  PopoverRootProps,
+  PopoverTitleProps,
+  PopoverTriggerProps,
+} from "./types.js";
 export { popoverAnatomy } from "@kimak/spec";

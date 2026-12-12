@@ -1,23 +1,11 @@
-export { createAnatomy, type Anatomy, type AnatomyPart, type AnatomyPartAttrs } from "./anatomy";
+export { createAnatomy, type Anatomy, type AnatomyPart, type AnatomyPartAttrs } from "./anatomy.js";
 export {
-  buttonAnatomy,
-  buttonSpec,
-  type ButtonEvents,
-  type ButtonPart,
-  type ButtonProps,
-  type ButtonType,
-} from "./button";
-export { buttonGroupAnatomy, type ButtonGroupPart } from "./button-group";
-export {
-  popoverAnatomy,
-  popoverSpec,
-  type PopoverAlign,
-  type PopoverEvents,
-  type PopoverPart,
-  type PopoverProps,
-  type PopoverSide,
-} from "./popover";
-export { spinnerAnatomy, type SpinnerPart } from "./spinner";
+  createPartAttrs,
+  type LookAttrs,
+  type LookInput,
+  type LookRecord,
+  type PartAttrs,
+} from "./look.js";
 export type {
   CommonProps,
   ComponentSpec,
@@ -25,7 +13,10 @@ export type {
   EventContract,
   KeyBinding,
   KeyCode,
+  LookContract,
+  Orientation,
   PartContract,
   PartOwner,
   PropContract,
-} from "./types";
+} from "./types.js";
+export * from "./components.js";

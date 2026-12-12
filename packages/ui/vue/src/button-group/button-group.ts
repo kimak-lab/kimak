@@ -5,13 +5,20 @@ import {
   buttonGroupSeparatorAttrs,
   buttonGroupTextAttrs,
   type ButtonGroupOrientation,
-} from "./button-group-attrs";
+} from "./button-group-attrs.js";
 
-/** Groups related action buttons. Label it with `aria-label` or `aria-labelledby`. */
+/**
+ * Groups related buttons into one visual unit (`role="group"`). Label it with
+ * `aria-label` or `aria-labelledby`; pass `role="toolbar"` when it acts as one.
+ */
 export const ButtonGroup = defineComponent({
   name: "KimakButtonGroup",
   inheritAttrs: false,
   props: {
+    /**
+     * Direction the buttons are laid out in, written to `data-orientation`.
+     * @default "horizontal"
+     */
     orientation: String as PropType<ButtonGroupOrientation | undefined>,
   },
   setup(props, { slots, attrs }) {
@@ -24,6 +31,7 @@ export const ButtonGroup = defineComponent({
   },
 });
 
+/** A divider between buttons of a `ButtonGroup` (`role="separator"`). */
 export const ButtonGroupSeparator = defineComponent({
   name: "KimakButtonGroupSeparator",
   inheritAttrs: false,
@@ -47,6 +55,10 @@ export const ButtonGroupSeparator = defineComponent({
   },
 });
 
+/**
+ * Static text inside a `ButtonGroup`, such as a unit or a prefix. Render it
+ * as a `label` (`as="label"` with `for`) when it names an input.
+ */
 export const ButtonGroupText = defineComponent({
   name: "KimakButtonGroupText",
   inheritAttrs: false,

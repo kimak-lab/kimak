@@ -1,5 +1,5 @@
-import type { CommonProps } from "../types";
-import type { PopoverPart } from "./popover.anatomy";
+import type { CommonProps } from "../types.js";
+import type { PopoverPart } from "./popover.anatomy.js";
 
 export type PopoverSide = "top" | "right" | "bottom" | "left";
 

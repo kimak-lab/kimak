@@ -1,9 +1,16 @@
 # Kimak
 
-Headless UI library. React-first. Kernel in `@kimak/core`, adapter in `@kimak/headless-react`, product sugar in `@kimak/ui-react`.
+> Headless UI components for React, Vue, and Svelte. Each component handles keyboard, focus, and ARIA; look comes from its data attributes (`data-scope`, `data-slot`, `data-state`), styled by the optional Tailwind CSS v4 plugin or by your own CSS.
 
-Directories: `packages/headless/react`, `packages/ui/react`.
+- The three frameworks get the same components with the same names: each component is one spec (`@kimak/spec`) and one state machine (`@kimak/core`), bound by a thin adapter (`@kimak/headless-react`, `-vue`, `-svelte`).
+- Apps install the product package for their framework (`@kimak/ui-react`, `@kimak/ui-vue`, `@kimak/ui-svelte`) and, for the default look, `@kimak/tailwind` with `@plugin "@kimak/tailwind";` and `@import "@kimak/tailwind/theme.css";`.
+- Every part is a named export (`PopoverTrigger`, `PopoverContent`). Use the named exports; in React they also work in Server Components.
+- Look props such as `variant` and `size` only write data attributes (`data-variant`, `data-size`). Attrs helpers (`buttonAttrs()`) return the same attributes for your own elements.
+- Composition is per framework: `render` in React, `as` in Vue and Svelte.
 
-Styling contract: `[data-scope][data-slot][data-state]`. No design tokens.
+## Docs
 
-Golden pair: Checkbox, Dialog. Do not expand the catalog until those two share spec, connect(), and tests.
+- The docs site serves a generated `/llms.txt` that links every page, including each component.
+- [README.md](README.md): overview, install, usage in each framework, packages.
+- [docs/component-authoring.md](docs/component-authoring.md): how to add or change a component and its docs page.
+- [AGENTS.md](AGENTS.md): locked product decisions.

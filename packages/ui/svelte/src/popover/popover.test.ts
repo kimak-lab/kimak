@@ -1,10 +1,55 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
+import {
+  PopoverRoot,
+  PopoverClose as HeadlessClose,
+  PopoverDescription as HeadlessDescription,
+  PopoverTitle as HeadlessTitle,
+  PopoverTrigger as HeadlessTrigger,
+} from "@kimak/headless-svelte";
 import { describe, expect, it } from "vitest";
-import { popoverContentAttrs } from "./index";
-import Fixture from "./popover.fixture.test.svelte";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+  popoverContentAttrs,
+} from "./index.js";
+import Controlled from "./__fixtures__/controlled.svelte";
+import Fixture from "./__fixtures__/popover.svelte";
 
 describe("Popover sugar", () => {
+  it("exposes each part as a flat export and a namespace member", () => {
+    expect(Popover.Root).toBe(PopoverRoot);
+    expect(Popover.Trigger).toBe(PopoverTrigger);
+    expect(Popover.Content).toBe(PopoverContent);
+    expect(Popover.Title).toBe(PopoverTitle);
+    expect(Popover.Description).toBe(PopoverDescription);
+    expect(Popover.Close).toBe(PopoverClose);
+    expect([PopoverTrigger, PopoverTitle, PopoverDescription, PopoverClose]).toEqual([
+      HeadlessTrigger,
+      HeadlessTitle,
+      HeadlessDescription,
+      HeadlessClose,
+    ]);
+  });
+
+  it("follows bind:open through the sugar root and forwards content attributes", async () => {
+    const user = userEvent.setup();
+    render(Controlled);
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect(screen.getByTestId("state")).toHaveTextContent("open");
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-testid", "content");
+    await user.keyboard("{Escape}");
+    expect(screen.getByTestId("state")).toHaveTextContent("closed");
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Open from outside" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
   it("portals positioner and content to document.body", async () => {
     const user = userEvent.setup();
     render(Fixture);

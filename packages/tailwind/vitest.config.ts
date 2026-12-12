@@ -1,16 +1,12 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
+import { kimakSourceAliases, kimakTestDefaults } from "../../vitest.shared";
 
 export default defineConfig({
   resolve: {
-    alias: {
-      "@kimak/spec": path.resolve(here, "../spec/src/index.ts"),
-    },
+    alias: kimakSourceAliases,
   },
   test: {
+    ...kimakTestDefaults,
     name: "tailwind",
     environment: "node",
     include: ["src/**/*.test.ts"],

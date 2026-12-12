@@ -1,0 +1,108 @@
+---
+title: Textarea
+description: A native multi-line text input that grows with its content.
+group: Forms
+---
+
+import { textareaSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Installation from "../../../components/Installation.astro";
+import TextareaDemo from "../../../components/demos/TextareaDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<TextareaDemo example="demo" />
+
+## Features
+
+- Renders a native `<textarea>`, so typing, selection, and form behavior work as usual.
+- Grows with its content in CSS, with no script.
+- Becomes the control of the `Field` it is rendered in, with no extra props.
+- Binds its value with `v-model` in Vue and `bind:value` in Svelte.
+- Shares the look and the states of `Input` with the Tailwind plugin.
+
+## Installation
+
+<Installation component="textarea" />
+
+## Anatomy
+
+<AnatomyCode tree="Textarea" />
+
+<SpecAnatomy spec={textareaSpec} />
+
+## Usage
+
+<TextareaDemo example="demo" view="code" />
+
+`Textarea` renders a native `<textarea>` and passes every attribute to it, such as `name`, `placeholder`, and `maxlength`.
+
+Read and set the value the way your framework does for a native textarea. In React, pass `value` and `onChange`, or `defaultValue`. In Vue, use `v-model`; it supports `.trim`. In Svelte, use `bind:value`.
+
+A textarea needs a name. Put it in a `Field` with a `FieldLabel`, point a `Label` at it, or give it an `aria-label`.
+
+## Examples
+
+### Grows with content
+
+The textarea starts at a height of `4rem` and grows as the reader types. Set a `max-height` to stop it; past that height it scrolls.
+
+<TextareaDemo example="grow" />
+
+The growth comes from the CSS property `field-sizing: content`. Browsers that do not support it yet keep a fixed height from `rows` and show a resize handle.
+
+### Disabled
+
+Use `disabled` when the textarea does not apply right now. A disabled textarea cannot be focused and is not submitted.
+
+<TextareaDemo example="disabled" />
+
+### Invalid
+
+On a standalone textarea, set `aria-invalid` to mark the value as wrong. The recipe draws a destructive border and focus ring.
+
+<TextareaDemo example="invalid" />
+
+The border does not tell the reader what is wrong. Put the textarea in a `Field` and use `invalid` with a `FieldError`, as in the next example.
+
+### Inside a field
+
+Put the textarea in a `Field` to wire it to a label, help text, and an error message. Set the state on the field. The textarea picks it up.
+
+<TextareaDemo example="field" />
+
+The textarea takes the id the label points at, `aria-describedby`, `aria-invalid`, and the field's `disabled`, `required`, and `readOnly`. Its own `disabled`, `required`, and `readOnly` win over the field's. See [Field](/docs/components/field) for every option.
+
+An `id` you give the textarea stays, and the field's label points at it.
+
+## Styling
+
+The Tailwind plugin styles the part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={textareaSpec} />
+
+The state data attributes appear only inside a `Field`. The textarea shares the border, the focus ring, and the invalid and disabled styles of `Input`, so the two line up in a form.
+
+The textarea is full width. Set a width or a `max-width` on it, or on its container. To turn off growing, set `field-sizing: fixed` and a height.
+
+To give your own element the textarea look, spread `textareaAttrs()` onto it.
+
+## Accessibility
+
+`Textarea` is a native `<textarea>`, announced as a multi-line text box. Enter adds a new line, and every other key is the browser's.
+
+Name every textarea with a visible label: a `FieldLabel` inside a `Field`, or a `Label` with `htmlFor` in React and `for` in Vue and Svelte. A placeholder is not a label.
+
+Inside a `Field`, the field wires the label, the description, the error, and the invalid state for you. Standalone, set `aria-invalid` yourself, and link an error message with `aria-describedby`.
+
+<SpecAria spec={textareaSpec} />
+
+## API reference
+
+The table below comes from `textareaSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue. The Svelte `Textarea` has no `as`; it always renders a `<textarea>`. Reach its node with `{@attach}`.
+
+In React, `Textarea` is a client component, because it reads the field around it. You can render it from a Server Component, but you cannot pass it event handlers from there. Render it from a client component to handle `onChange`.
+
+<SpecApi spec={textareaSpec} />

@@ -1,0 +1,35 @@
+---
+/** A code block with one version per framework, the framework toggle, and a copy button. */
+import { Code } from "astro:components";
+import CopyButton from "./CopyButton.astro";
+import FrameworkToggle from "./FrameworkToggle.astro";
+import { FRAMEWORKS, frameworkExtensions, type Framework } from "../lib/framework";
+import { docsShikiThemes } from "../lib/shiki";
+
+interface Props {
+  code: Readonly<Record<Framework, string>>;
+  /** Shown at the start of the toolbar, such as a file name. */
+  title?: string;
+}
+
+const { code, title } = Astro.props;
+---
+
+<div
+  class="my-6 overflow-hidden rounded-[calc(var(--radius)+0.25rem)] border border-border bg-docs-code"
+  data-demo
+  data-copy-root
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-[0.55rem]">
+    <span class="px-1 text-[0.8rem] text-muted-foreground">{title}</span>
+    <div class="flex flex-wrap items-center gap-[0.45rem]">
+      <FrameworkToggle />
+      <CopyButton />
+    </div>
+  </div>
+  {FRAMEWORKS.map((framework) => (
+    <div data-code data-fw={framework}>
+      <Code code={code[framework]} lang={frameworkExtensions[framework]} themes={docsShikiThemes} />
+    </div>
+  ))}
+</div>

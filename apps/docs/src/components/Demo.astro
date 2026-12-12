@@ -1,0 +1,104 @@
+---
+/**
+ * The demo frame: a live preview and the source of the same example file, per framework.
+ *
+ * Use it through a `<Pascal>Demo.astro` in components/demos, which passes a function child
+ * `(framework, file) => island`. Each island is `client:visible`: the previews of inactive
+ * frameworks (and icon libraries) are `display: none`, so only the active one hydrates, and the
+ * others hydrate when the reader switches to them.
+ */
+import { Code } from "astro:components";
+import { buttonAttrs, buttonGroupAttrs } from "@kimak/ui-react";
+import CopyButton from "./CopyButton.astro";
+import FrameworkToggle from "./FrameworkToggle.astro";
+import { IconLibraryPicker } from "./IconLibraryPicker";
+import { chromeToggleVariant } from "../lib/chrome";
+import { getDemo } from "../lib/demos";
+import { FRAMEWORKS, frameworkExtensions, frameworkLabels, type Framework } from "../lib/framework";
+import { docsShikiThemes } from "../lib/shiki";
+
+interface Props {
+  /** The demo folder in src/demos. */
+  component: string;
+  /** The example name; checked against the files at build time. */
+  example: string;
+  /** The tab shown first. */
+  view?: "preview" | "code";
+}
+
+const { component, example, view = "preview" } = Astro.props;
+const demo = getDemo(component, example);
+
+// Rendered one by one, in document order, so the island bootstrap lands before the first island.
+const previews: Record<Framework, { iconLibrary?: string; html: string }[]> = {
+  react: [],
+  vue: [],
+  svelte: [],
+};
+for (const framework of FRAMEWORKS) {
+  for (const file of demo.files[framework]) {
+    const html = (await Astro.slots.render("default", [framework, file.file])) ?? "";
+    previews[framework].push({ iconLibrary: file.iconLibrary, html });
+  }
+}
+
+const missingNote = (framework: Framework) =>
+  `No ${frameworkLabels[framework]} file for "${example}" yet. The build fails until it exists.`;
+---
+
+<div
+  class="my-6 overflow-hidden rounded-[calc(var(--radius)+0.25rem)] border border-border bg-docs-code"
+  data-demo
+  data-copy-root
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-[0.55rem]">
+    <div {...buttonGroupAttrs()} role="group" aria-label="Preview or code">
+      {(["preview", "code"] as const).map((tab) => (
+        <button
+          type="button"
+          {...buttonAttrs({ variant: chromeToggleVariant(tab === view), size: "sm" })}
+          data-demo-view={tab}
+          aria-pressed={tab === view ? "true" : "false"}
+        >
+          {tab === "preview" ? "Preview" : "Code"}
+        </button>
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-[0.45rem]">
+      {demo.byIconLibrary ? <IconLibraryPicker client:visible /> : null}
+      <FrameworkToggle />
+      <CopyButton />
+    </div>
+  </div>
+  <div
+    class="flex min-h-[5.5rem] items-center p-[1.35rem]"
+    data-demo-panel="preview"
+    hidden={view !== "preview"}
+  >
+    {FRAMEWORKS.map((framework) => (
+      <div class="flex w-full flex-wrap items-center gap-3" data-fw={framework}>
+        {previews[framework].map(({ iconLibrary, html }) =>
+          iconLibrary ? (
+            <div class="contents" data-icon-lib={iconLibrary}>
+              <Fragment set:html={html} />
+            </div>
+          ) : (
+            <Fragment set:html={html} />
+          ),
+        )}
+        {demo.missing.includes(framework) ? (
+          <p class="m-0 text-sm text-muted-foreground">{missingNote(framework)}</p>
+        ) : null}
+      </div>
+    ))}
+  </div>
+  <div data-demo-panel="code" hidden={view !== "code"}>
+    {FRAMEWORKS.map((framework) =>
+      demo.files[framework].map((file) => (
+        <div data-code data-fw={framework} data-icon-lib={file.iconLibrary}>
+          <Code code={file.source} lang={frameworkExtensions[framework]} themes={docsShikiThemes} />
+        </div>
+      )),
+    )}
+  </div>
+</div>

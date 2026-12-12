@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitProps } from "./split-props";
+import { splitProps } from "./split-props.js";
 
 describe("splitProps", () => {
   it("picks listed keys without mutating the source", () => {

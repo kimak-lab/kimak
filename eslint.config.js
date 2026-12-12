@@ -48,8 +48,9 @@ export default defineConfig(
   },
 
   {
-    // Build, test, and tool config files are evaluated by node, not shipped to the browser.
-    files: ["**/*.config.{js,ts}"],
+    // Build, test, and tool config files and repo scripts are evaluated by node, not shipped
+    // to the browser.
+    files: ["**/*.config.{js,ts}", "vitest.shared.ts", "scripts/**/*.mjs"],
     languageOptions: { globals: globals.node },
   },
 
@@ -60,12 +61,6 @@ export default defineConfig(
       "apps/docs/**/*.tsx",
     ],
     extends: [reactHooks.configs.flat.recommended],
-  },
-  {
-    // `useMachine` lazily creates the service once in a ref and syncs props on every render;
-    // that render-time ref access is the adapter's core binding, not an accident.
-    files: ["packages/headless/react/src/use-machine.ts"],
-    rules: { "react-hooks/refs": "off" },
   },
   {
     // `Portal` flips `mounted` in an effect so SSR and the first client render both emit nothing

@@ -7,4 +7,4 @@ export {
   buttonGroupSeparatorAttrs,
   buttonGroupTextAttrs,
   type ButtonGroupOrientation,
-} from "./button-group-attrs";
+} from "./button-group-attrs.js";
