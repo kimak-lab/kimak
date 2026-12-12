@@ -30,7 +30,7 @@ export const tabsSpec = {
     value: {
       type: "string",
       description:
-        "Controlled value of the selected tab. Pair with `onValueChange`. The tabs should be given a `defaultValue` or a `value`: without one no tab is selected and no panel shows.",
+        "Controlled value of the selected tab. Pair with `onValueChange`. An empty string selects no tab, so a controlled parent can clear the selection. The tabs should be given a `defaultValue` or a `value`: without one no tab is selected and no panel shows.",
       controlled: true,
     },
     defaultValue: {

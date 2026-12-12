@@ -14,9 +14,20 @@ export type TabsService = Service<TabsContext, TabsProps, TabsEvent>;
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
-/** The value of the selected tab: the controlled `value` prop, else the uncontrolled state. `null` while none is selected. */
+/**
+ * The value of the selected tab: the controlled `value` prop, else the uncontrolled state.
+ * `null` while none is selected; an empty string selects no tab either.
+ */
 export function getTabsValue(context: TabsContext, props: TabsProps): string | null {
   return resolveControllable<string | null>(props.value, context.value);
+}
+
+/**
+ * Whether the tab `value` is the selected one. An empty value is never active, so an empty
+ * string as the tabs' value selects no tab, even next to a tab whose own value is empty.
+ */
+function isActive(context: TabsContext, props: TabsProps, value: string): boolean {
+  return value !== "" && getTabsValue(context, props) === value;
 }
 
 /**
@@ -36,7 +47,7 @@ export function selectTabsTriggerState(
 ): TabsTriggerState {
   const { context, props } = snapshot;
   return {
-    active: getTabsValue(context, props) === value,
+    active: isActive(context, props, value),
     focused: context.focusedValue === value,
     contentRendered: context.contents.has(value),
     orientation: props.orientation ?? tabsDefaults.orientation,
@@ -58,7 +69,7 @@ export function selectTabsContentState(
 ): TabsContentState {
   const { context, props } = snapshot;
   return {
-    active: getTabsValue(context, props) === value,
+    active: isActive(context, props, value),
     triggerRendered: context.triggers.has(value),
     orientation: props.orientation ?? tabsDefaults.orientation,
   };

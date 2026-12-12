@@ -58,20 +58,15 @@ export function switchRecipe(): CssInJs {
       borderStyle: "solid",
       borderColor: "transparent",
       borderRadius: "9999px",
-      backgroundColor: tokens.input,
+      // The track of a switch that is off is its only boundary, so it uses the control border
+      // color in both themes, not the faint `--input`.
+      backgroundColor: tokens.controlBorder,
       boxShadow: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       outline: "none",
       cursor: "default",
       transition: "background-color 150ms, border-color 150ms, box-shadow 150ms",
     },
-    [`.dark ${root}`]: {
-      backgroundColor: mix(tokens.input, 80),
-    },
     [checked]: {
-      backgroundColor: tokens.primary,
-    },
-    // Same specificity as the dark surface above, so it must follow it.
-    [`.dark ${checked}`]: {
       backgroundColor: tokens.primary,
     },
     [invalid]: {

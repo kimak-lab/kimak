@@ -20,7 +20,10 @@ export interface TabsProps extends CommonProps {
    * and the tab's value.
    */
   ids?: Partial<Record<Extract<TabsPart, "root" | "list">, string>>;
-  /** Controlled value of the selected tab. Pair with `onValueChange`. */
+  /**
+   * Controlled value of the selected tab. Pair with `onValueChange`. An empty string selects no
+   * tab, so a controlled parent can clear the selection.
+   */
   value?: string;
   /**
    * Initial value of the selected tab when uncontrolled. Without it no tab is selected.
@@ -60,8 +63,8 @@ export interface TabsEvents {
 /** The props of one tab trigger. */
 export interface TabsTriggerProps {
   /**
-   * The value that identifies the tab. Unique within the tabs. The panel with the same value is
-   * the one this tab shows.
+   * The value that identifies the tab. Unique within the tabs, and not empty: an empty value is
+   * never selected. The panel with the same value is the one this tab shows.
    */
   value: string;
   /**
@@ -73,10 +76,11 @@ export interface TabsTriggerProps {
 
 /** The props of one tab panel. */
 export interface TabsContentProps {
-  /** The value of the tab that shows this panel. */
+  /** The value of the tab that shows this panel. Not empty: an empty value is never selected. */
   value: string;
   /**
-   * Keeps the panel mounted, and hidden, while its tab is not selected.
+   * Keeps the panel mounted while its tab is not selected. It then has the `hidden` attribute.
+   * Without it the panel is never `hidden`, so an exit animation can play before it is removed.
    * @default false
    */
   forceMount?: boolean;

@@ -460,14 +460,17 @@ describe("radio group connect", () => {
       ["ArrowLeft", "b", "a"],
       ["ArrowDown", "c", "a"],
       ["ArrowUp", "a", "c"],
-    ])("moves focus with %s from %s to %s, checks it, and prevents the default", (key, from, to) => {
-      const { service, current } = api();
-      const { buttons, keyDown } = mount(service, three);
-      const event = keyDown(from, key);
-      expect(event.preventDefault).toHaveBeenCalled();
-      expect(document.activeElement).toBe(buttons[three.findIndex((item) => item.value === to)]);
-      expect(current().value).toBe(to);
-    });
+    ])(
+      "moves focus with %s from %s to %s, checks it, and prevents the default",
+      (key, from, to) => {
+        const { service, current } = api();
+        const { buttons, keyDown } = mount(service, three);
+        const event = keyDown(from, key);
+        expect(event.preventDefault).toHaveBeenCalled();
+        expect(document.activeElement).toBe(buttons[three.findIndex((item) => item.value === to)]);
+        expect(current().value).toBe(to);
+      },
+    );
 
     it("moves with every arrow key in both orientations", () => {
       for (const orientation of ["horizontal", "vertical"] as const) {

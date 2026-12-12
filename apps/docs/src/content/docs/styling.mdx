@@ -89,6 +89,18 @@ Utilities win over the plugin's recipes, because the recipes live in `@layer bas
 
 Dark mode follows the `dark` class on an ancestor, usually `<html>`.
 
+One token is derived instead of fixed. A checkbox border, a radio border, and the track of a switch that is off need more contrast than `--input`, so `theme.css` mixes `--control-border` from `--foreground` and `--background`: about 3.7:1 against the page in the default themes. It follows your theme by itself. To choose it, set it in `:root` and in `.dark`:
+
+```css
+:root {
+  --control-border: oklch(0.6 0 0);
+}
+
+.dark {
+  --control-border: oklch(0.55 0 0);
+}
+```
+
 ## Ship only what you use
 
 The plugin emits the CSS of every component by default. List the components you use with `include`, or leave some out with `exclude`. `exclude` applies after `include`.

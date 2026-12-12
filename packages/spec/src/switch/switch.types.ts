@@ -8,8 +8,9 @@ import type { SwitchPart } from "./switch.anatomy.js";
  */
 export interface SwitchProps extends CommonProps {
   /**
-   * Overrides generated ids for individual parts. Inside a Field, the root takes the field's
-   * control id; set `ids.control` on the field to choose it.
+   * Overrides generated ids for individual parts. Inside a Field the root keeps an `id` or
+   * `ids.root` you set, and the field's label points at it; with neither, the root takes the
+   * field's control id.
    */
   ids?: Partial<Record<SwitchPart, string>>;
   /** Controlled on state. Pair with `onCheckedChange`. */

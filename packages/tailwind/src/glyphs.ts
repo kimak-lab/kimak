@@ -121,3 +121,37 @@ export function dashGlyph(): CssInJs {
     backgroundColor: "currentColor",
   };
 }
+
+/** One bar of {@link crossGlyph}: a thin rounded line turned by `angle`. */
+function crossBar(angle: string): CssInJs {
+  return {
+    content: '""',
+    gridArea: "1 / 1",
+    display: "block",
+    inlineSize: "1rem",
+    blockSize: "2px",
+    borderRadius: "1px",
+    backgroundColor: "currentColor",
+    transform: `rotate(${angle})`,
+  };
+}
+
+/**
+ * A cross, the close icon, in the current text color: two thin bars turned 45 degrees in
+ * opposite directions. It takes both pseudo-elements of a part that lays its content out as a
+ * grid, so the bars share one cell and cross at its center: spread `before` into the part's
+ * `::before` rule and `after` into its `::after` rule. A cross is symmetric, so it needs no
+ * mirroring in right-to-left text.
+ *
+ * @example
+ * ```ts
+ * const cross = crossGlyph();
+ * return {
+ *   [`${close}:empty::before`]: cross.before,
+ *   [`${close}:empty::after`]: cross.after,
+ * };
+ * ```
+ */
+export function crossGlyph(): { before: CssInJs; after: CssInJs } {
+  return { before: crossBar("45deg"), after: crossBar("-45deg") };
+}

@@ -57,6 +57,10 @@ function mount(options: MountOptions = {}) {
     }
   };
   service.subscribe(sync);
+  stoppers.push(() => {
+    stop?.();
+    stop = null;
+  });
 
   return {
     service,
@@ -77,6 +81,8 @@ function mount(options: MountOptions = {}) {
 }
 
 let ids = 0;
+/** Stops the effects of every dialog a test left open, so shared platform state does not leak. */
+const stoppers: Array<() => void> = [];
 
 function page(): HTMLElement {
   const existing = document.getElementById("page");
@@ -108,6 +114,7 @@ const escape = () => key("Escape");
 const tab = (shiftKey = false) => key("Tab", { shiftKey });
 
 afterEach(() => {
+  while (stoppers.length > 0) stoppers.pop()?.();
   resetDismissStack();
   document.body.innerHTML = "";
   document.body.removeAttribute("style");
@@ -118,34 +125,34 @@ describe("trackDialog: focus", () => {
   it("moves focus to the first tabbable element inside the content", () => {
     const dialog = mount();
     dialog.open();
-    expect(dialog.inside[0]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[0]);
   });
 
   it("moves focus to the content when it has no tabbable element", () => {
     const dialog = mount({ buttons: [] });
     dialog.open();
-    expect(dialog.content).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.content);
   });
 
   it("moves focus to the element initialFocus returns", () => {
     const dialog = mount();
     dialog.service.setProps({ id: "dlg", initialFocus: () => dialog.inside[1] ?? null });
     dialog.open();
-    expect(dialog.inside[1]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[1]);
   });
 
   it("falls back to the default target when initialFocus returns null", () => {
     const dialog = mount({ props: { initialFocus: () => null } });
     dialog.open();
-    expect(dialog.inside[0]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[0]);
   });
 
   it("returns focus to the trigger when the dialog closes", () => {
     const dialog = mount();
     dialog.open();
-    expect(dialog.trigger).not.toHaveFocus();
+    expect(document.activeElement).not.toBe(dialog.trigger);
     dialog.close();
-    expect(dialog.trigger).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.trigger);
   });
 
   it("returns focus to the element finalFocus returns", () => {
@@ -153,7 +160,7 @@ describe("trackDialog: focus", () => {
     const dialog = mount({ props: { finalFocus: () => target } });
     dialog.open();
     dialog.close();
-    expect(target).toHaveFocus();
+    expect(document.activeElement).toBe(target);
   });
 
   it("returns focus to the element that had it when there is no trigger", () => {
@@ -161,9 +168,9 @@ describe("trackDialog: focus", () => {
     const dialog = mount({ withoutTrigger: true });
     origin.focus();
     dialog.service.send({ type: "OPEN" });
-    expect(dialog.inside[0]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[0]);
     dialog.close();
-    expect(origin).toHaveFocus();
+    expect(document.activeElement).toBe(origin);
   });
 
   it("returns focus after the page is interactive again", () => {
@@ -186,7 +193,7 @@ describe("trackDialog: focus", () => {
     dialog.open();
     dialog.inside[1]?.focus();
     expect(tab().defaultPrevented).toBe(true);
-    expect(dialog.inside[0]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[0]);
   });
 
   it("wraps Shift+Tab from the first tabbable element to the last while modal", () => {
@@ -194,7 +201,7 @@ describe("trackDialog: focus", () => {
     dialog.open();
     dialog.inside[0]?.focus();
     expect(tab(true).defaultPrevented).toBe(true);
-    expect(dialog.inside[1]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[1]);
   });
 
   it("does not trap Tab while not modal", () => {
@@ -205,7 +212,7 @@ describe("trackDialog: focus", () => {
   });
 
   it("pulls focus back inside when it lands outside while modal", () => {
-    const dialog = mount();
+    const dialog = mount({ props: { closeOnInteractOutside: false } });
     dialog.open();
     page().querySelector("button")?.focus();
     expect(dialog.content.contains(document.activeElement)).toBe(true);
@@ -271,7 +278,7 @@ describe("trackDialog: dismissal", () => {
     const outside = page().querySelector("button") as HTMLElement;
     outside.focus();
     expect(dialog.isOpen()).toBe(false);
-    expect(outside).toHaveFocus();
+    expect(document.activeElement).toBe(outside);
   });
 
   it("leaves focus where the user put it after a press outside while not modal", () => {
@@ -280,7 +287,7 @@ describe("trackDialog: dismissal", () => {
     pointerDown(dialog.overlay);
     document.body.focus();
     expect(dialog.isOpen()).toBe(false);
-    expect(dialog.trigger).not.toHaveFocus();
+    expect(document.activeElement).not.toBe(dialog.trigger);
   });
 
   it("returns focus to the trigger after a press outside while modal", () => {
@@ -288,7 +295,38 @@ describe("trackDialog: dismissal", () => {
     dialog.open();
     pointerDown(dialog.overlay);
     expect(dialog.isOpen()).toBe(false);
-    expect(dialog.trigger).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.trigger);
+  });
+
+  it("returns focus again when the browser blurs it while handling the press that closed a modal dialog", () => {
+    vi.useFakeTimers();
+    try {
+      const dialog = mount();
+      dialog.open();
+      pointerDown(dialog.overlay);
+      expect(document.activeElement).toBe(dialog.trigger);
+      // The mouse down that follows the pointer down lands on a part that cannot take focus.
+      (document.activeElement as HTMLElement).blur();
+      vi.runAllTimers();
+      expect(document.activeElement).toBe(dialog.trigger);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not steal focus back after a press outside when the user focused something else", () => {
+    vi.useFakeTimers();
+    try {
+      const dialog = mount();
+      dialog.open();
+      pointerDown(dialog.overlay);
+      const other = button("Other");
+      other.focus();
+      vi.runAllTimers();
+      expect(document.activeElement).toBe(other);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("stops listening once cleaned up", () => {
@@ -319,17 +357,17 @@ describe("trackDialog: modal", () => {
     main.setAttribute("aria-hidden", "false");
     dialog.open();
 
-    expect(main).toHaveAttribute("inert");
-    expect(main).toHaveAttribute("aria-hidden", "true");
-    expect(dialog.overlay).toHaveAttribute("inert");
-    expect(dialog.content).not.toHaveAttribute("inert");
-    expect(dialog.content).not.toHaveAttribute("aria-hidden");
+    expect(main.hasAttribute("inert")).toBe(true);
+    expect(main.getAttribute("aria-hidden")).toBe("true");
+    expect(dialog.overlay.hasAttribute("inert")).toBe(true);
+    expect(dialog.content.hasAttribute("inert")).toBe(false);
+    expect(dialog.content.hasAttribute("aria-hidden")).toBe(false);
 
     dialog.close();
-    expect(main).not.toHaveAttribute("inert");
-    expect(main).toHaveAttribute("aria-hidden", "false");
-    expect(dialog.overlay).not.toHaveAttribute("inert");
-    expect(dialog.overlay).not.toHaveAttribute("aria-hidden");
+    expect(main.hasAttribute("inert")).toBe(false);
+    expect(main.getAttribute("aria-hidden")).toBe("false");
+    expect(dialog.overlay.hasAttribute("inert")).toBe(false);
+    expect(dialog.overlay.hasAttribute("aria-hidden")).toBe(false);
   });
 
   it("leaves content added after it opened interactive", () => {
@@ -337,19 +375,19 @@ describe("trackDialog: modal", () => {
     dialog.open();
     const popover = document.createElement("div");
     document.body.append(popover);
-    expect(popover).not.toHaveAttribute("inert");
+    expect(popover.hasAttribute("inert")).toBe(false);
   });
 
   it("does none of the modal parts while not modal", () => {
     const dialog = mount({ props: { modal: false } });
     dialog.open();
     expect(document.documentElement.style.overflow).toBe("");
-    expect(page()).not.toHaveAttribute("inert");
-    expect(dialog.overlay).not.toHaveAttribute("inert");
+    expect(page().hasAttribute("inert")).toBe(false);
+    expect(dialog.overlay.hasAttribute("inert")).toBe(false);
     dialog.inside[1]?.focus();
     expect(tab().defaultPrevented).toBe(false);
     // The dismissable layer and the focus scope still run.
-    expect(dialog.inside[1]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[1]);
     escape();
     expect(dialog.isOpen()).toBe(false);
   });
@@ -369,7 +407,7 @@ describe("trackDialog: modal", () => {
     expect(document.documentElement.style.overflow).toBe("hidden");
     dialog.close();
     expect(document.documentElement.style.overflow).toBe("");
-    expect(page()).not.toHaveAttribute("inert");
+    expect(page().hasAttribute("inert")).toBe(false);
   });
 });
 
@@ -425,37 +463,37 @@ describe("trackDialog: nested dialogs", () => {
 
   it("returns focus level by level", () => {
     const { outer, inner, innerTrigger } = nest();
-    expect(inner.inside[0]).toHaveFocus();
+    expect(document.activeElement).toBe(inner.inside[0]);
     inner.close();
-    expect(innerTrigger).toHaveFocus();
+    expect(document.activeElement).toBe(innerTrigger);
     outer.close();
-    expect(outer.trigger).toHaveFocus();
+    expect(document.activeElement).toBe(outer.trigger);
   });
 
   it("traps Tab in the top dialog only", () => {
     const { outer, inner } = nest();
     inner.inside[1]?.focus();
     tab();
-    expect(inner.inside[0]).toHaveFocus();
+    expect(document.activeElement).toBe(inner.inside[0]);
     inner.close();
     outer.inside[1]?.focus();
     tab();
-    expect(outer.inside[0]).toHaveFocus();
+    expect(document.activeElement).toBe(outer.inside[0]);
   });
 
   it("keeps the outer dialog inert while the inner one is open, and restores it after", () => {
     const { outer, inner } = nest();
-    expect(outer.content).toHaveAttribute("inert");
-    expect(inner.content).not.toHaveAttribute("inert");
-    expect(page()).toHaveAttribute("inert");
+    expect(outer.content.hasAttribute("inert")).toBe(true);
+    expect(inner.content.hasAttribute("inert")).toBe(false);
+    expect(page().hasAttribute("inert")).toBe(true);
 
     inner.close();
-    expect(outer.content).not.toHaveAttribute("inert");
-    expect(outer.content).not.toHaveAttribute("aria-hidden");
-    expect(page()).toHaveAttribute("inert");
+    expect(outer.content.hasAttribute("inert")).toBe(false);
+    expect(outer.content.hasAttribute("aria-hidden")).toBe(false);
+    expect(page().hasAttribute("inert")).toBe(true);
 
     outer.close();
-    expect(page()).not.toHaveAttribute("inert");
+    expect(page().hasAttribute("inert")).toBe(false);
   });
 
   it("closes the inner dialog first when the outer one is closed from outside", () => {
@@ -509,12 +547,12 @@ describe("dialog variants", () => {
   it("does not close on a press outside by default, and moves focus to the variant's target", () => {
     const dialog = mountAlert();
     dialog.open();
-    expect(dialog.inside[1]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[1]);
     pointerDown(dialog.overlay);
     expect(dialog.isOpen()).toBe(true);
     escape();
     expect(dialog.isOpen()).toBe(false);
-    expect(dialog.trigger).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.trigger);
   });
 
   it("lets a prop override the variant's default, and initialFocus override its focus target", () => {
@@ -523,7 +561,7 @@ describe("dialog variants", () => {
       initialFocus: () => dialog.inside[0] ?? null,
     });
     dialog.open();
-    expect(dialog.inside[0]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[0]);
     pointerDown(dialog.overlay);
     expect(dialog.isOpen()).toBe(false);
   });
@@ -531,7 +569,7 @@ describe("dialog variants", () => {
   it("falls back to the default focus target when the variant has none yet", () => {
     const dialog = mount({ variant: alertDialogVariant });
     dialog.open();
-    expect(dialog.inside[0]).toHaveFocus();
+    expect(document.activeElement).toBe(dialog.inside[0]);
   });
 
   it("names the default id after the variant's scope", () => {

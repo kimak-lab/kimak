@@ -23,6 +23,11 @@ export const tokens = {
   destructive: "var(--destructive)",
   border: "var(--border)",
   input: "var(--input)",
+  // The boundary of a control that has no fill of its own while it is off: a checkbox or radio
+  // border, the track of a switch that is off. `--input`, the border of text fields, is too
+  // faint for them: the boundary that identifies a control needs 3:1 against the surface
+  // (WCAG 1.4.11). `theme.css` derives it from the foreground and the background.
+  controlBorder: "var(--control-border)",
   ring: "var(--ring)",
   // The radius scale is derived from `--radius` in `theme.css`, so one override rescales it.
   radiusSm: "var(--radius-sm)",

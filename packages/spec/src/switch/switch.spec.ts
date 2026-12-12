@@ -21,7 +21,7 @@ export const switchSpec = {
     ids: {
       type: "Partial<Record<SwitchPart, string>>",
       description:
-        "Overrides generated ids for individual parts. Inside a Field the root takes the field's control id; set ids.control on the field to choose it.",
+        "Overrides generated ids for individual parts. Inside a Field the root keeps an `id` or `ids.root` you set, and the field's label points at it; with neither, the root takes the field's control id.",
     },
     dir: {
       type: '"ltr" | "rtl"',

@@ -664,6 +664,22 @@ describe("Switch", () => {
       expect(hiddenInput()).not.toBeRequired();
     });
 
+    it("the label follows an explicit id on Switch", async () => {
+      const user = userEvent.setup();
+      render(FieldExample, { switchProps: { id: "wifi" } });
+      expect(switchRoot()).toHaveAttribute("id", "wifi");
+      await vi.waitFor(() => expect(byText("Wi-Fi")).toHaveAttribute("for", "wifi"));
+      expect(switchRoot()).toHaveAccessibleName("Wi-Fi");
+      await user.click(byText("Wi-Fi"));
+      expect(switchRoot()).toBeChecked();
+    });
+
+    it("the label follows an explicit ids.root on Switch", async () => {
+      render(FieldExample, { switchProps: { ids: { root: "wifi-root" } } });
+      expect(switchRoot()).toHaveAttribute("id", "wifi-root");
+      await vi.waitFor(() => expect(byText("Wi-Fi")).toHaveAttribute("for", "wifi-root"));
+    });
+
     it("has no axe violations inside an invalid field", async () => {
       const wrapper = render(FieldExample, { invalid: true, required: true });
       await nextTick();

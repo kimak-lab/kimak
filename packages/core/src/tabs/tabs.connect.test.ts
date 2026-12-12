@@ -146,7 +146,7 @@ describe("tabs connect", () => {
     expect(trigger["data-disabled"]).toBeUndefined();
   });
 
-  it("renders every panel as a focusable, hidden tabpanel while its tab is not selected", () => {
+  it("renders every panel as a focusable, inactive tabpanel while its tab is not selected", () => {
     const content = api().current().getContentProps({ value: "account" });
     expect(content).toMatchObject({
       "data-scope": "tabs",
@@ -154,10 +154,20 @@ describe("tabs connect", () => {
       id: "settings:content:account",
       role: "tabpanel",
       tabIndex: 0,
-      hidden: true,
       "data-state": "inactive",
       "data-orientation": "horizontal",
     });
+    expect(content.hidden).toBeUndefined();
+  });
+
+  it("hides an unselected panel only while forceMount keeps it mounted", () => {
+    const { current } = api({ id: "settings", defaultValue: "account" });
+    expect(current().getContentProps({ value: "team", forceMount: true }).hidden).toBe(true);
+    expect(current().getContentProps({ value: "team", forceMount: false }).hidden).toBeUndefined();
+    expect(current().getContentProps({ value: "team" }).hidden).toBeUndefined();
+    expect(
+      current().getContentProps({ value: "account", forceMount: true }).hidden,
+    ).toBeUndefined();
   });
 
   it("marks the tab in defaultValue as selected and shows its panel", () => {
@@ -177,7 +187,28 @@ describe("tabs connect", () => {
     const { current } = api();
     expect(current().value).toBeNull();
     expect(current().getTriggerProps({ value: "account" })["aria-selected"]).toBe(false);
-    expect(current().getContentProps({ value: "account" }).hidden).toBe(true);
+    expect(current().getContentProps({ value: "account" })["data-state"]).toBe("inactive");
+    expect(current().getContentProps({ value: "account", forceMount: true }).hidden).toBe(true);
+  });
+
+  it("selects no tab and activates no panel for an empty value", () => {
+    const { service, current } = api({ id: "settings", value: "" });
+    expect(current().value).toBe("");
+    for (const value of ["account", ""]) {
+      expect(current().getTriggerProps({ value })["aria-selected"]).toBe(false);
+      expect(current().getTriggerProps({ value })["data-state"]).toBe("inactive");
+      expect(current().getContentProps({ value })["data-state"]).toBe("inactive");
+    }
+    expect(selectTabsTriggerState(service.getSnapshot(), "").active).toBe(false);
+    expect(selectTabsContentState(service.getSnapshot(), "").active).toBe(false);
+  });
+
+  it("clears the selection with setValue and an empty string", () => {
+    const onValueChange = vi.fn();
+    const { current } = api({ id: "settings", defaultValue: "account", onValueChange });
+    current().setValue("");
+    expect(onValueChange).toHaveBeenCalledWith("");
+    expect(current().getTriggerProps({ value: "account" })["aria-selected"]).toBe(false);
   });
 
   describe("ids", () => {

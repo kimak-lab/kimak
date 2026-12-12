@@ -44,6 +44,11 @@
       "svelte": "./dist/popover/index.js",
       "import": "./dist/popover/index.js"
     },
+    "./slider": {
+      "types": "./dist/slider/index.d.ts",
+      "svelte": "./dist/slider/index.js",
+      "import": "./dist/slider/index.js"
+    },
     "./switch": {
       "types": "./dist/switch/index.d.ts",
       "svelte": "./dist/switch/index.js",

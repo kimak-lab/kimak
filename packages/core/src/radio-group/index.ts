@@ -1,8 +1,4 @@
-export {
-  connectRadioGroup,
-  getRadioGroupIds,
-  type RadioGroupApi,
-} from "./radio-group.connect.js";
+export { connectRadioGroup, getRadioGroupIds, type RadioGroupApi } from "./radio-group.connect.js";
 export { trackRadioGroup } from "./radio-group.effects.js";
 export {
   createRadioGroupMachine,

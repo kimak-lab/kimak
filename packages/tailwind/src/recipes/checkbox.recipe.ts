@@ -30,7 +30,7 @@ export function checkboxRecipe(): CssInJs {
       padding: "0",
       borderWidth: "1px",
       borderStyle: "solid",
-      borderColor: tokens.input,
+      borderColor: tokens.controlBorder,
       borderRadius: "4px",
       backgroundColor: "transparent",
       color: tokens.primaryForeground,

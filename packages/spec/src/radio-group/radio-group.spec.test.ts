@@ -42,7 +42,10 @@ describe("radioGroupSpec", () => {
       ...fieldStateDataAttrs,
       "data-value",
     ]);
-    expect(radioGroupSpec.parts.indicator.dataAttrs).toEqual(["data-state", ...fieldStateDataAttrs]);
+    expect(radioGroupSpec.parts.indicator.dataAttrs).toEqual([
+      "data-state",
+      ...fieldStateDataAttrs,
+    ]);
     expect(radioGroupSpec.parts.hiddenInput.dataAttrs).toEqual([]);
     for (const slot of ["item", "indicator"] as const) {
       expect(radioGroupSpec.parts[slot].dataStates).toBe(radioGroupDataStates);

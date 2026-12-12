@@ -38,6 +38,10 @@
       "types": "./dist/popover/index.d.ts",
       "import": "./dist/popover/index.js"
     },
+    "./slider": {
+      "types": "./dist/slider/index.d.ts",
+      "import": "./dist/slider/index.js"
+    },
     "./switch": {
       "types": "./dist/switch/index.d.ts",
       "import": "./dist/switch/index.js"

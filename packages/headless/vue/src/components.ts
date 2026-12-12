@@ -5,6 +5,7 @@ export * from "./button/index.js";
 export * from "./checkbox/index.js";
 export * from "./field/index.js";
 export * from "./popover/index.js";
+export * from "./slider/index.js";
 export * from "./switch/index.js";
 export * from "./toggle/index.js";
 export * from "./toggle-group/index.js";

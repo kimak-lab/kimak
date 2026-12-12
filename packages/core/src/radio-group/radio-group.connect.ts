@@ -147,16 +147,18 @@ export function connectRadioGroup<T extends PropTypes>(
       // native radio submits its form on Enter instead, so the item does too.
       event.preventDefault();
       const input = service.refs[getRadioGroupHiddenInputRef(itemValue)] as
-        | HTMLInputElement
-        | null
-        | undefined;
+        HTMLInputElement | null | undefined;
       submitFormImplicitly(input?.form);
       return;
     }
     const live = service.getSnapshot().props;
     // Every arrow key moves in both orientations, as on native radios and in the WAI-ARIA
     // pattern. Home and End are not part of the pattern, and native radios ignore them.
-    const move = getListMove(event, { orientation: "both", dir: live.dir ?? "ltr", homeEnd: false });
+    const move = getListMove(event, {
+      orientation: "both",
+      dir: live.dir ?? "ltr",
+      homeEnd: false,
+    });
     if (!move) return;
     event.preventDefault();
     const current = event.currentTarget instanceof Element ? event.currentTarget : null;

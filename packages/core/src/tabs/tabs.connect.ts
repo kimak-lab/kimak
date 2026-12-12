@@ -38,7 +38,9 @@ export interface TabsApi<T extends PropTypes = DictPropTypes> {
   /**
    * Props of one `role="tabpanel"` `<div>`. They depend only on `selectTabsContentState(
    * snapshot, props.value)` and on `props`, so a panel can subscribe to that slice alone.
-   * `forceMount` belongs to the adapter, which decides whether the panel is mounted.
+   * `forceMount` only decides `hidden`: the adapter decides whether the panel is mounted. A panel
+   * that is not selected is `hidden` only while `forceMount` keeps it mounted, so a panel that
+   * is leaving without `forceMount` stays visible for its exit animation.
    */
   getContentProps: (props: TabsContentProps) => T["element"];
 }
@@ -209,7 +211,7 @@ export function connectTabs<T extends PropTypes>(
         onKeyDown: moveFocus,
       });
     },
-    getContentProps: ({ value: contentValue }) => {
+    getContentProps: ({ value: contentValue, forceMount }) => {
       const state = selectTabsContentState(snapshot, contentValue);
       return normalize.element({
         ...tabsAnatomy.content.attrs(),
@@ -217,8 +219,9 @@ export function connectTabs<T extends PropTypes>(
         role: "tabpanel",
         // Focusable, so a keyboard user can reach a panel that holds no focusable element.
         tabIndex: 0,
-        // Matters with `forceMount`: an unselected panel that stays mounted must not show.
-        hidden: state.active ? undefined : true,
+        // Only a panel that `forceMount` keeps in the DOM must be hidden. Without it the panel is
+        // unmounted once its exit animation ends, and `hidden` (display: none) would cancel it.
+        hidden: forceMount && !state.active ? true : undefined,
         "aria-labelledby": state.triggerRendered
           ? getTabsTriggerId(props, contentValue)
           : undefined,

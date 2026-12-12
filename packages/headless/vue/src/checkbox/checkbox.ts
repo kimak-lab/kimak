@@ -16,7 +16,6 @@ import {
   computed,
   defineComponent,
   h,
-  watchPostEffect,
   type InputHTMLAttributes,
   type PropType,
   type VNode,
@@ -33,8 +32,9 @@ import {
   presencePartProps,
   type PresencePartProps,
 } from "../part.js";
-import { untracked, useMachine } from "../use-machine.js";
+import { useMachine } from "../use-machine.js";
 import { usePresence } from "../use-presence.js";
+import { useTrackWhile } from "../use-track-while.js";
 
 /**
  * Props of the hidden input, passed through {@link CheckboxRootProps.hiddenInputProps}: native
@@ -157,15 +157,14 @@ export const CheckboxRoot = defineComponent({
     const getApi = () => connectCheckbox(service, normalizeProps);
     provideCheckboxContext({ getApi });
 
-    // The owning form is looked up once per run, so a new `form` id restarts the effects. A
-    // `computed` keeps other prop changes from restarting them, and `untracked` keeps the
-    // snapshot reads inside `trackCheckbox` from becoming dependencies. `watchPostEffect` runs
-    // after the root and the hidden input are mounted, and not during SSR.
-    const form = computed(() => bound.value.props.form);
-    watchPostEffect((onCleanup) => {
-      void form.value;
-      onCleanup(trackCheckbox(untracked(service)));
-    });
+    // The root is mounted for as long as the checkbox exists, so the effect is always active.
+    // `trackCheckbox` looks the owning form up once, so a new `form` id restarts it.
+    useTrackWhile(
+      () => true,
+      service,
+      trackCheckbox,
+      () => bound.value.props.form,
+    );
 
     return (): VNode[] => {
       const api = getApi();

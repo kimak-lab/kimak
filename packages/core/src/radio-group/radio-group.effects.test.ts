@@ -125,7 +125,9 @@ describe("trackRadioGroup", () => {
     const onValueChange = vi.fn();
     const { service, form, item, submitted } = mount({ value: "free", onValueChange });
     const changes: string[] = [];
-    form.addEventListener("change", (event) => changes.push((event.target as HTMLInputElement).value));
+    form.addEventListener("change", (event) =>
+      changes.push((event.target as HTMLInputElement).value),
+    );
 
     item("pro").button.click();
     expect(onValueChange).toHaveBeenCalledWith("pro");

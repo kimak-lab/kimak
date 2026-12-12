@@ -46,11 +46,11 @@ export const dialogKeyboard = [
 
 /** What the dialog does for assistive technology. */
 export const dialogAria = [
-  "The content has `role=\"dialog\"`.",
-  "The content has `aria-modal=\"true\"` only while the dialog is modal.",
+  'The content has `role="dialog"`.',
+  'The content has `aria-modal="true"` only while the dialog is modal.',
   "The content is labelled by the title with `aria-labelledby` and described by the description with `aria-describedby`, each only while that part is rendered.",
   "A dialog without a `DialogTitle` needs an `aria-label` on the content from the consumer.",
-  "The trigger has `aria-haspopup=\"dialog\"` and `aria-expanded`, which reflects the open state.",
+  'The trigger has `aria-haspopup="dialog"` and `aria-expanded`, which reflects the open state.',
   "The trigger has `aria-controls` pointing at the content only while the content is rendered.",
   "While a modal dialog is open, the rest of the page is inert and hidden from assistive technology.",
   "Focus moves into the content when the dialog opens and returns to the trigger, or to `finalFocus`, when it closes.",

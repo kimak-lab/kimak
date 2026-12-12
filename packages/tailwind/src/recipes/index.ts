@@ -9,6 +9,7 @@ import { buttonRecipe } from "./button.recipe";
 import { buttonGroupRecipe } from "./button-group.recipe";
 import { cardRecipe } from "./card.recipe";
 import { checkboxRecipe } from "./checkbox.recipe";
+import { dialogRecipe } from "./dialog.recipe";
 import { fieldRecipe } from "./field.recipe";
 import { inputRecipe } from "./input.recipe";
 import { kbdRecipe } from "./kbd.recipe";
@@ -16,12 +17,14 @@ import { labelRecipe } from "./label.recipe";
 import { nativeSelectRecipe } from "./native-select.recipe";
 import { paginationRecipe } from "./pagination.recipe";
 import { popoverRecipe } from "./popover.recipe";
+import { radioGroupRecipe } from "./radio-group.recipe";
 import { separatorRecipe } from "./separator.recipe";
 import { skeletonRecipe } from "./skeleton.recipe";
 import { sliderRecipe } from "./slider.recipe";
 import { spinnerRecipe } from "./spinner.recipe";
 import { switchRecipe } from "./switch.recipe";
 import { tableRecipe } from "./table.recipe";
+import { tabsRecipe } from "./tabs.recipe";
 import { textareaRecipe } from "./textarea.recipe";
 import { toggleRecipe } from "./toggle.recipe";
 import { toggleGroupRecipe } from "./toggle-group.recipe";
@@ -35,6 +38,7 @@ export const recipes = {
   "button-group": buttonGroupRecipe,
   card: cardRecipe,
   checkbox: checkboxRecipe,
+  dialog: dialogRecipe,
   field: fieldRecipe,
   input: inputRecipe,
   kbd: kbdRecipe,
@@ -42,12 +46,14 @@ export const recipes = {
   "native-select": nativeSelectRecipe,
   pagination: paginationRecipe,
   popover: popoverRecipe,
+  "radio-group": radioGroupRecipe,
   separator: separatorRecipe,
   skeleton: skeletonRecipe,
   slider: sliderRecipe,
   spinner: spinnerRecipe,
   switch: switchRecipe,
   table: tableRecipe,
+  tabs: tabsRecipe,
   textarea: textareaRecipe,
   toggle: toggleRecipe,
   "toggle-group": toggleGroupRecipe,

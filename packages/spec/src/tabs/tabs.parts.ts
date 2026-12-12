@@ -38,7 +38,7 @@ export const tabsParts = {
       value: {
         type: "string",
         description:
-          "The value that identifies the tab. Unique within the tabs. The panel with the same value is the one this tab shows.",
+          "The value that identifies the tab. Unique within the tabs, and not empty: an empty value is never selected. The panel with the same value is the one this tab shows.",
         required: true,
       },
       disabled: {
@@ -54,20 +54,21 @@ export const tabsParts = {
     tag: "div",
     role: "tabpanel",
     description:
-      "The panel of one tab. It is rendered only while its tab is selected, and it is focusable so keyboard users can reach its content. With `forceMount` it stays in the DOM, hidden, while its tab is not selected.",
+      "The panel of one tab. It is rendered only while its tab is selected, and its `data-state` is `inactive` while an exit animation runs. It is focusable so keyboard users can reach its content. With `forceMount` it stays in the DOM while its tab is not selected, and it then has the `hidden` attribute.",
     dataAttrs: ["data-state", "data-orientation"],
     dataStates: tabsDataStates,
     ariaAttrs: ["aria-labelledby"],
     props: {
       value: {
         type: "string",
-        description: "The value of the tab that shows this panel.",
+        description:
+          "The value of the tab that shows this panel. It must not be empty: an empty value is never selected.",
         required: true,
       },
       forceMount: {
         type: "boolean",
         description:
-          "Keeps the panel mounted, and hidden, while its tab is not selected, for content that must stay in the DOM or for state that must survive a tab change.",
+          "Keeps the panel mounted while its tab is not selected, for content that must stay in the DOM or for state that must survive a tab change. The panel then has the `hidden` attribute until its tab is selected. Without `forceMount` the panel is never `hidden`: it is removed once its exit animation ends.",
         default: "false",
       },
     },

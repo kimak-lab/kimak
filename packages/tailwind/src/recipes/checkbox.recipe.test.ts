@@ -18,7 +18,7 @@ describe("checkboxRecipe", () => {
     expect(findRule(css, root)).toMatchObject({
       width: "1rem",
       height: "1rem",
-      borderColor: tokens.input,
+      borderColor: tokens.controlBorder,
     });
   });
 

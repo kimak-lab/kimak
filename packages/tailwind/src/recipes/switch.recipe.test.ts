@@ -20,7 +20,7 @@ describe("switchRecipe", () => {
       width: "2rem",
       height: "1.15rem",
       borderRadius: "9999px",
-      backgroundColor: tokens.input,
+      backgroundColor: tokens.controlBorder,
     });
     expect(findRule(css, thumb)).toMatchObject({
       width: "1rem",
@@ -75,11 +75,9 @@ describe("switchRecipe", () => {
     }
   });
 
-  it("keeps the dark surface, the checked fill, and the thumb colors in dark mode", () => {
-    expect(selectors).toContain(`.dark ${root}`);
-    expect(selectors.indexOf(`.dark ${root}[data-state="checked"]`)).toBeGreaterThan(
-      selectors.indexOf(`.dark ${root}`),
-    );
+  it("uses the same track colors in both themes and keeps the thumb colors in dark mode", () => {
+    // The off track comes from a token that follows the theme, so dark mode needs no track rule.
+    expect(selectors).not.toContain(`.dark ${root}`);
     expect(findRule(css, `.dark ${thumb}`)).toHaveProperty("backgroundColor", tokens.foreground);
     expect(findRule(css, `.dark ${thumb}[data-state="checked"]`)).toHaveProperty(
       "backgroundColor",

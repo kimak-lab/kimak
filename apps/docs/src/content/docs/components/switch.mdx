@@ -114,14 +114,9 @@ Put the switch in a `Field` to wire it to a label, help text, and an error messa
 
 <SwitchDemo example="field" />
 
-The switch takes the field's control id, so the `FieldLabel` names it and a click on the label toggles it. It is described by the `FieldDescription` and, while the field is invalid, by the `FieldError`. It inherits `disabled`, `invalid`, `required`, and `readOnly` from the field. Its own props win.
+The `FieldLabel` names the switch, and a click on the label toggles it. If you give the switch an `id`, it keeps it and the label points at it. It is described by the `FieldDescription` and, while the field is invalid, by the `FieldError`. It inherits `disabled`, `invalid`, `required`, and `readOnly` from the field. Its own props win.
 
 The switch can come before or after `FieldContent`. See [Field](/docs/components/field) for validation.
-
-<Callout kind="warning" title="Do not set id on a switch inside a field">
-  The field gives the switch its control id so the label can name it. To choose that id, set
-  `ids.control` on the field.
-</Callout>
 
 ### Settings list
 

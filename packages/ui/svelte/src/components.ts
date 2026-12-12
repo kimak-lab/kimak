@@ -17,6 +17,7 @@ export * from "./pagination/index.js";
 export * from "./popover/index.js";
 export * from "./separator/index.js";
 export * from "./skeleton/index.js";
+export * from "./slider/index.js";
 export * from "./spinner/index.js";
 export * from "./switch/index.js";
 export * from "./table/index.js";

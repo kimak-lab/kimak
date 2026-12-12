@@ -89,25 +89,25 @@ Komponen murah: anatomy + recipe Tailwind + sugar. Bisa dikerjakan paralel denga
 
 ## 3. Form family
 
-| Komponen     | Jenis   | Src            | Catatan                                                                                                                                           | Status                                                                                              |
-| ------------ | ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Field        | machine | S+A            | Hubungkan label / description / error lewat id + `aria-describedby`, `aria-invalid`, `data-invalid`, `data-disabled`. Fondasi semua kontrol form. | 🟡 selesai di 3 framework + docs; perbaikan lanjutan (FieldContent, id kontrol) sedang diverifikasi |
-| Checkbox     | machine | S+A            | `checked` / `indeterminate`, hidden input                                                                                                         | 🟡 selesai di 3 framework + docs; perbaikan lanjutan sedang diverifikasi                            |
-| Radio Group  | machine | S+A (A: Radio) | Roving focus, panah, hidden input                                                                                                                 | 🟡 spec + core selesai; React sedang dikerjakan                                                     |
-| Switch       | machine | S+A            | `role="switch"`, hidden input                                                                                                                     | 🟡 kode selesai di 3 framework; halaman docs sedang ditulis                                         |
-| Toggle       | machine | S+A            | `aria-pressed`                                                                                                                                    | 🟡 kode selesai di 3 framework; halaman docs belum                                                  |
-| Toggle Group | machine | S+A            | Single / multiple, roving focus                                                                                                                   | 🟡 kode selesai di 3 framework; halaman docs belum                                                  |
-| Slider       | machine | S+A            | Satu atau range thumb, pointer drag, keyboard (panah, PageUp/Down, Home/End)                                                                      | 🟡 spec, core, React; port Vue/Svelte dan docs belum                                                |
+| Komponen     | Jenis   | Src            | Catatan                                                                                                                                           | Status                                                       |
+| ------------ | ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Field        | machine | S+A            | Hubungkan label / description / error lewat id + `aria-describedby`, `aria-invalid`, `data-invalid`, `data-disabled`. Fondasi semua kontrol form. | ✅                                                           |
+| Checkbox     | machine | S+A            | `checked` / `indeterminate`, hidden input                                                                                                         | ✅                                                           |
+| Radio Group  | machine | S+A (A: Radio) | Roving focus, panah, hidden input                                                                                                                 | 🟡 spec, core, React selesai; port Vue/Svelte dan docs belum |
+| Switch       | machine | S+A            | `role="switch"`, hidden input                                                                                                                     | ✅                                                           |
+| Toggle       | machine | S+A            | `aria-pressed`                                                                                                                                    | 🟡 kode selesai di 3 framework; halaman docs belum           |
+| Toggle Group | machine | S+A            | Single / multiple, roving focus                                                                                                                   | 🟡 kode selesai di 3 framework; halaman docs belum           |
+| Slider       | machine | S+A            | Satu atau range thumb, pointer drag, keyboard (panah, PageUp/Down, Home/End)                                                                      | 🟡 kode selesai di 3 framework; halaman docs belum           |
 
 ---
 
 ## 4. Disclosure family
 
-| Komponen    | Jenis   | Src | Catatan                                                                       | Status                                 |
-| ----------- | ------- | --- | ----------------------------------------------------------------------------- | -------------------------------------- |
-| Collapsible | machine | S+A | `aria-expanded`, `aria-controls`, presence untuk animasi tinggi via CSS var   | ⬜                                     |
-| Accordion   | machine | S+A | Dibangun di atas Collapsible; single / multiple, navigasi panah antar trigger | ⬜                                     |
-| Tabs        | machine | S+A | Roving focus, aktivasi otomatis / manual, orientasi                           | 🟡 spec, core, React sedang dikerjakan |
+| Komponen    | Jenis   | Src | Catatan                                                                       | Status                                          |
+| ----------- | ------- | --- | ----------------------------------------------------------------------------- | ----------------------------------------------- |
+| Collapsible | machine | S+A | `aria-expanded`, `aria-controls`, presence untuk animasi tinggi via CSS var   | ⬜                                              |
+| Accordion   | machine | S+A | Dibangun di atas Collapsible; single / multiple, navigasi panah antar trigger | ⬜                                              |
+| Tabs        | machine | S+A | Roving focus, aktivasi otomatis / manual, orientasi                           | 🟡 spec + core selesai; React sedang dikerjakan |
 
 ---
 
@@ -115,14 +115,14 @@ Komponen murah: anatomy + recipe Tailwind + sugar. Bisa dikerjakan paralel denga
 
 Popover sudah ada. Semua overlay memakai `trackPopover()`-style effect dari core.
 
-| Komponen     | Jenis   | Src                 | Catatan                                                                                              | Status                                 |
-| ------------ | ------- | ------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Popover      | machine | S+A                 | Baseline. Infrastruktur overlay (portal, presence, `trackPopover()`) terbukti di React, Vue, Svelte. | ✅                                     |
-| Tooltip      | machine | S+A                 | Hover intent + delay group, `aria-describedby`, tidak menerima fokus                                 | ⬜                                     |
-| Hover Card   | machine | S (A: Preview Card) | Hover intent, konten interaktif                                                                      | ⬜                                     |
-| Dialog       | machine | S+A                 | Modal: focus trap, scroll lock, `aria-modal`, Escape                                                 | 🟡 spec, core, React sedang dikerjakan |
-| Alert Dialog | machine | S+A                 | Dialog dengan `role="alertdialog"`, tidak bisa ditutup lewat klik luar                               | ⬜                                     |
-| Sheet        | look    | S                   | Dialog + `data-side` (top/right/bottom/left). Tanpa swipe.                                           | ⬜                                     |
+| Komponen     | Jenis   | Src                 | Catatan                                                                                              | Status                                          |
+| ------------ | ------- | ------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Popover      | machine | S+A                 | Baseline. Infrastruktur overlay (portal, presence, `trackPopover()`) terbukti di React, Vue, Svelte. | ✅                                              |
+| Tooltip      | machine | S+A                 | Hover intent + delay group, `aria-describedby`, tidak menerima fokus                                 | ⬜                                              |
+| Hover Card   | machine | S (A: Preview Card) | Hover intent, konten interaktif                                                                      | ⬜                                              |
+| Dialog       | machine | S+A                 | Modal: focus trap, scroll lock, `aria-modal`, Escape                                                 | 🟡 spec + core selesai; React sedang dikerjakan |
+| Alert Dialog | machine | S+A                 | Dialog dengan `role="alertdialog"`, tidak bisa ditutup lewat klik luar                               | ⬜                                              |
+| Sheet        | look    | S                   | Dialog + `data-side` (top/right/bottom/left). Tanpa swipe.                                           | ⬜                                              |
 
 ---
 

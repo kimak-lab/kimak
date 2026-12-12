@@ -74,8 +74,7 @@ export function submitFormImplicitly(form: HTMLFormElement | null | undefined): 
   }
   const blocking = elements.filter(
     (element) =>
-      element.localName === "input" &&
-      BLOCKING_INPUT_TYPES.has((element as HTMLInputElement).type),
+      element.localName === "input" && BLOCKING_INPUT_TYPES.has((element as HTMLInputElement).type),
   );
   if (blocking.length > 1 || typeof form.requestSubmit !== "function") return;
   form.requestSubmit();

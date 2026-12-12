@@ -1,8 +1,5 @@
 import { setInputChecked, trackFormReset } from "../platform/form.js";
-import {
-  getRadioGroupHiddenInputRef,
-  getRadioGroupHiddenInputs,
-} from "./radio-group.form.js";
+import { getRadioGroupHiddenInputRef, getRadioGroupHiddenInputs } from "./radio-group.form.js";
 import { getRadioGroupValue, type RadioGroupService } from "./radio-group.machine.js";
 
 /**
