@@ -3,6 +3,7 @@
 
 export * from "./button/index.js";
 export * from "./checkbox/index.js";
+export * from "./dialog/index.js";
 export * from "./field/index.js";
 export * from "./popover/index.js";
 export * from "./slider/index.js";
