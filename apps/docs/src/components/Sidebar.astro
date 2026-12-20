@@ -1,69 +1,29 @@
 ---
 import { articleCard } from "../lib/chrome";
 import { getDocGroups, normalizePath } from "../lib/docs";
-import { isComponentGroup } from "../lib/groups";
+import { DocsNav } from "./DocsNav";
 import { FrameworkPicker } from "./FrameworkPicker";
-import { IconLibraryPicker } from "./IconLibraryPicker";
 
 interface Props {
   current: string;
 }
 
+/**
+ * The desktop sidebar: the framework menu and the page list. Below the nav breakpoint it is
+ * hidden and the header's MobileNav Sheet holds the same content.
+ */
 const { current } = Astro.props;
-const normalized = normalizePath(current);
 const groups = await getDocGroups();
-const sectionTitle = "text-[0.7rem] font-[650] tracking-[0.08em] text-muted-foreground uppercase";
-// Component groups sit under the "Components" section title, so they read as subheadings.
-const groupTitle = "px-2.5 text-[0.78rem] font-[600] text-muted-foreground";
-const linkClass =
-  "block rounded-full px-2.5 py-[0.35rem] text-[0.9rem] text-muted-foreground hover:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] hover:text-foreground aria-[current=page]:bg-[color-mix(in_oklab,var(--docs-article)_70%,var(--accent))] aria-[current=page]:text-foreground";
 ---
 
 <aside
-  id="docs-nav"
   class:list={[
     articleCard,
-    "sticky top-[4.25rem] max-h-[calc(100vh-5.25rem)] overflow-auto px-3 pt-4 pb-6",
-    "max-nav:fixed max-nav:top-14 max-nav:left-0 max-nav:z-40 max-nav:h-[calc(100vh-3.5rem)] max-nav:max-h-none max-nav:w-[min(18rem,86vw)] max-nav:rounded-none max-nav:border-y-0 max-nav:border-l-0 max-nav:shadow-none max-nav:px-4 max-nav:pt-[1.15rem] max-nav:pb-8",
+    "sticky top-[4.25rem] max-h-[calc(100vh-5.25rem)] overflow-auto px-3 pt-4 pb-6 max-nav:hidden",
   ]}
 >
   <div class="mb-[1.35rem] flex flex-col gap-3 border-b border-border px-1 pb-[1.35rem]">
     <FrameworkPicker client:load />
-    {/* Header hides the icon library picker below the nav breakpoint; the drawer is where mobile reaches it. */}
-    <div class="hidden flex-col items-start gap-2 max-nav:flex">
-      <span class="text-[0.8rem] text-muted-foreground" aria-hidden="true">
-        Icon library
-      </span>
-      <IconLibraryPicker client:load align="start" />
-    </div>
   </div>
-  <nav class="flex flex-col gap-[1.35rem]" aria-label="Docs">
-    {groups.map(({ group, links }) => {
-      const nested = isComponentGroup(group);
-      const headingId = `nav-${group.toLowerCase()}`;
-      return (
-        <div class:list={[nested && "-mt-2"]}>
-          <p
-            id={headingId}
-            class:list={[nested ? groupTitle : sectionTitle, nested ? "mb-1" : "mb-[0.45rem]"]}
-          >
-            {group}
-          </p>
-          <ul class="m-0 list-none p-0" aria-labelledby={headingId}>
-            {links.map((link) => (
-              <li>
-                <a
-                  class={linkClass}
-                  href={link.href}
-                  aria-current={normalized === link.href ? "page" : undefined}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      );
-    })}
-  </nav>
+  <DocsNav groups={groups} current={normalizePath(current)} idPrefix="nav" />
 </aside>

@@ -2,7 +2,7 @@
 /** A code block with one version per framework, the framework toggle, and a copy button. */
 import { Code } from "astro:components";
 import CopyButton from "./CopyButton.astro";
-import FrameworkToggle from "./FrameworkToggle.astro";
+import { FrameworkToggle } from "./FrameworkToggle";
 import { FRAMEWORKS, frameworkExtensions, type Framework } from "../lib/framework";
 import { docsShikiThemes } from "../lib/shiki";
 
@@ -23,7 +23,7 @@ const { code, title } = Astro.props;
   <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-[0.55rem]">
     <span class="px-1 text-[0.8rem] text-muted-foreground">{title}</span>
     <div class="flex flex-wrap items-center gap-[0.45rem]">
-      <FrameworkToggle />
+      <FrameworkToggle client:visible />
       <CopyButton />
     </div>
   </div>

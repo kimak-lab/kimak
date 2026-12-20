@@ -1,56 +1,12 @@
-import { chromeToggleVariant } from "../lib/chrome";
-import { FRAMEWORK_EVENT, getFramework, isFramework, setFramework } from "../lib/framework";
+/**
+ * Page script for the docs chrome that is not a Kimak component: the table of contents, the copy
+ * buttons, the platform label of the search shortcut, and the system theme. Everything with
+ * behavior a Kimak component has (tabs, toggles, menus, the search dialog, the mobile sheet) is
+ * a React island.
+ */
+import { FRAMEWORK_EVENT, getFramework } from "../lib/framework";
 import { DEFAULT_ICON_LIBRARY } from "../lib/icon-libraries";
 import { watchSystemTheme } from "../lib/theme";
-import { initSearch } from "./search";
-
-/** Mirrors `--breakpoint-nav` in global.css: below it the sidebar is a drawer. */
-const DRAWER_QUERY = window.matchMedia("(width < 53.75rem)");
-
-function isNavOpen() {
-  return "navOpen" in document.documentElement.dataset;
-}
-
-/**
- * Mobile drawer. While open, page content behind the backdrop is inert so Tab
- * stays in header + drawer. On close, focus returns to the toggle if it was inside.
- */
-function setNavOpen(open: boolean) {
-  if (open === isNavOpen()) return;
-  const root = document.documentElement;
-  const drawer = document.getElementById("docs-nav");
-  const toggle = document.querySelector<HTMLElement>("[data-toggle-nav]");
-
-  if (open) root.dataset.navOpen = "";
-  else delete root.dataset.navOpen;
-  toggle?.setAttribute("aria-expanded", String(open));
-  document.querySelectorAll<HTMLElement>("[data-nav-inert]").forEach((el) => {
-    el.inert = open;
-  });
-
-  if (open) {
-    const target =
-      drawer?.querySelector<HTMLElement>('[aria-current="page"]') ??
-      drawer?.querySelector<HTMLElement>("a[href], button");
-    target?.focus();
-  } else if (drawer?.contains(document.activeElement)) {
-    toggle?.focus();
-  }
-}
-
-function syncPressed(el: Element, pressed: boolean) {
-  el.setAttribute("aria-pressed", String(pressed));
-  if (el.getAttribute("data-scope") === "button") {
-    el.setAttribute("data-variant", chromeToggleVariant(pressed));
-  }
-}
-
-function syncFrameworkButtons() {
-  const current = getFramework();
-  document.querySelectorAll("[data-set-framework]").forEach((el) => {
-    syncPressed(el, el.getAttribute("data-set-framework") === current);
-  });
-}
 
 function slugify(value: string) {
   return value
@@ -127,19 +83,19 @@ function spyToc(headings: HTMLElement[], list: HTMLElement) {
 }
 
 /**
- * The code a copy button copies: the first `[data-code]` in the block whose framework and icon
- * library (when it has them) are the active ones and that is not itself `hidden`. Matching on
- * attributes rather than visibility lets Copy work while the Preview tab is open.
+ * The code a copy button copies: a `[data-code]` in the block whose framework and icon library
+ * (when it has them) are the active ones. One in a shown tab panel wins (the package manager
+ * tabs); else the first match, so Copy also works while a demo shows its Preview tab.
  */
 function currentCode(block: Element): string {
   const framework = getFramework();
   const library = document.documentElement.dataset.iconLibrary ?? DEFAULT_ICON_LIBRARY;
-  const node = [...block.querySelectorAll<HTMLElement>("[data-code]")].find(
+  const matches = [...block.querySelectorAll<HTMLElement>("[data-code]")].filter(
     (el) =>
-      !el.hidden &&
       (el.dataset.fw === undefined || el.dataset.fw === framework) &&
       (el.dataset.iconLib === undefined || el.dataset.iconLib === library),
   );
+  const node = matches.find((el) => !el.closest("[hidden]")) ?? matches[0];
   return node?.textContent?.trim() ?? "";
 }
 
@@ -179,83 +135,34 @@ async function copyFrom(button: Element) {
   }
 }
 
-function setDemoView(block: Element, view: "preview" | "code") {
-  block.querySelectorAll("[data-demo-view]").forEach((el) => {
-    syncPressed(el, el.getAttribute("data-demo-view") === view);
-  });
-  block.querySelectorAll("[data-demo-panel]").forEach((el) => {
-    if (!(el instanceof HTMLElement)) return;
-    el.hidden = el.dataset.demoPanel !== view;
-  });
-}
-
-function setPkgTab(block: Element, tab: string) {
-  block.querySelectorAll("[data-pkg-tab]").forEach((el) => {
-    syncPressed(el, el.getAttribute("data-pkg-tab") === tab);
-  });
-  block.querySelectorAll("[data-pkg-panel]").forEach((el) => {
-    if (!(el instanceof HTMLElement)) return;
-    el.hidden = el.dataset.pkgPanel !== tab;
-  });
-}
-
 document.addEventListener("click", (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
-
-  const frameworkButton = target.closest("[data-set-framework]");
-  if (frameworkButton) {
-    const next = frameworkButton.getAttribute("data-set-framework");
-    if (isFramework(next)) setFramework(next);
-    return;
-  }
-
-  const navButton = target.closest("[data-toggle-nav]");
-  if (navButton) {
-    setNavOpen(!isNavOpen());
-    return;
-  }
-
-  if (target.closest("[data-nav-backdrop]")) {
-    setNavOpen(false);
-    return;
-  }
-
-  const demoView = target.closest("[data-demo-view]");
-  if (demoView) {
-    const block = demoView.closest("[data-demo]");
-    const view = demoView.getAttribute("data-demo-view");
-    if (block && (view === "preview" || view === "code")) setDemoView(block, view);
-    return;
-  }
-
   const copyButton = target.closest("[data-copy-code]");
-  if (copyButton) {
-    void copyFrom(copyButton);
-    return;
-  }
-
-  const pkgTab = target.closest("[data-pkg-tab]");
-  if (pkgTab) {
-    const block = pkgTab.closest("[data-pkg]");
-    const tab = pkgTab.getAttribute("data-pkg-tab");
-    if (block && tab) setPkgTab(block, tab);
-  }
+  if (copyButton) void copyFrom(copyButton);
 });
 
-// On window so it runs after document-level handlers (an open Popover in the
-// drawer handles Escape first and marks it defaultPrevented).
-window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !event.defaultPrevented && isNavOpen()) setNavOpen(false);
-});
+// The search shortcut reads ⌘K on Apple platforms.
+if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+  document.querySelectorAll("[data-search-kbd]").forEach((el) => {
+    el.textContent = "⌘K";
+  });
+}
 
-DRAWER_QUERY.addEventListener("change", (event) => {
-  if (!event.matches) setNavOpen(false);
-});
+/**
+ * Framework toggles are `client:visible` islands, so one below the fold has not hydrated when
+ * the framework changes. Press the active item on every toggle, as the boot script does before
+ * paint; on a hydrated toggle React has already written the same values.
+ */
+function syncFrameworkToggles() {
+  const current = getFramework();
+  document.querySelectorAll("[data-set-framework]").forEach((el) => {
+    const pressed = el.getAttribute("data-set-framework") === current;
+    el.setAttribute("aria-pressed", String(pressed));
+    el.setAttribute("data-state", pressed ? "on" : "off");
+  });
+}
 
-// Demo tabs and the sidebar picker share one store; the event keeps tabs in sync.
-window.addEventListener(FRAMEWORK_EVENT, syncFrameworkButtons);
-syncFrameworkButtons();
+window.addEventListener(FRAMEWORK_EVENT, syncFrameworkToggles);
 watchSystemTheme();
-initSearch({ beforeOpen: () => setNavOpen(false) });
 buildToc();

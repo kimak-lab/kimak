@@ -1,10 +1,11 @@
 ---
-import { buttonAttrs } from "@kimak/ui-react";
+import { badgeAttrs, buttonAttrs, kbdAttrs } from "@kimak/ui-react";
 import corePkg from "../../../../packages/core/package.json";
 import { chromeIdleVariant } from "../lib/chrome";
-import { getDocLinks } from "../lib/docs";
+import { getDocGroups, normalizePath } from "../lib/docs";
 import { IconLibraryPicker } from "./IconLibraryPicker";
-import SearchDialog from "./SearchDialog.astro";
+import { MobileNav } from "./MobileNav";
+import { SearchDialog } from "./SearchDialog";
 import { ThemePicker } from "./ThemePicker";
 
 interface Props {
@@ -16,7 +17,13 @@ const github = "https://github.com/kimak-lab/kimak";
 const releases = `${github}/releases`;
 const version = `v${corePkg.version}`;
 const pathname = Astro.url.pathname;
-const links = await getDocLinks();
+const groups = await getDocGroups();
+const links = groups.flatMap((group) => group.links);
+// Only what the mobile Sheet renders, so the island props stay small.
+const navGroups = groups.map(({ group, links: pages }) => ({
+  group,
+  links: pages.map(({ href, label }) => ({ href, label })),
+}));
 // "Docs" opens the first page in sidebar order; "Components" opens the first page of the
 // Components group, the components index.
 const docsHref = links[0]?.href ?? "/";
@@ -32,43 +39,15 @@ const primaryLink =
   <div class="flex items-center gap-3">
     {hasNav ? (
       <span class="hidden max-nav:inline-flex">
-        <button
-          type="button"
-          {...iconLook}
-          class="group"
-          data-toggle-nav
-          aria-expanded="false"
-          aria-controls="docs-nav"
-          aria-label="Docs navigation"
-        >
-          <svg
-            class="group-aria-expanded:hidden"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <path d="M4 7h16M4 12h16M4 17h16"></path>
-          </svg>
-          <svg
-            class="hidden group-aria-expanded:block"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6L6 18"></path>
-          </svg>
-        </button>
+        <MobileNav client:load groups={navGroups} current={normalizePath(pathname)} />
       </span>
     ) : null}
     <a class="font-[650] tracking-[-0.04em]" href="/">
       Kimak
     </a>
     <a
-      class="rounded-full border border-border px-2 py-px font-mono text-[0.7rem] text-muted-foreground hover:text-foreground"
+      {...badgeAttrs({ variant: "outline" })}
+      class="font-mono text-muted-foreground hover:text-foreground"
       href={releases}
       title="Release notes"
       aria-label={`Kimak ${version} release notes`}
@@ -105,11 +84,7 @@ const primaryLink =
         <path d="m20 20-3.5-3.5"></path>
       </svg>
       Search docs…
-      <kbd
-        class="ml-auto rounded border border-border bg-muted px-1.5 font-mono text-[0.7rem] text-muted-foreground"
-        data-search-kbd
-        aria-hidden="true"
-      >
+      <kbd {...kbdAttrs()} class="ml-auto" data-search-kbd aria-hidden="true">
         Ctrl K
       </kbd>
     </button>
@@ -144,4 +119,4 @@ const primaryLink =
     </a>
   </div>
 </header>
-<SearchDialog />
+<SearchDialog client:idle />

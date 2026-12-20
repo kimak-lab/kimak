@@ -1,4 +1,6 @@
 ---
+/** The previous and next page in sidebar order, each a Kimak Card (look only) on a link. */
+import { cardAttrs, cardDescriptionAttrs, cardHeaderAttrs, cardTitleAttrs } from "@kimak/ui-react";
 import { getAdjacentDocs } from "../lib/docs";
 
 interface Props {
@@ -8,9 +10,8 @@ interface Props {
 const { current } = Astro.props;
 const { prev, next } = await getAdjacentDocs(current);
 
-const linkClass =
-  "block rounded-[0.9rem] border border-border px-4 py-[0.9rem] no-underline hover:bg-muted";
-const labelClass = "mb-0.5 block text-[0.72rem] tracking-[0.06em] text-muted-foreground uppercase";
+const linkClass = "no-underline! shadow-none hover:bg-muted";
+const labelClass = "text-[0.72rem] tracking-[0.06em] uppercase";
 ---
 
 {prev || next ? (
@@ -19,20 +20,29 @@ const labelClass = "mb-0.5 block text-[0.72rem] tracking-[0.06em] text-muted-for
     aria-label="Docs pagination"
   >
     {prev ? (
-      <a class={linkClass} href={prev.href}>
-        <span class={labelClass}>Previous</span>
-        {prev.label}
+      <a {...cardAttrs({ size: "sm" })} class={linkClass} href={prev.href}>
+        <span {...cardHeaderAttrs()}>
+          <span {...cardDescriptionAttrs()} class={labelClass}>
+            Previous
+          </span>
+          <span {...cardTitleAttrs()}>{prev.label}</span>
+        </span>
       </a>
     ) : (
       <span></span>
     )}
     {next ? (
       <a
+        {...cardAttrs({ size: "sm" })}
         class:list={[linkClass, "col-start-2 text-right max-nav:col-start-1 max-nav:text-left"]}
         href={next.href}
       >
-        <span class={labelClass}>Next</span>
-        {next.label}
+        <span {...cardHeaderAttrs()}>
+          <span {...cardDescriptionAttrs()} class={labelClass}>
+            Next
+          </span>
+          <span {...cardTitleAttrs()}>{next.label}</span>
+        </span>
       </a>
     ) : null}
   </nav>

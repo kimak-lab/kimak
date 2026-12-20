@@ -1,27 +1,31 @@
-import { useState, useSyncExternalStore } from "react";
-import { Check, ChevronDown } from "lucide-react";
-import { buttonAttrs, Popover, PopoverContent, PopoverTrigger } from "@kimak/ui-react";
+import { useSyncExternalStore } from "react";
+import { ChevronDown } from "lucide-react";
+import {
+  buttonAttrs,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@kimak/ui-react";
 import {
   getIconLibrary,
   getServerIconLibrary,
   ICON_LIBRARIES,
   iconLibraries,
+  isIconLibrary,
   setIconLibrary,
   subscribeIconLibrary,
 } from "../lib/icon-libraries";
 
-export function useIconLibrary() {
-  return useSyncExternalStore(subscribeIconLibrary, getIconLibrary, getServerIconLibrary);
-}
-
+/** The icon library menu: a Kimak Dropdown Menu with radio items, shared by every copy on the page. */
 export function IconLibraryPicker({ align = "end" }: { align?: "start" | "center" | "end" }) {
-  const current = useIconLibrary();
-  const [open, setOpen] = useState(false);
+  const current = useSyncExternalStore(subscribeIconLibrary, getIconLibrary, getServerIconLibrary);
   const label = iconLibraries[current].label;
 
   return (
-    <Popover open={open} onOpenChange={setOpen} align={align}>
-      <PopoverTrigger
+    <DropdownMenu align={align}>
+      <DropdownMenuTrigger
         {...buttonAttrs({ variant: "outline", size: "sm" })}
         aria-label={`Icon library: ${label}`}
         title="Icon library"
@@ -33,31 +37,21 @@ export function IconLibraryPicker({ align = "end" }: { align?: "start" | "center
           </span>
         ))}
         <ChevronDown data-icon="inline-end" aria-hidden="true" />
-      </PopoverTrigger>
-      <PopoverContent aria-label="Icon library" className="w-48 p-1">
-        <ul className="m-0 flex list-none flex-col p-0">
-          {ICON_LIBRARIES.map((library) => {
-            const active = library === current;
-            return (
-              <li key={library}>
-                <button
-                  type="button"
-                  {...buttonAttrs({ variant: "ghost", size: "sm" })}
-                  className="w-full justify-between font-normal"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setIconLibrary(library);
-                    setOpen(false);
-                  }}
-                >
-                  {iconLibraries[library].label}
-                  {active ? <Check data-icon="inline-end" aria-hidden="true" /> : null}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </PopoverContent>
-    </Popover>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent aria-label="Icon library" className="w-48">
+        <DropdownMenuRadioGroup
+          value={current}
+          onValueChange={(value) => {
+            if (isIconLibrary(value)) setIconLibrary(value);
+          }}
+        >
+          {ICON_LIBRARIES.map((library) => (
+            <DropdownMenuRadioItem key={library} value={library}>
+              {iconLibraries[library].label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

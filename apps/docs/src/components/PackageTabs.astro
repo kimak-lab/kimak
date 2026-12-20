@@ -2,12 +2,11 @@
 /**
  * An install command with pnpm / npm tabs and a copy button. Pass a list for the same packages
  * everywhere, or one list per framework to follow the framework picker (the toolbar then shows
- * the framework toggle too).
+ * the framework toggle too). The tabs are a Kimak Tabs island (CodeTabs), one named slot per
+ * package manager.
  */
-import { buttonAttrs, buttonGroupAttrs } from "@kimak/ui-react";
+import { CodeTabs } from "./CodeTabs";
 import CopyButton from "./CopyButton.astro";
-import FrameworkToggle from "./FrameworkToggle.astro";
-import { chromeToggleVariant } from "../lib/chrome";
 import { FRAMEWORKS, type Framework } from "../lib/framework";
 
 interface Props {
@@ -25,38 +24,32 @@ const rows: { framework?: Framework; list: readonly string[] }[] = Array.isArray
       framework,
       list: (packages as Record<Framework, readonly string[]>)[framework],
     }));
+const preClass = "m-0 overflow-auto px-[1.1rem] py-4 text-[0.85rem]";
+const command = (manager: (typeof managers)[number], list: readonly string[]) =>
+  `${commands[manager]} ${list.join(" ")}`;
 ---
 
-<div
-  class="my-6 overflow-hidden rounded-[calc(var(--radius)+0.25rem)] border border-border bg-docs-code"
-  data-pkg
-  data-copy-root
+<CodeTabs
+  client:visible
+  label="Package manager"
+  kind="pkg"
+  tabs={managers.map((manager) => ({ value: manager, label: manager }))}
+  defaultValue={managers[0]}
+  frameworkToggle={perFramework}
 >
-  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-[0.55rem]">
-    <div {...buttonGroupAttrs()} role="group" aria-label="Package manager">
-      {managers.map((manager, index) => (
-        <button
-          type="button"
-          {...buttonAttrs({ variant: chromeToggleVariant(index === 0), size: "sm" })}
-          data-pkg-tab={manager}
-          aria-pressed={index === 0 ? "true" : "false"}
-        >
-          {manager}
-        </button>
-      ))}
-    </div>
-    <div class="flex flex-wrap items-center gap-[0.45rem]">
-      {perFramework ? <FrameworkToggle /> : null}
-      <CopyButton />
-    </div>
-  </div>
-  {managers.map((manager, index) =>
-    rows.map(({ framework, list }) => <pre
-      class="m-0 overflow-auto px-[1.1rem] py-4 text-[0.85rem]"
-      data-pkg-panel={manager}
+  <CopyButton slot="copy" />
+  <div slot="pnpm">
+    {rows.map(({ framework, list }) => <pre
+      class={preClass}
       data-code
       data-fw={framework}
-      hidden={index !== 0}
-    ><code>{`${commands[manager]} ${list.join(" ")}`}</code></pre>),
-  )}
-</div>
+    ><code>{command("pnpm", list)}</code></pre>)}
+  </div>
+  <div slot="npm">
+    {rows.map(({ framework, list }) => <pre
+      class={preClass}
+      data-code
+      data-fw={framework}
+    ><code>{command("npm", list)}</code></pre>)}
+  </div>
+</CodeTabs>

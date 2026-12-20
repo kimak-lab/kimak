@@ -1,7 +1,6 @@
 ---
 import "../styles/global.css";
 import { buttonAttrs } from "@kimak/ui-react";
-import { chromeIdleVariant, chromePressedVariant } from "../lib/chrome";
 import { DEFAULT_FRAMEWORK, FRAMEWORKS } from "../lib/framework";
 import { ICON_LIBRARIES } from "../lib/icon-libraries";
 
@@ -17,12 +16,7 @@ const {
 ---
 
 <!doctype html>
-<html
-  lang="en"
-  class="motion-safe:scroll-smooth data-nav-open:overflow-hidden"
-  data-framework="react"
-  data-icon-library="lucide"
->
+<html lang="en" class="motion-safe:scroll-smooth" data-framework="react" data-icon-library="lucide">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -35,8 +29,6 @@ const {
         defaultFramework: DEFAULT_FRAMEWORK,
         frameworks: [...FRAMEWORKS],
         iconLibraries: [...ICON_LIBRARIES],
-        pressedVariant: chromePressedVariant,
-        idleVariant: chromeIdleVariant,
       }}
     >
       (() => {
@@ -61,14 +53,15 @@ const {
           /* private mode */
         }
 
-        // Framework toggles are server-rendered with the default pressed. Sync each
-        // one as the parser inserts it (mutation microtasks run before paint), so a
-        // stored Vue/Svelte choice never flashes React. prefs.ts takes over after load.
+        // Framework toggles (Kimak Toggle Group items) are server-rendered with the default
+        // pressed. Press the stored one as the parser inserts it (mutation microtasks run
+        // before paint), so a stored Vue/Svelte choice never flashes React. The React island
+        // takes over when it hydrates.
         if (root.dataset.framework === defaultFramework) return;
         const sync = (el) => {
           const pressed = el.getAttribute("data-set-framework") === root.dataset.framework;
           el.setAttribute("aria-pressed", String(pressed));
-          el.setAttribute("data-variant", pressed ? pressedVariant : idleVariant);
+          el.setAttribute("data-state", pressed ? "on" : "off");
         };
         const observer = new MutationObserver((records) => {
           for (const record of records) {

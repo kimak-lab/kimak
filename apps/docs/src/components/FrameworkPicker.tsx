@@ -1,12 +1,20 @@
-import { useState, useSyncExternalStore } from "react";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { ChevronsUpDown } from "lucide-react";
 import { IconBrandReact, IconBrandSvelte, IconBrandVue } from "@tabler/icons-react";
-import { buttonAttrs, Popover, PopoverContent, PopoverTrigger } from "@kimak/ui-react";
+import {
+  buttonAttrs,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@kimak/ui-react";
 import {
   FRAMEWORKS,
   frameworkLabels,
   getFramework,
   getServerFramework,
+  isFramework,
   setFramework,
   subscribeFramework,
   type Framework,
@@ -33,17 +41,17 @@ function FrameworkMark({ framework }: { framework: Framework }) {
   }
 }
 
+/** The framework menu at the top of the sidebar: a Kimak Dropdown Menu with radio items. */
 export function FrameworkPicker() {
   const current = useSyncExternalStore(subscribeFramework, getFramework, getServerFramework);
-  const [open, setOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-2">
       <span className="text-[0.8rem] text-muted-foreground" aria-hidden="true">
         Select your framework
       </span>
-      <Popover open={open} onOpenChange={setOpen} align="start">
-        <PopoverTrigger
+      <DropdownMenu align="start">
+        <DropdownMenuTrigger
           {...buttonAttrs({ variant: "outline", size: "md" })}
           className="h-11 w-full justify-start gap-2.5 rounded-[0.8rem] px-3 text-[0.95rem]"
           aria-label={`Framework: ${frameworkLabels[current]}`}
@@ -56,35 +64,23 @@ export function FrameworkPicker() {
             </span>
           ))}
           <ChevronsUpDown className="ml-auto text-muted-foreground" aria-hidden="true" />
-        </PopoverTrigger>
-        <PopoverContent aria-label="Framework" className="w-(--kimak-anchor-width) p-1">
-          <ul className="m-0 flex list-none flex-col p-0">
-            {FRAMEWORKS.map((framework) => {
-              const active = framework === current;
-              return (
-                <li key={framework}>
-                  <button
-                    type="button"
-                    {...buttonAttrs({ variant: "ghost", size: "sm" })}
-                    className="h-9 w-full justify-start gap-2.5 font-normal"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setFramework(framework);
-                      setOpen(false);
-                    }}
-                  >
-                    <FrameworkMark framework={framework} />
-                    {frameworkLabels[framework]}
-                    {active ? (
-                      <Check data-icon="inline-end" className="ml-auto" aria-hidden="true" />
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </PopoverContent>
-      </Popover>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent aria-label="Framework" className="w-(--kimak-anchor-width)">
+          <DropdownMenuRadioGroup
+            value={current}
+            onValueChange={(value) => {
+              if (isFramework(value)) setFramework(value);
+            }}
+          >
+            {FRAMEWORKS.map((framework) => (
+              <DropdownMenuRadioItem key={framework} value={framework}>
+                <FrameworkMark framework={framework} />
+                {frameworkLabels[framework]}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

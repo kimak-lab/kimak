@@ -1,10 +1,12 @@
 ---
-/** Every component page, by group, with its description. Built from the docs collection. */
+/**
+ * Every component page, by group, with its description. Built from the docs collection. Each
+ * page is a Kimak Card (look only) on a link.
+ */
+import { cardAttrs, cardDescriptionAttrs, cardHeaderAttrs, cardTitleAttrs } from "@kimak/ui-react";
 import { getComponentGroups } from "../lib/docs";
 
 const groups = await getComponentGroups();
-const cardClass =
-  "block h-full rounded-[1rem] border border-border bg-docs-article px-[1.15rem] py-[1.1rem] no-underline! hover:border-[color-mix(in_oklab,var(--foreground)_18%,var(--border))]";
 ---
 
 {groups.map(({ group, links }) => (
@@ -13,11 +15,17 @@ const cardClass =
     <ul class="m-0! grid list-none grid-cols-2 gap-[0.85rem] p-0! max-nav:grid-cols-1">
       {links.map((link) => (
         <li class="m-0">
-          <a class={cardClass} href={link.href}>
-            <span class="mb-[0.35rem] block text-[0.95rem] font-[650] tracking-[-0.03em]">
-              {link.title}
+          <a
+            {...cardAttrs({ size: "sm" })}
+            class="h-full no-underline! shadow-none hover:border-[color-mix(in_oklab,var(--foreground)_18%,var(--border))]"
+            href={link.href}
+          >
+            <span {...cardHeaderAttrs()}>
+              <span {...cardTitleAttrs()} class="tracking-[-0.03em]">
+                {link.title}
+              </span>
+              <span {...cardDescriptionAttrs()}>{link.description}</span>
             </span>
-            <span class="block text-[0.85rem] text-muted-foreground">{link.description}</span>
           </a>
         </li>
       ))}

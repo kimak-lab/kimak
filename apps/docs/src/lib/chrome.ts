@@ -1,11 +1,5 @@
-/** Docs chrome look for toggle groups: pressed = secondary, idle = outline. */
-
+/** The button variant of the docs chrome's icon buttons and copy buttons. */
 export const chromeIdleVariant = "outline" as const;
-export const chromePressedVariant = "secondary" as const;
-
-export function chromeToggleVariant(pressed: boolean) {
-  return pressed ? chromePressedVariant : chromeIdleVariant;
-}
 
 export const articleCard =
   "min-w-0 rounded-[1.35rem] border border-border bg-docs-article shadow-[0_1px_0_color-mix(in_oklab,var(--foreground)_4%,transparent)]";

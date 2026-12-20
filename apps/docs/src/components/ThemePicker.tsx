@@ -1,10 +1,18 @@
-import { useState, useSyncExternalStore } from "react";
-import { Check, Monitor, Moon, Sun } from "lucide-react";
-import { buttonAttrs, Popover, PopoverContent, PopoverTrigger } from "@kimak/ui-react";
+import { useSyncExternalStore } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
+import {
+  buttonAttrs,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@kimak/ui-react";
 import { chromeIdleVariant } from "../lib/chrome";
 import {
   getServerThemePreference,
   getThemePreference,
+  isThemePreference,
   setThemePreference,
   subscribeThemePreference,
   THEME_PREFERENCES,
@@ -18,17 +26,17 @@ const themeIcons: Record<ThemePreference, typeof Sun> = {
   system: Monitor,
 };
 
+/** The light / dark / system menu in the header: a Kimak Dropdown Menu with radio items. */
 export function ThemePicker() {
   const current = useSyncExternalStore(
     subscribeThemePreference,
     getThemePreference,
     getServerThemePreference,
   );
-  const [open, setOpen] = useState(false);
 
   return (
-    <Popover open={open} onOpenChange={setOpen} align="end">
-      <PopoverTrigger
+    <DropdownMenu align="end">
+      <DropdownMenuTrigger
         {...buttonAttrs({ variant: chromeIdleVariant, size: "icon-sm" })}
         aria-label={`Theme: ${themeLabels[current]}`}
         title="Theme"
@@ -36,35 +44,25 @@ export function ThemePicker() {
         {/* Resolved theme comes from `html.dark`, so the icon never flashes on hydrate. */}
         <Sun className="dark:hidden" aria-hidden="true" />
         <Moon className="hidden dark:inline" aria-hidden="true" />
-      </PopoverTrigger>
-      <PopoverContent aria-label="Theme" className="w-40 p-1">
-        <ul className="m-0 flex list-none flex-col p-0">
+      </DropdownMenuTrigger>
+      <DropdownMenuContent aria-label="Theme" className="w-40">
+        <DropdownMenuRadioGroup
+          value={current}
+          onValueChange={(value) => {
+            if (isThemePreference(value)) setThemePreference(value);
+          }}
+        >
           {THEME_PREFERENCES.map((preference) => {
-            const active = preference === current;
             const Icon = themeIcons[preference];
             return (
-              <li key={preference}>
-                <button
-                  type="button"
-                  {...buttonAttrs({ variant: "ghost", size: "sm" })}
-                  className="w-full justify-start font-normal"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setThemePreference(preference);
-                    setOpen(false);
-                  }}
-                >
-                  <Icon data-icon="inline-start" aria-hidden="true" />
-                  {themeLabels[preference]}
-                  {active ? (
-                    <Check data-icon="inline-end" className="ml-auto" aria-hidden="true" />
-                  ) : null}
-                </button>
-              </li>
+              <DropdownMenuRadioItem key={preference} value={preference}>
+                <Icon aria-hidden="true" />
+                {themeLabels[preference]}
+              </DropdownMenuRadioItem>
             );
           })}
-        </ul>
-      </PopoverContent>
-    </Popover>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
