@@ -58,6 +58,7 @@ npm names use a hyphen (`@kimak/headless-react`) because a slash after the scope
 - Inside the workspace every `@kimak/*` import resolves to source (tsconfig `paths`, `vitest.shared.ts`). Tests and typecheck never need a build.
 - Package `exports` and each package's `src/components.ts` barrel are generated. After adding or removing a component folder run `pnpm sync`. Do not edit those by hand.
 - Commands: `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm sync`, `pnpm smoke` (packs the packages and checks them as a consumer would), `pnpm check:docs-svelte` and `pnpm check:docs-vue` (type-check the docs examples that `astro check` skips), `pnpm dev` (docs).
+- `pnpm test` runs two packages at a time (`turbo --concurrency=2`). Each package's vitest already uses every core; running all nine at once overloads the machine and tests fail on timeouts, not on logic.
 - Code comments are in English. Every export has a TSDoc block.
 
 ## Adapter contract

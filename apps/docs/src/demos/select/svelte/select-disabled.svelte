@@ -1,0 +1,57 @@
+<script lang="ts">
+  import {
+    Field,
+    FieldLabel,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from "@kimak/ui-svelte";
+
+  const fruits = [
+    { value: "apple", label: "Apple" },
+    { value: "banana", label: "Banana" },
+    { value: "blueberry", label: "Blueberry" },
+  ];
+</script>
+
+<Field class="w-48">
+  <FieldLabel>Disabled</FieldLabel>
+  <Select disabled defaultValue="apple" items={fruits}>
+    <SelectTrigger>
+      <SelectValue placeholder="Pick a fruit" />
+    </SelectTrigger>
+    <SelectContent>
+      {#each fruits as fruit (fruit.value)}
+        <SelectItem value={fruit.value}>{fruit.label}</SelectItem>
+      {/each}
+    </SelectContent>
+  </Select>
+</Field>
+<Field class="w-48">
+  <FieldLabel>Read-only</FieldLabel>
+  <Select readOnly defaultValue="banana" items={fruits}>
+    <SelectTrigger>
+      <SelectValue placeholder="Pick a fruit" />
+    </SelectTrigger>
+    <SelectContent>
+      {#each fruits as fruit (fruit.value)}
+        <SelectItem value={fruit.value}>{fruit.label}</SelectItem>
+      {/each}
+    </SelectContent>
+  </Select>
+</Field>
+<Field class="w-48">
+  <FieldLabel>Disabled option</FieldLabel>
+  <Select>
+    <SelectTrigger>
+      <SelectValue placeholder="Pick a fruit" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="apple">Apple</SelectItem>
+      <SelectItem value="banana" disabled>Banana (sold out)</SelectItem>
+      <SelectItem value="blueberry">Blueberry</SelectItem>
+    </SelectContent>
+  </Select>
+</Field>

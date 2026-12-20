@@ -21,7 +21,7 @@
   import { useDirection } from "../direction.js";
   import { mergeProps } from "../merge-props.js";
   import { normalizeProps } from "../normalize-props.js";
-  import { useMachine } from "../use-machine.svelte.js";
+  import { tracked, useMachine } from "../use-machine.svelte.js";
   import { provideFieldContext } from "./context.js";
   import type { FieldRootProps } from "./types.js";
 
@@ -39,7 +39,7 @@
     id: split[0].id ?? uid,
     dir: split[0].dir ?? inheritedDir(),
   }));
-  const api = $derived(connectField(service, normalizeProps));
+  const api = $derived.by(() => connectField(tracked(service), normalizeProps));
   provideFieldContext({ getApi: () => api, service });
 
   const merged = $derived(mergeProps(api.getRootProps(), split[1]));

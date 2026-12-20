@@ -15,7 +15,7 @@ export type SvelteFieldApi = FieldApi<SveltePropTypes>;
 export interface FieldContextValue {
   /** Returns the current field api. Reactive: read it inside `$derived` or markup. */
   getApi: () => SvelteFieldApi;
-  /** The field service. Plain object, with a reactive `getSnapshot()` from `useMachine`. */
+  /** The field service. Plain object, a plain object with a non-reactive `getSnapshot()`. */
   service: FieldService;
 }
 
@@ -89,7 +89,7 @@ const NO_FIELD = (): null => null;
  *     ...bound.props,
  *     id: bound.props.id ?? uid,
  *   }));
- *   const api = $derived(connectCheckbox(service, normalizeProps));
+ *   const api = $derived.by(() => connectCheckbox(tracked(service), normalizeProps));
  *   const merged = $derived(mergeProps(api.getRootProps(), bound.attrs, split[1]));
  * </script>
  * ```

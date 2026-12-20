@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import userEvent from "@testing-library/user-event";
 import {
   bindFieldControl,
@@ -13,7 +13,17 @@ import {
 } from "@kimak/core";
 import { fieldSpec } from "@kimak/spec";
 import { expectNoAxeViolations } from "@kimak/test-utils";
-import { computed, defineComponent, h, nextTick, ref, type Component, type PropType } from "vue";
+import {
+  computed,
+  createSSRApp,
+  defineComponent,
+  h,
+  nextTick,
+  ref,
+  type Component,
+  type PropType,
+} from "vue";
+import { renderToString } from "vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createKimakId } from "../create-id.js";
 import { optionalBoolean } from "../part.js";
@@ -696,5 +706,75 @@ describe("Field label and the control's own id", () => {
     expect(renders.common).toBe(1);
     // An explicit id costs one more render, after the control has mounted.
     expect(renders.explicit).toBe(2);
+  });
+});
+
+describe("Field after server rendering and hydration", () => {
+  /**
+   * Renders `component` to a string, puts the markup in the document, hydrates it, and waits for
+   * the updates the mount reports cause. Refs do not run on the server, so the markup never has
+   * what a part learns about its siblings from them.
+   */
+  async function hydrate(component: Component) {
+    const container = document.createElement("div");
+    container.innerHTML = await renderToString(createSSRApp(component));
+    document.body.append(container);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const app = createSSRApp(component);
+    app.mount(container);
+    unmount = () => app.unmount();
+    await nextTick();
+    await flushPromises();
+    expect(warn).not.toHaveBeenCalled();
+  }
+
+  it("a control after the label is labelled by it when it cannot take a for", async () => {
+    // The label reports itself while Vue hydrates, before the control's first client render.
+    // The control must still render what the server rendered and then update.
+    await hydrate(
+      defineComponent({
+        setup: () => () =>
+          h(FieldRoot, null, () => [
+            h(FieldLabel, null, () => "Plan"),
+            h(FakeControl, { labelable: false }),
+          ]),
+      }),
+    );
+    expect(document.querySelector('[role="radiogroup"]')).toHaveAttribute(
+      "aria-labelledby",
+      byText("Plan").id,
+    );
+  });
+
+  it("a control after the description and the error is described by them", async () => {
+    await hydrate(
+      defineComponent({
+        setup: () => () =>
+          h(FieldRoot, { invalid: true }, () => [
+            h(FieldDescription, null, () => "We never share it."),
+            h(FieldError, null, () => "Enter a valid email."),
+            h(FieldControl, { type: "email" }),
+          ]),
+      }),
+    );
+    expect(control()).toHaveAttribute(
+      "aria-describedby",
+      `${byText("We never share it.").id} ${byText("Enter a valid email.").id}`,
+    );
+  });
+
+  it("a label after a control with an id of its own points at that id", async () => {
+    // The control reports its id while Vue hydrates, before the label's first client render.
+    await hydrate(
+      defineComponent({
+        setup: () => () =>
+          h(FieldRoot, null, () => [
+            h(FieldControl, { id: "email" }),
+            h(FieldLabel, null, () => "Email"),
+          ]),
+      }),
+    );
+    expect(byText("Email")).toHaveAttribute("for", "email");
+    expect(control()).toHaveAccessibleName("Email");
   });
 });

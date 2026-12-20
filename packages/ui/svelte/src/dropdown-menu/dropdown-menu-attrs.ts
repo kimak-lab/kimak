@@ -1,0 +1,20 @@
+// Look vocabulary and helpers live in `@kimak/spec`, so every framework shares one list.
+export {
+  dropdownMenuCheckboxItemAttrs,
+  dropdownMenuContentAttrs,
+  dropdownMenuGroupAttrs,
+  dropdownMenuItemAttrs,
+  dropdownMenuItemIndicatorAttrs,
+  dropdownMenuItemVariants,
+  dropdownMenuLabelAttrs,
+  dropdownMenuRadioItemAttrs,
+  dropdownMenuSeparatorAttrs,
+  dropdownMenuShortcutAttrs,
+  dropdownMenuSubContentAttrs,
+  dropdownMenuSubTriggerAttrs,
+  type DropdownMenuInsetAttrs,
+  type DropdownMenuInsetInput,
+  type DropdownMenuItemAttrs,
+  type DropdownMenuItemAttrsInput,
+  type DropdownMenuItemVariant,
+} from "@kimak/spec";

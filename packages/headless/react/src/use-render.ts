@@ -1,8 +1,12 @@
 "use client";
 
 import { cloneElement, createElement, isValidElement, type ReactElement } from "react";
-import { mergeProps, type Dict, type PossibleRef } from "@kimak/core";
-import { withoutNativeButtonAttrs, type RenderElementOptions } from "./render-element.js";
+import type { Dict, PossibleRef } from "@kimak/core";
+import {
+  mergeIntoRenderElement,
+  withoutNativeButtonAttrs,
+  type RenderElementOptions,
+} from "./render-element.js";
 import { useComposedRefs } from "./use-merged-props.js";
 
 export type { RenderProp, WithRender } from "./render-element.js";
@@ -48,9 +52,9 @@ export function useRender<TState = Record<string, unknown>>({
     if (!element) {
       throw new Error("[kimak] `render` expects a React element or a function");
     }
-    const merged = mergeProps(props, element.props);
+    const merged = mergeIntoRenderElement(defaultTagName, element, props);
     merged.ref = ref;
-    return withoutNativeButtonAttrs(cloneElement(element, merged));
+    return cloneElement(element, merged);
   }
 
   return createElement(defaultTagName, props);

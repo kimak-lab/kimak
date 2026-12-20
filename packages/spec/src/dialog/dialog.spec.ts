@@ -35,7 +35,7 @@ export const dialogSpec = {
     modal: {
       type: "boolean",
       description:
-        "Whether the dialog blocks the rest of the page. A modal dialog traps focus, locks the page scroll, and makes everything outside the content inert. It is read when the dialog opens.",
+        "Whether the dialog blocks the rest of the page. A modal dialog traps focus, locks the page scroll, and makes everything outside the content inert. With `false` the dialog does none of the three, renders no overlay, and the page behind it stays usable. The three behaviors are read when the dialog opens; the overlay follows the prop.",
       default: "true",
     },
     closeOnEscape: {
@@ -45,7 +45,8 @@ export const dialogSpec = {
     },
     closeOnInteractOutside: {
       type: "boolean",
-      description: "Close on a pointer down or a focus move outside the content and the trigger.",
+      description:
+        "Close on a pointer down or a focus move outside the content and the trigger. A press on the overlay is a press outside.",
       default: "true",
     },
     initialFocus: {
@@ -62,7 +63,8 @@ export const dialogSpec = {
   events: {
     onOpenChange: {
       payload: "boolean",
-      description: "Fired when the dialog requests an open state change.",
+      description:
+        "Fired when the dialog requests an open state change: a press on the trigger or on a close button, Escape, or an interaction outside. A controlled dialog changes only when `open` follows.",
     },
   },
   keyboard: dialogKeyboard,

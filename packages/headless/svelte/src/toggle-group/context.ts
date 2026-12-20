@@ -13,7 +13,7 @@ export interface ToggleGroupContextValue {
    */
   getApi: () => SvelteToggleGroupApi;
   /**
-   * The toggle group service, with a reactive `getSnapshot()`. Plain object; `service.refs`
+   * The toggle group service, a plain object with a non-reactive `getSnapshot()`; `service.refs`
    * holds the mounted root and item nodes.
    */
   service: ToggleGroupService;

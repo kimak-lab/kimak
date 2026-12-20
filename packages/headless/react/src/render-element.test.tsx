@@ -71,6 +71,31 @@ describe("renderElement", () => {
     expect(host).toHaveAttribute("aria-disabled", "true");
   });
 
+  it("drops native button attributes when the element is another tag, and keeps its own", () => {
+    render(
+      renderElement({
+        defaultTagName: "button",
+        render: <span data-testid="host" />,
+        props: { type: "button", name: "save", disabled: true, children: "Go" },
+      }),
+    );
+    const host = screen.getByTestId("host");
+    for (const name of ["type", "name", "disabled"]) {
+      expect(host).not.toHaveAttribute(name);
+    }
+  });
+
+  it("leaves a render function's result alone unless it is a link", () => {
+    render(
+      renderElement({
+        defaultTagName: "button",
+        render: (props) => <span {...props} data-testid="host" />,
+        props: { type: "button", children: "Go" },
+      }),
+    );
+    expect(screen.getByTestId("host")).toHaveAttribute("type", "button");
+  });
+
   it("rejects a render prop that is neither an element nor a function", () => {
     expect(() =>
       renderElement({ defaultTagName: "div", render: "span" as never, props: {} }),

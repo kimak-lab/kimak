@@ -14,7 +14,7 @@ export interface SliderContextValue {
    */
   getApi: () => SvelteSliderApi;
   /**
-   * The slider service, with a reactive `getSnapshot()`. Plain object; `service.refs` holds the
+   * The slider service, a plain object with a non-reactive `getSnapshot()`; `service.refs` holds the
    * mounted root, track, thumb, and hidden input nodes.
    */
   service: SliderService;

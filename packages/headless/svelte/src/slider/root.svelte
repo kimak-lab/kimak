@@ -41,7 +41,7 @@
   import { useFieldControl } from "../field/context.js";
   import { mergeProps } from "../merge-props.js";
   import { normalizeProps } from "../normalize-props.js";
-  import { useMachine } from "../use-machine.svelte.js";
+  import { tracked, useMachine } from "../use-machine.svelte.js";
   import { useSelector } from "../use-selector.svelte.js";
   import { provideSliderContext } from "./context.js";
   import type { SliderRootProps } from "./types.js";
@@ -87,7 +87,7 @@
       onValueChange?.(next);
     },
   }));
-  const api = $derived(connectSlider(service, normalizeProps));
+  const api = $derived.by(() => connectSlider(tracked(service), normalizeProps));
 
   // Primitives, so the object below changes only when the field's references do.
   const labelledBy = $derived(bound.attrs["aria-labelledby"]);

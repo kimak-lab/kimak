@@ -14,7 +14,9 @@ export interface DialogProps extends CommonProps {
   defaultOpen?: boolean;
   /**
    * Whether the dialog blocks the rest of the page. A modal dialog traps focus, locks the page
-   * scroll, and makes everything outside the content inert. Read when the dialog opens.
+   * scroll, and makes everything outside the content inert. With `false` it does none of the three,
+   * renders no overlay, and the page behind it stays usable. The three behaviors are read when the
+   * dialog opens; the overlay follows the prop.
    * @default true
    */
   modal?: boolean;

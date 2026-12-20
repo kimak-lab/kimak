@@ -1,6 +1,6 @@
 <!--
   @component
-  The dialog panel (`role="dialog"`), labelled by `DialogTitle` and described by
+  The dialog panel (`role="dialog"`, or the role of the root's variant), labelled by `DialogTitle` and described by
   `DialogDescription`. While open it starts the dialog behavior (dismissal,
   focus, and for a modal dialog the scroll lock and the inert page). Mounted
   while the dialog is open, with `forceMount`, and until its exit animation
@@ -15,7 +15,7 @@
   import type { DialogContentProps } from "./types.js";
 
   let { children, as = "div", forceMount = false, ...rest }: DialogContentProps = $props();
-  const { getApi, service } = useDialogContext();
+  const { getApi, getVariant, service } = useDialogContext();
   const open = $derived(getApi().open);
   const presence = usePresence(() => ({ present: open, forceMount }));
   const merged = $derived(mergeProps(getApi().getContentProps(), { ref: presence.ref }, rest));
@@ -26,10 +26,12 @@
   // `service.refs`.
   $effect(() => {
     if (!open) return;
+    // Read here, not in the callback, so a new variant restarts the effect.
+    const variant = getVariant();
     let cancelled = false;
     let stop: (() => void) | undefined;
     void tick().then(() => {
-      if (!cancelled) stop = trackDialog(service);
+      if (!cancelled) stop = trackDialog(service, variant);
     });
     return () => {
       cancelled = true;

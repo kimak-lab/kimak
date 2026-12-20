@@ -1,0 +1,182 @@
+---
+title: Sheet
+description: A panel that slides in from an edge of the screen and holds a form or a list of options next to the page. It is a dialog with a different look.
+group: Overlays
+---
+
+import { sheetSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import SheetDemo from "../../../components/demos/SheetDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<SheetDemo example="demo" />
+
+## Features
+
+- Slides in from the top, right, bottom, or left edge of the screen, and slides out again when it closes.
+- Opens from its trigger with the mouse, Enter, or Space, and closes on Escape, on a press on the overlay, and from a close button.
+- Moves focus into the sheet when it opens, keeps it there with Tab, and returns it to the trigger when the sheet closes.
+- Makes the page behind inert and stops it from scrolling while the sheet is open.
+- Labels itself from its title and describes itself from its description.
+- Works controlled or uncontrolled, and keeps its exit animation.
+
+## Installation
+
+<Installation component="sheet" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Sheet",
+    [
+      "SheetTrigger",
+      [
+        "SheetContent",
+        [["SheetHeader", ["SheetTitle", "SheetDescription"]], ["SheetFooter", ["SheetClose"]]],
+      ],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={sheetSpec} />
+
+The product `SheetContent` renders four parts in one: a portal, the overlay, the content, and a close button in the corner. To place them yourself, use `SheetPortal`, `SheetOverlay`, and `SheetContent` from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
+
+## Usage
+
+<SheetDemo example="demo" view="code" />
+
+Sheet is a [Dialog](/docs/components/dialog) fixed to an edge of the screen. It has the same machine: the same props (`open`, `modal`, `closeOnEscape`, `closeOnInteractOutside`, `initialFocus`, `finalFocus`), the same keys, the same focus trap, scroll lock, and inert page. The page for Dialog describes them, and this page does not repeat them. These are the differences:
+
+- `SheetContent` takes `side`: `top`, `right`, `bottom`, or `left`. The default is `right`.
+- The panel is attached to the edge and slides in and out. Dialog is a centered panel that fades and scales.
+- `SheetHeader` and `SheetFooter` carry their own padding. Content you put between them does not, so give it padding.
+- There is no swipe gesture: the panel does not follow a drag, and a swipe does not close it.
+
+`Sheet` owns the open state and renders no element.
+
+`SheetTrigger` is the button that opens the sheet. It has no look of its own. Spread `buttonAttrs()` onto it to make it look like a button.
+
+`SheetContent` is the panel. It renders into `document.body`, with the overlay behind it, so a parent with `overflow: hidden` does not clip it. It also renders a close button in the corner. See [No close button](#no-close-button) to remove it.
+
+`SheetHeader` groups the title and the description. `SheetTitle` is the heading and labels the sheet. `SheetDescription` describes it.
+
+`SheetFooter` groups the actions at the end of the panel. It stacks them in the order you write them, so write the primary action first.
+
+`SheetClose` closes the sheet and returns focus to the trigger. Use it for any button that only closes. For a button that does work first, see [Controlled](#controlled).
+
+Every sheet needs a name. Put a `SheetTitle` in it, or an `aria-label` on `SheetContent`.
+
+`modal` is `true` by default and works as in Dialog. A non-modal sheet renders no overlay, so the page stays visible and usable. A press on the page closes the sheet and still reaches the element you pressed.
+
+## Examples
+
+### Sides
+
+Set `side` on `SheetContent` to choose the edge. The sheet slides in from that edge and slides out to it.
+
+<SheetDemo example="sides" />
+
+The sides are physical on purpose, because a sheet is tied to an edge of the screen. `right` stays on the right in right-to-left text. If the layout of your page mirrors, mirror `side` yourself.
+
+A `left` or `right` sheet is as tall as the screen and 75% of its width, at most 24rem. A `top` or `bottom` sheet is as wide as the screen and as tall as its content, at most the height of the screen.
+
+### Controlled
+
+Control the open state when other code opens or closes the sheet. Pass `open` and `onOpenChange` in React, use `v-model:open` in Vue, or `bind:open` in Svelte.
+
+<SheetDemo example="controlled" />
+
+`onOpenChange` fires with the requested state on a trigger press, Escape, a press on the overlay, and a `SheetClose`. In React and Vue, a controlled `Sheet` shows what you pass: if you do not update your state, the sheet does not change.
+
+You do not need a `SheetTrigger`. Open the sheet from any button by setting the state. When it closes, focus returns to the element that had focus before it opened.
+
+<Callout kind="warning" title="In Svelte, open without bind: does not write back">
+  `<Sheet open={isOpen} />` passes your variable in, but never writes to it. Closing the sheet changes the sheet and leaves `isOpen` as it was, so the two disagree. Use `bind:open={isOpen}`.
+</Callout>
+
+### No close button
+
+`SheetContent` shows a close button in the corner. Set `showCloseButton` to `false` to remove it, and give the reader a `SheetClose` in the footer instead.
+
+<SheetDemo example="no-close-button" />
+
+Escape and a press on the overlay still close the sheet. To rename the corner button for assistive technology, set `closeLabel`. Its default is "Close".
+
+To stop Escape and the overlay from closing the sheet, set `closeOnEscape` and `closeOnInteractOutside` to `false`, as in [Prevent closing](/docs/components/dialog#prevent-closing) on the Dialog page. Always leave a visible way out.
+
+### Long content
+
+A sheet that is taller than the screen scrolls as a whole, header and footer with it. To keep the header and the footer in view, put the long part in its own element and let that element take the free height with `flex-1` and scroll with `overflow-y-auto`. Add `min-h-0` so it can shrink below its content.
+
+<SheetDemo example="scroll" />
+
+The scrolling element has `tabindex="0"`, `role="region"`, and a name. Without them, a keyboard user cannot scroll it with the arrow keys.
+
+The page behind does not scroll while the sheet is open. It scrolls again when the sheet closes.
+
+### Navigation menu
+
+A sheet from the left is the usual menu for a narrow screen. Put the links in a `nav` and control the open state, so a press on a link can close the sheet.
+
+<SheetDemo example="nav" />
+
+Close the sheet in the click handler of each link. A link in a client-side router changes the page and leaves the sheet open on top of it, because nothing unmounts the sheet. A plain page load closes it, because the page is gone.
+
+`buttonAttrs({ variant: "ghost" })` gives each link the look of a ghost button. The links in the example point to ids that do not exist on this page, so the page does not scroll.
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={sheetSpec} />
+
+The overlay is `position: fixed` and covers the page with a dimmed layer. The content is `position: fixed` against the edge named by `data-side`. `SheetContent` always writes `data-side`, with `right` as the default. To raise the 24rem limit of a `left` or `right` sheet, set a class on `SheetContent`, for example `className="max-w-md"`.
+
+The corner close button is styled only while it is empty. A `SheetClose` that holds text or an icon keeps the look you give it. A `SheetClose` that has `buttonAttrs()` takes the button look and is no longer matched by `[data-scope="sheet"][data-slot="close"]`.
+
+The overlay fades. The content slides in from its edge on `data-state="open"` and out to it on `data-state="closed"`. They stay mounted until the exit animation ends. The animation is skipped for readers who prefer reduced motion.
+
+<Callout title="A trigger with buttonAttrs() takes the button look">
+  `buttonAttrs()` sets the trigger's `data-scope` and `data-slot` to the button anatomy, so the button recipe styles it and `[data-scope="sheet"][data-slot="trigger"]` no longer matches. ARIA, ids, and `data-state` stay.
+</Callout>
+
+## Accessibility
+
+The content is a `role="dialog"` with `aria-modal="true"` while the sheet is modal. Give it a name with `SheetTitle`, or with an `aria-label` on `SheetContent` when there is no visible heading. A `SheetDescription` adds a description.
+
+Name an icon-only trigger with `aria-label`. A menu button that shows only an icon needs one.
+
+When the sheet opens, focus moves into it. While it is open, Tab and Shift + Tab wrap inside the content, and the rest of the page is inert and hidden from assistive technology. When it closes, focus returns to the trigger, or to the element `finalFocus` returns.
+
+A sheet blocks the page behind it, as a dialog does. Use it for a task that belongs next to the page, such as editing a record or choosing from a list. For a decision that must be answered, use an [Alert Dialog](/docs/components/alert-dialog).
+
+<SpecKeyboard spec={sheetSpec} />
+
+<SpecAria spec={sheetSpec} />
+
+## API reference
+
+The tables below come from `sheetSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The product `SheetContent` also takes `side`, `showCloseButton`, `closeLabel`, `container`, `overlayProps`, and `forceMount`.
+
+A few limits apply in every framework:
+
+- `initialFocus` and `finalFocus` return an element, or `null` for the default. They are read when the sheet opens and closes, so a ref is set by then.
+- `useSheet()` returns the sheet api: `open` and `setOpen`. Call it in a component rendered inside the sheet. In Vue and Svelte it returns a getter, so reads stay reactive.
+- The focus trap, the scroll lock, and the inert page read `modal` once, when the sheet opens. Changing it while the sheet is open has no effect on them until the next time. The overlay follows the prop at once.
+- `side` is a look value, not a machine prop. It is written as `data-side`.
+
+Some limits are framework-specific:
+
+- In React, `Sheet` is a client component. From a Server Component, use the flat names (`Sheet`, `SheetTrigger`, `SheetContent`, …): the static members (`Sheet.Trigger`, `Sheet.Content`) exist only in client code.
+- In Vue, write props in kebab-case in a template: `:show-close-button="false"`, `:close-on-escape="false"`, `:initial-focus="fn"`. A `:open` without `@update:open` freezes the sheet.
+- In Svelte, `open` without `bind:` does not write back. To keep the state in the parent, use `bind:open`, or a function binding (`bind:open={() => open, (next) => …}`).
+
+<SpecApi spec={sheetSpec} />

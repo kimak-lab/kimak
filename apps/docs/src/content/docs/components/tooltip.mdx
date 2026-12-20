@@ -1,0 +1,172 @@
+---
+title: Tooltip
+description: A short text label for a control. It opens when the pointer rests on the trigger and at once on keyboard focus.
+group: Overlays
+---
+
+import { tooltipSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import TooltipDemo from "../../../components/demos/TooltipDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<TooltipDemo example="demo" />
+
+## Features
+
+- Opens after a delay when the pointer rests on the trigger, and at once when the trigger gets keyboard focus.
+- Closes on Escape, on a press outside, when the pointer or focus leaves, and when the trigger is pressed.
+- Stays open while the pointer moves from the trigger onto the tooltip.
+- Describes the trigger with `aria-describedby` while it is open.
+- Shares its delay with the other tooltips in a `TooltipProvider`, so the next one opens at once.
+- Places itself on any side of the trigger, then flips and shifts to stay in the viewport. It has an arrow.
+- Works controlled or uncontrolled, and keeps its exit animation.
+
+## Installation
+
+<Installation component="tooltip" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "TooltipProvider",
+    [["Tooltip", ["TooltipTrigger", "TooltipContent"]]],
+  ]}
+/>
+
+<SpecAnatomy spec={tooltipSpec} />
+
+The product `TooltipContent` renders four parts in one: a portal, the positioner, the content, and the arrow. To place them yourself, use `TooltipPortal`, `TooltipPositioner`, `TooltipContent`, and `TooltipArrow` from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
+
+## Usage
+
+<TooltipDemo example="demo" view="code" />
+
+`TooltipProvider` is optional. It renders no element. Put it around a toolbar or around the whole app, and the tooltips below it share their delays. See [Delay](#delay).
+
+`Tooltip` owns the open state and renders no element.
+
+`TooltipTrigger` is a `<button>` by default. It has no look of its own. Spread `buttonAttrs()` onto it to make it look like a button. To use another element, see [Custom trigger](#custom-trigger).
+
+`TooltipContent` is the bubble. It renders into `document.body`, so a parent with `overflow: hidden` does not clip it. Put text in it, and nothing else.
+
+`side`, `align`, and `sideOffset` are props of `Tooltip`, not of `TooltipContent`.
+
+Every tooltip describes its trigger. It does not name it. An icon-only button needs its own `aria-label`, as in the example. See [Accessibility](#accessibility).
+
+<Callout kind="warning" title="Tooltips do not open on touch">
+  A touch screen has no hover, so a tap on the trigger runs the control and shows no tooltip. Do not put information in a tooltip that a touch user cannot get anywhere else.
+</Callout>
+
+### Tooltip, Hover Card, or Popover
+
+- Use a Tooltip for a short text label on a control, such as an icon-only button.
+- Use a [Hover Card](/docs/components/hover-card) to preview what is behind a link. It holds richer content, but only sighted users with a pointer or a keyboard see it.
+- Use a [Popover](/docs/components/popover) for content or controls that the user opens on purpose, with a click. It works for everyone, including on touch.
+
+## Examples
+
+### Sides
+
+Use `side` to choose where the tooltip opens. When that side has no room, it flips to the opposite side. `align` sets the position along the trigger (`start`, `center`, or `end`) and follows `dir`.
+
+<TooltipDemo example="sides" />
+
+### Delay
+
+The tooltip opens after `openDelay` (700 ms) when the pointer rests on the trigger. Set `openDelay` on a `Tooltip` to change it for that tooltip. `closeDelay` is how long it waits to close after the pointer leaves, and defaults to 0.
+
+Keyboard focus opens the tooltip at once, whatever the `openDelay`.
+
+<TooltipDemo example="delay" />
+
+A `TooltipProvider` sets the delays for every tooltip below it that does not set its own. It also lets the next tooltip open at once while one is open, and for `skipDelay` (300 ms) after one has closed. Move the pointer from "First" to "Second" in the example to see it. Only one tooltip of a provider is open at a time.
+
+- `openDelay`: the open delay of the tooltips that set none. Default 700.
+- `closeDelay`: the close delay of the tooltips that set none. Default 0.
+- `skipDelay`: how long after a tooltip closed the next one opens without its open delay. Default 300.
+
+Changing a prop of the provider makes a new group, which forgets that a tooltip was just shown. Pass constants.
+
+### Controlled
+
+Control the open state when other code opens or closes the tooltip. Pass `open` and `onOpenChange` in React, use `v-model:open` in Vue, or `bind:open` in Svelte.
+
+<TooltipDemo example="controlled" />
+
+`onOpenChange` fires with the requested state when the pointer, focus, Escape, or a press asks for a change. In React and Vue, a controlled `Tooltip` shows what you pass: if you do not update your state, the tooltip does not change.
+
+A press anywhere outside the trigger and the tooltip closes it, so a press on the "Show tooltip" button asks to close first. That is why the button in the example only opens the tooltip. A button that toggles it would close the tooltip on press and open it again on click.
+
+<Callout kind="warning" title="In Svelte, open without bind: does not write back">
+  `<Tooltip open={isOpen} />` passes your variable in, but never writes to it. The tooltip then opens and closes on hover while `isOpen` stays as it was. Use `bind:open={isOpen}`.
+</Callout>
+
+### Disabled button
+
+A disabled `<button>` receives no pointer events, so a tooltip on it never opens. When a tooltip must explain why a control is disabled, put the trigger on a wrapper that stays focusable, and put the button inside it.
+
+<TooltipDemo example="disabled-button" />
+
+The wrapper takes the hover and the keyboard focus. Use `render={<span tabIndex={0} />}` in React, or `as="span"` with `tabindex="0"` in Vue and Svelte. The disabled button inside has no focus of its own, so the wrapper is the only tab stop.
+
+The button's reason for being disabled is then reachable with a keyboard and a mouse. Still, do not make the tooltip the only place that says why. Where you can, show the reason as text next to the control.
+
+### No arrow
+
+Set `showArrow` to `false` on `TooltipContent` to remove the arrow.
+
+<TooltipDemo example="no-arrow" />
+
+### Custom trigger
+
+`TooltipTrigger` composes onto another element. Use `render` in React, or `as` with a tag name in Vue and Svelte. The element must be focusable, because keyboard focus opens the tooltip. A link is, and so is any element with `tabindex="0"`.
+
+<TooltipDemo example="custom-trigger" />
+
+The composed element keeps its own semantics and takes the tooltip's attributes: `aria-describedby`, `data-state`, and the event handlers. A link does not get the button's `type`.
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={tooltipSpec} />
+
+The positioner is `position: fixed` and moves with `transform`. It measures again on scroll, on resize, and when the trigger or content resizes. `data-side` and `data-align` on the positioner, the content, and the arrow report the placement after flipping.
+
+The content is a small label with the inverted colors of the page: `foreground` as the background and `background` as the text. It is at most 20rem wide and at most as wide as the space the positioner measured.
+
+The content animates in on `data-state="open"` and out on `data-state="closed"`. It stays mounted until the exit animation ends. The animation is skipped for readers who prefer reduced motion. It is also skipped while `data-instant` is present, so a tooltip that opened from keyboard focus, or right after another one, appears without delay and without motion.
+
+<Callout title="A trigger with buttonAttrs() takes the button look">
+  `buttonAttrs()` sets the trigger's `data-scope` and `data-slot` to the button anatomy, so the button recipe styles it and `[data-scope="tooltip"][data-slot="trigger"]` no longer matches. ARIA, ids, and `data-state` stay. Without `buttonAttrs()`, style the trigger through the tooltip selector.
+</Callout>
+
+## Accessibility
+
+The content is a `role="tooltip"`. While the tooltip is open, the trigger points at it with `aria-describedby`, so a screen reader reads it after the trigger's name.
+
+A tooltip describes its trigger. It does not name it. An icon-only trigger needs its own accessible name, for example `aria-label`. A tooltip that repeats the name adds nothing: give it the extra detail, such as a shortcut.
+
+The content is never focusable. Do not put links, buttons, or form controls in it. For that, use a [Popover](/docs/components/popover). To preview what is behind a link, use a [Hover Card](/docs/components/hover-card).
+
+Keep the text short. Do not put the only copy of an instruction, a warning, or an error in a tooltip: touch users never see it, and nobody sees it unless they hover or focus the trigger.
+
+The tooltip opens on keyboard focus, so a keyboard user gets the same text as a mouse user. Focus that follows a pointer press does not open it.
+
+<SpecKeyboard spec={tooltipSpec} />
+
+<SpecAria spec={tooltipSpec} />
+
+## API reference
+
+The tables below come from `tooltipSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The product `TooltipContent` also takes `showArrow`, `container`, and `forceMount`. `TooltipProvider` takes `openDelay`, `closeDelay`, and `skipDelay`, described in [Delay](#delay).
+
+<SpecApi spec={tooltipSpec} />
+

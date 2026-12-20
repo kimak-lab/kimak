@@ -1,0 +1,212 @@
+---
+title: Slider
+description: Picks a number, or a range of numbers with several thumbs, by dragging a thumb or with the keyboard, and submits with a form.
+group: Forms
+---
+
+import { sliderSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import SliderDemo from "../../../components/demos/SliderDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<SliderDemo example="demo" />
+
+## Features
+
+- Renders one thumb for each number in the value, so one value is a slider and two values are a range.
+- Moves a thumb by dragging it, by pressing on the track, and with the arrow keys, Page Up, Page Down, Home, and End.
+- Keeps thumbs from crossing, and can keep them a number of steps apart.
+- Runs horizontally or vertically, and mirrors in right-to-left text.
+- Submits, resets, and takes part in a form through one hidden input per thumb.
+- Becomes the control of the `Field` it is rendered in, with no extra props.
+- Works controlled or uncontrolled: `value` and `onValueChange` in React, `v-model:value` in Vue, `bind:value` in Svelte.
+
+## Installation
+
+<Installation component="slider" />
+
+## Anatomy
+
+<AnatomyCode tree={["SliderRoot", [["SliderTrack", ["SliderRange"]], "SliderThumb"]]} />
+
+`Slider` renders this tree for you: the root, the track with the range inside it, and one thumb for each value. The root also renders one hidden input for each value, after its content. The hidden inputs are not components; you reach them through the root.
+
+<SpecAnatomy spec={sliderSpec} />
+
+## Usage
+
+<SliderDemo example="demo" view="code" />
+
+`Slider` renders a `<div>`. Pressing anywhere on it moves the closest thumb to the pointer and starts dragging it. The root is the positioning context of the thumbs.
+
+The track is the bar the thumbs move along, and the range is its filled part. With one thumb the range runs from the minimum to the thumb. With several it runs from the first thumb to the last.
+
+Each thumb is a `<span>` with `role="slider"`. It takes focus and is a tab stop. A thumb has no text of its own, so give it a name: see [Accessibility](#accessibility).
+
+The value is always an array of numbers, one for each thumb, in ascending order. `defaultValue={[50]}` is one thumb at 50. `defaultValue={[20, 80]}` is two thumbs. Without a value, the slider has one thumb at `min`. The number of thumbs comes from `value`, or from `defaultValue` when the slider is uncontrolled. To own the value yourself, see [Controlled](#controlled).
+
+`min` is 0 and `max` is 100 unless you set them. A thumb moves in steps of `step`, counted from `min`, and a value the pointer picks is rounded to the nearest step.
+
+The recipe makes a horizontal slider as wide as its container. If you style the slider yourself, make the track span the full length of the root: its box is measured to turn a pointer position into a value.
+
+## Examples
+
+### Range
+
+Pass two values to get a range slider, such as a minimum and a maximum price. The range fills the space between the thumbs.
+
+<SliderDemo example="range" />
+
+Give each thumb its own name. `aria-label` on `Slider` goes to every thumb, so it would name both thumbs the same. Pass `thumbProps` a function instead: it receives the index of the thumb and returns that thumb's props. In Vue, pass a function in `:thumb-props`; in Svelte, pass it as `thumbProps={…}`.
+
+Thumbs never cross. A thumb that reaches its neighbor stops there. To keep them apart, set `minStepsBetweenThumbs`: with `1`, the thumbs stay at least one step apart. Without it, two thumbs can share a value.
+
+### Controlled
+
+Control the value when other code reads it or changes it. Pass `value` and `onValueChange` in React, use `v-model:value` in Vue, or `bind:value` in Svelte.
+
+<SliderDemo example="controlled" />
+
+`onValueChange` fires with every thumb's value as the thumb moves: on each pointer move while dragging, and on each key press. Use it to show the value as it changes.
+
+`onValueCommit` fires with the same array when the change is finished: when the pointer is released after moving a thumb, and on each key press that moves a thumb. Use it to save the value or to start a request, once per change instead of once per pixel. It does not fire for a call to `setValue`, for a new `value` from your code, or for a form reset.
+
+A controlled slider shows what you pass. If you do not update your state, the thumbs do not move.
+
+<Callout kind="warning" title="In Svelte, value without bind: does not write back">
+  `<Slider value={volume} />` passes your variable in, but never writes to it. A drag moves the thumb and leaves
+  `volume` as it was. Use `bind:value={volume}`, or `onValueChange` to copy the value yourself.
+</Callout>
+
+### Steps
+
+Use `min`, `max`, and `step` to set the values the slider can pick. The arrow keys move a thumb by one `step`. Shift with an arrow key, Page Up, and Page Down move it by `largeStep`, which is ten steps unless you set it.
+
+<SliderDemo example="steps" />
+
+This slider picks a temperature from 16 to 30 in steps of one half, and `largeStep` moves it by 2 degrees. `step` does not have to be a whole number.
+
+Steps are counted from `min`. With `min={16}` and `step={5}`, the steps are 16, 21, and 26. A thumb can also reach `max`, 30, with the pointer or End, so the last step is shorter. Pick a `max` that is a whole number of steps from `min` to keep every step the same size.
+
+### Vertical
+
+Set `orientation="vertical"` for a slider that runs from bottom to top. The minimum is at the bottom. Arrow Up and Arrow Right increase the value in both orientations.
+
+<SliderDemo example="vertical" />
+
+A vertical slider takes its height from its container. Give the container a height, as the example does with `h-48`. The recipe sets a minimum height of 11rem, so a shorter container has no effect.
+
+For right-to-left text, set `dir="rtl"`. A horizontal slider then has its minimum on the right, and Arrow Left and Arrow Right swap.
+
+### Disabled and read-only
+
+Use `disabled` when the slider does not apply right now. The thumbs leave the tab order, ignore the pointer and the keyboard, and the values are left out of the form.
+
+Use `readOnly` when the reader may see the value but not change it. The thumbs stay focusable and are announced as read-only. The pointer and the keys do nothing. The values are still submitted.
+
+<SliderDemo example="states" />
+
+Read-only stops the user, not your code. A new `value`, a call to `setValue`, and a form reset still change the thumbs.
+
+### Form
+
+Put the slider in a `<form>` and give it a `name`. The root renders one hidden `<input type="range">` for each thumb, so the form submits and resets the values like native inputs.
+
+<SliderDemo example="form" />
+
+- With one thumb, the form submits the value under `name`: `volume=50`.
+- With several thumbs, it submits one entry for each thumb under `name[]`, in order: `price[]=20&price[]=80`.
+- A disabled slider is not submitted. A read-only slider is.
+- A reset restores the starting values.
+- A user change fires bubbling `input` and `change` events on the hidden input. Changes from your code and from a reset fire no events.
+
+A slider without a `name` is not submitted.
+
+<Callout title="Reading a range from FormData">
+  `Object.fromEntries(new FormData(form))` keeps only the last `price[]` entry. To read every thumb, use
+  `data.getAll("price[]")`. The example above lists every entry instead.
+</Callout>
+
+For a slider outside its form, set `form` to the form's id. To hand the hidden inputs to a form library, pass `hiddenInputProps` to `SliderRoot`: an object, or a function that receives the index of the thumb.
+
+### Inside a field
+
+Put the slider in a `Field` to wire it to a label, help text, and an error message.
+
+<SliderDemo example="field" />
+
+The `FieldLabel` names every thumb, and `FieldDescription` describes them. While the field is invalid, `FieldError` describes them too. The slider inherits `disabled`, `invalid`, and `readOnly` from the field. Its own props win.
+
+A click on the label does not move focus to a thumb, because a thumb is not an element a `<label>` can point at.
+
+A range slider in a field has a problem: the label names every thumb, and `aria-labelledby` wins over the `aria-label` you give a thumb with `thumbProps`. Both thumbs are then announced with the field's label. Use a field for a slider with one thumb. For a range slider, name the thumbs yourself and leave the field out. See [Field](/docs/components/field) for validation.
+
+### Value text
+
+A screen reader announces the number of a thumb. When the number alone does not say what it means, return a text from `getAriaValueText`. It receives the value and the index of the thumb, and it is written as `aria-valuetext`.
+
+<SliderDemo example="value-text" />
+
+The example uses one function for the visible text and for the announcement, so they cannot disagree. Use it for a price, a time, a day of the week, or a unit.
+
+## Styling
+
+The Tailwind plugin styles the root, the track, the range, and the thumb. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={sliderSpec} />
+
+Positions are inline styles set by the machine, as percentages along the track, with `position: absolute` and logical insets. They do not depend on the text direction, and they render on the server. Your CSS styles everything else.
+
+The root carries `data-dragging` while a thumb is being dragged, and so does the thumb that moves. Select `[data-dragging]` to change the thumb's cursor or size during a drag. The thumb also carries `data-index`.
+
+The thumb's position never has a transition, because it follows the pointer. Only its ring and color animate, and not under reduced motion.
+
+The recipe dims a disabled slider and shows a read-only slider like an enabled one, without the hover ring and the grab cursor. Select `[data-readonly]` to show the difference.
+
+## Accessibility
+
+Each thumb is a `role="slider"` element. It has `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, and `aria-orientation`. Every thumb is a tab stop, in the order of the values.
+
+Name every thumb. There are three ways:
+
+- Pass `aria-label` or `aria-labelledby` to `Slider`. It writes the attribute to every thumb, not to the root.
+- Pass `thumbProps` to give each thumb its own name, which a range slider needs: "Minimum price" and "Maximum price".
+- Put the slider in a `Field` with a `FieldLabel`.
+
+A `<label for>` cannot name a slider, because a thumb is not a labelable element. Give the `Label` an `id` and point `aria-labelledby` at it, as the demo does. Clicking the label does not focus a thumb.
+
+When the number is not enough, add `getAriaValueText`, such as "$300" or "9:30 AM". A screen reader reads it instead of the number.
+
+A disabled slider sets `aria-disabled` on every thumb and takes them out of the tab order. A read-only slider sets `aria-readonly` and keeps them focusable. `invalid` sets `aria-invalid` on every thumb.
+
+The arrow keys work in both orientations. Only Arrow Left and Arrow Right mirror in right-to-left text.
+
+<SpecKeyboard spec={sliderSpec} />
+
+<SpecAria spec={sliderSpec} />
+
+## API reference
+
+The tables below come from `sliderSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. `Slider` also takes `thumbProps`, `trackProps`, and `rangeProps`. The root takes `hiddenInputProps`.
+
+A few limits apply in every framework:
+
+- `Slider` writes `aria-label` and `aria-labelledby` to the thumbs. On `SliderRoot`, they go to the root `<div>`, which has no role.
+- The hidden inputs are not components. Reach them through `hiddenInputProps`: a `ref`, and listeners such as `onChange` in React and Vue, or `onchange` in Svelte. Their `type`, `value`, `min`, `max`, and `step` belong to the slider.
+- `thumbProps` and `trackProps` take every prop of their part, including the host tag. `thumbProps` cannot set `index`: `Slider` sets it for you.
+- For a custom layout, use the parts: `SliderRoot`, `SliderTrack`, `SliderRange`, and `SliderThumb`. Give each `SliderThumb` its own `index`, starting from 0, in the order of the values. A single thumb needs none.
+- `useSlider()` returns the slider api: `value`, `min`, `max`, `step`, `dragging`, `setValue`, and the state flags. In Vue and Svelte it returns a getter, so reads stay reactive. It re-runs on every pointer move.
+
+Some limits are framework-specific:
+
+- In React, `Slider` is a client component. From a Server Component, use the flat names (`SliderRoot`): the static members (`Slider.Root`) exist only in client code.
+- In Vue, `aria-label` and `aria-labelledby` reach the thumbs through the `Slider` component. A template `ref` on `Slider` receives the component instance, not the root element.
+- In Svelte, `value` without `bind:` is only the starting value. To keep the value in the parent, use `bind:value`, or a function binding (`bind:value={() => value, (next) => …}`) to decide on each change.
+
+<SpecApi spec={sliderSpec} />

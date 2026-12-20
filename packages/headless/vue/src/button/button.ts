@@ -15,7 +15,7 @@ import { createKimakId } from "../create-id.js";
 import { useDirection } from "../direction.js";
 import { normalizeProps, type VuePropTypes } from "../normalize-props.js";
 import { asProp, createPartContext, optionalBoolean, partProps, type PartProps } from "../part.js";
-import { useMachine } from "../use-machine.js";
+import { tracked, useMachine } from "../use-machine.js";
 
 /** Host tags `ButtonRoot` can render through `as`. */
 export type ButtonAs = "button" | "a";
@@ -68,7 +68,7 @@ export const ButtonRoot = defineComponent({
       return { ...machineProps, id: props.id ?? defaultId, dir: dir() };
     });
 
-    const getApi = () => connectButton(service, normalizeProps);
+    const getApi = () => connectButton(tracked(service), normalizeProps);
     provideButtonContext(getApi);
 
     return (): VNode => {

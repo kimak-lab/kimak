@@ -1,13 +1,22 @@
 "use client";
 
-import { useId, type ComponentProps, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useMemo,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import {
   connectDialog,
   createDialogMachine,
+  dialogVariant,
   trackDialog,
   type DialogApi,
   type DialogProps as CoreDialogProps,
   type DialogService,
+  type DialogVariant,
 } from "@kimak/core";
 import { createServiceContext } from "../create-service-context.js";
 import { useDirection } from "../direction.js";
@@ -22,6 +31,11 @@ import { useSnapshot } from "../use-snapshot.js";
 import { useTrackWhile } from "../use-track-while.js";
 
 const [DialogServiceContext, useService] = createServiceContext<DialogService>("Dialog");
+
+// Next to the service, not inside it: the variant is a prop of the Root, not machine state. The
+// default is the plain dialog, so a part outside any variant behaves as before.
+const DialogVariantContext = createContext<DialogVariant>(dialogVariant);
+DialogVariantContext.displayName = "DialogVariantContext";
 
 /**
  * Returns the service of the nearest {@link DialogRoot}, for a component built on the dialog
@@ -38,9 +52,25 @@ export function useDialogService(): DialogService {
   return useService();
 }
 
+/**
+ * Returns the {@link DialogVariant} of the nearest {@link DialogRoot}: the plain dialog unless
+ * the root was given a `variant`. A component built on the dialog parts (Alert Dialog, Sheet)
+ * reads it to connect the machine under its own anatomy and role.
+ *
+ * @example
+ * ```tsx
+ * const variant = useDialogVariant();
+ * const api = connectDialog(service, normalizeProps, variant);
+ * ```
+ */
+export function useDialogVariant(): DialogVariant {
+  return useContext(DialogVariantContext);
+}
+
 function useDialogApi(service: DialogService): DialogApi<ReactPropTypes> {
+  const variant = useDialogVariant();
   useSnapshot(service);
-  return connectDialog(service, normalizeProps);
+  return connectDialog(service, normalizeProps, variant);
 }
 
 /**
@@ -59,17 +89,32 @@ export function useDialog(): DialogApi<ReactPropTypes> {
   return useDialogApi(useDialogService());
 }
 
-/** Props of {@link DialogRoot}: the dialog machine props and the parts. */
+/** Props of {@link DialogRoot}: the dialog machine props, the variant, and the parts. */
 export interface DialogRootProps extends CoreDialogProps {
+  /**
+   * What a component built on the dialog changes: the anatomy its parts are emitted under, the
+   * role of the content, the behavior defaults, and the element that takes focus first. The
+   * parts read it from the root. It is not a machine prop and is read on every render, so keep
+   * the object stable.
+   *
+   * @default dialogVariant
+   */
+  variant?: DialogVariant;
   /** The dialog parts. */
   children?: ReactNode;
 }
 
 /**
- * Runs the dialog machine and provides it to the parts. Renders no DOM and does not re-render
- * when the dialog opens or closes; the parts do.
+ * Runs the dialog machine and provides it, with its variant, to the parts. Renders no DOM and
+ * does not re-render when the dialog opens or closes; the parts do.
  */
-export function DialogRoot({ children, id, dir, ...props }: DialogRootProps) {
+export function DialogRoot({
+  children,
+  id,
+  dir,
+  variant = dialogVariant,
+  ...props
+}: DialogRootProps) {
   const reactId = useId();
   const resolvedDir = useDirection(dir);
   const service = useMachine(createDialogMachine, {
@@ -78,7 +123,11 @@ export function DialogRoot({ children, id, dir, ...props }: DialogRootProps) {
     id: id ?? reactId,
   });
 
-  return <DialogServiceContext value={service}>{children}</DialogServiceContext>;
+  return (
+    <DialogServiceContext value={service}>
+      <DialogVariantContext value={variant}>{children}</DialogVariantContext>
+    </DialogServiceContext>
+  );
 }
 
 /** Props of {@link DialogTrigger}: the native `<button>` attributes and `render`. */
@@ -115,14 +164,15 @@ export type DialogOverlayProps = WithRender<ComponentProps<"div">> & {
 
 /**
  * Renders the backdrop `<div>` behind the content. It stays mounted while closing until its exit
- * animation finishes.
+ * animation finishes. It renders nothing while the dialog is not modal, even with `forceMount`:
+ * a non-modal dialog leaves the page usable, and a backdrop would dim and block it.
  */
 export function DialogOverlay({ render, forceMount, ...props }: DialogOverlayProps) {
   const api = useDialogApi(useDialogService());
   const presence = usePresence(api.open, { forceMount });
   const overlayProps = useMergedProps(api.getOverlayProps(), props, { ref: presence.ref });
 
-  if (!presence.mounted) return null;
+  if (!api.modal || !presence.mounted) return null;
   return <Primitive.div render={render} {...overlayProps} />;
 }
 
@@ -137,20 +187,29 @@ export type DialogContentProps = WithRender<ComponentProps<"div">> & {
 };
 
 /**
- * Renders the `role="dialog"` panel, labelled by {@link DialogTitle} and described by
+ * Renders the panel (`role="dialog"`, or the role of the root's variant), labelled by {@link DialogTitle} and described by
  * {@link DialogDescription}. While open it runs the dialog effects (dismissal, focus, and for a
  * modal dialog the scroll lock and the inert page); it stays mounted while closing until its
  * exit animation finishes.
  */
 export function DialogContent({ render, forceMount, ...props }: DialogContentProps) {
   const service = useDialogService();
+  const variant = useDialogVariant();
   const api = useDialogApi(service);
   const presence = usePresence(api.open, { forceMount });
   const contentProps = useMergedProps(api.getContentProps(), props, { ref: presence.ref });
+  // One function per variant: a new identity would stop and restart the effect on every render.
+  const track = useMemo(
+    () =>
+      variant === dialogVariant
+        ? trackDialog
+        : (target: DialogService) => trackDialog(target, variant),
+    [variant],
+  );
 
   // Effects run while open only. During the exit animation the dialog is already closed, so the
   // page is usable again and focus has returned.
-  useTrackWhile(api.open, service, trackDialog);
+  useTrackWhile(api.open, service, track);
 
   if (!presence.mounted) return null;
   return <Primitive.div render={render} {...contentProps} />;

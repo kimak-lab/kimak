@@ -1,4 +1,4 @@
-import type { DialogApi, DialogService } from "@kimak/core";
+import type { DialogApi, DialogService, DialogVariant } from "@kimak/core";
 import { createContext } from "../context.js";
 import type { SveltePropTypes } from "../normalize-props.js";
 
@@ -9,6 +9,8 @@ export type SvelteDialogApi = DialogApi<SveltePropTypes>;
 export interface DialogContextValue {
   /** Returns the current dialog api. Reactive: read it inside `$derived` or markup. */
   getApi: () => SvelteDialogApi;
+  /** Returns the variant the root was given. Reactive: read it inside `$derived`, `$effect`, or markup. */
+  getVariant: () => DialogVariant;
   /** The dialog service. Plain object; `service.refs` holds the mounted part nodes. */
   service: DialogService;
 }
@@ -24,11 +26,27 @@ export const [useDialogContext, provideDialogContext] = createContext<DialogCont
  * @example
  * ```ts
  * const service = useDialogService();
- * const api = $derived(connectDialog(service, normalizeProps, alertDialogVariant));
+ * const api = $derived.by(() => connectDialog(tracked(service), normalizeProps, alertDialogVariant));
  * ```
  */
 export function useDialogService(): DialogService {
   return useDialogContext().service;
+}
+
+/**
+ * Returns a getter for the {@link DialogVariant} of the closest `DialogRoot`: the plain dialog
+ * unless the root was given a `variant`. A component built on the dialog parts (Alert Dialog,
+ * Sheet) reads it to connect the machine under its own anatomy and role. Like {@link useDialog}
+ * it returns a getter, so reads stay reactive.
+ *
+ * @example
+ * ```ts
+ * const getVariant = useDialogVariant();
+ * const role = $derived(getVariant().role);
+ * ```
+ */
+export function useDialogVariant(): () => DialogVariant {
+  return useDialogContext().getVariant;
 }
 
 /**

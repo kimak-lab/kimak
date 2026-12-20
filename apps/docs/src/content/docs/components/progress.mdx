@@ -1,0 +1,145 @@
+---
+title: Progress
+description: A bar that shows how far a task has come, or that it is running without a known end.
+group: Display
+---
+
+import { progressSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import ProgressDemo from "../../../components/demos/ProgressDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<ProgressDemo example="demo" />
+
+## Features
+
+- Fills a track from a number: `value` out of `max`, clamped to that range.
+- Shows a sliding segment when the task has no known end, and a still one when the reader prefers reduced motion.
+- Writes `role="progressbar"` and the `aria-value*` attributes for you, and leaves `aria-valuenow` out while the bar is indeterminate.
+- Reports `indeterminate`, `loading`, and `complete` in `data-state`.
+- Comes in two sizes, `sm` and `md`. The fill grows from the start side, so it mirrors in right-to-left text.
+- Has no JavaScript: in React it renders as a Server Component.
+
+## Installation
+
+<Installation component="progress" />
+
+## Anatomy
+
+<AnatomyCode tree="Progress" />
+
+`Progress` renders this tree for you: the track with the indicator inside it. The indicator is not a component you place.
+
+<SpecAnatomy spec={progressSpec} />
+
+## Usage
+
+<ProgressDemo example="demo" view="code" />
+
+`Progress` renders a `<div role="progressbar">` with one empty `<div>` inside, the filled part. It takes no children. Other attributes, such as `aria-label` and `class`, go to the track.
+
+`value` is the number of units done, and `max` is the number that means done. `max` is `100` unless you set it, so `value={42}` fills 42% of the track. A `value` below `0` or above `max` is clamped to that range.
+
+Leave `value` out, or pass `null`, when you do not know how far the task has come. The bar is then indeterminate.
+
+`value` and `max` must be numbers. In Vue, write `:value="42"`, and in Svelte `value={42}`. A plain `value="42"` passes the string `"42"`, which is not a number, so the bar is indeterminate.
+
+The bar has no text. Write the percentage, or a label, next to it. See [Labelled](#labelled).
+
+<Callout title="Progress or Skeleton?">
+  A progress bar is for a task the reader waits on. To hold the place of content that is still loading, use a [Skeleton](/docs/components/skeleton). To show that a button is busy, use `loading` on a [Button](/docs/components/button).
+</Callout>
+
+## Examples
+
+### Indeterminate
+
+Use an indeterminate bar when you cannot say how long the task takes. Omit `value`, or pass `null`.
+
+<ProgressDemo example="indeterminate" />
+
+The bar writes `data-state="indeterminate"` and no `aria-valuenow`, so a screen reader hears a task of unknown length, not a task at 0. A `value` that is not a finite number, such as `NaN`, and a `max` that is not a finite number above `0`, also make the bar indeterminate. A wrong prop is never announced as a real value.
+
+### Animated
+
+Change `value` as the task advances. The fill follows with a short transition. The bar writes `data-state="complete"` when `value` reaches `max`.
+
+<ProgressDemo example="animated" />
+
+The bar itself does not announce anything. The example puts a `role="status"` element beside it that stays empty until the task is complete. See [Accessibility](#accessibility).
+
+### Max
+
+Set `max` when the task counts steps, not percent. `value` is then the step, and the fill is `value / max` of the track.
+
+<ProgressDemo example="max" />
+
+A screen reader reads the value as a percentage of the range, not as a count of steps. Pass `aria-valuetext` when another wording is right, such as "Step 3 of 8". Kimak never writes `aria-valuetext`, so you update it with the value, as the example does.
+
+### Sizes
+
+Use `size` to set the thickness of the bar. It takes `sm` (`0.25rem`) or `md` (`0.5rem`), and `md` is the default.
+
+<ProgressDemo example="sizes" />
+
+`size` is look only. It writes `data-size` on the track and changes no behavior. The track is as wide as its container, so set a width with a utility such as `w-60`, or place it in a container that has one.
+
+### Labelled
+
+Name the bar with a visible label. Give the label an `id`, and pass the same id to `aria-labelledby`. Generate it with `useId()` in React and Vue, or `$props.id()` in Svelte.
+
+<ProgressDemo example="labelled" />
+
+Use a plain element for the label, not `Label`. `Label` renders a `<label>`, which names form controls. A `role="progressbar"` element is not one, so a `<label for>` cannot point at it.
+
+### Custom color
+
+Color the fill with your own utility. The recipe sets the fill with a rule on `[data-slot="indicator"]`, and utilities win over it. Select the indicator from the track with `*:data-[slot=indicator]:`, which matches the track's direct children with that slot.
+
+<ProgressDemo example="custom-color" />
+
+The same works with your own CSS, such as `[data-scope="progress"] [data-slot="indicator"] { background: … }`. To change the color for one state only, add a state variant: `data-[state=complete]:*:data-[slot=indicator]:bg-emerald-500`.
+
+## Styling
+
+The Tailwind plugin styles both parts. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={progressSpec} />
+
+The track is a pill filled with a tint of the text color, so it shows on a muted surface and on a card, in light and dark mode. The indicator is the primary color. Its width is `var(--kimak-progress-value, 0%)`, and `progressAttrs()` writes that variable on the track as a percentage with at most two decimals, such as `42%` or `33.33%`. The variable is not set while the bar is indeterminate.
+
+The indicator starts at the inline start of the track, so in right-to-left text the fill grows from the right.
+
+The width eases over 300 ms. While the bar is indeterminate, the indicator is a segment 40% as wide as the track that slides across it, once every 1.5 seconds. Both are CSS only and run inside `@media (prefers-reduced-motion: no-preference)`. A reader who asks for reduced motion sees the width change at once, and a still segment at the start of an indeterminate bar. Utilities such as `bg-emerald-500` and `h-3` win over the recipe, because it lives in `@layer base`.
+
+To give your own element the progress look, spread `progressAttrs()` onto it and render `<div {...progressIndicatorAttrs()} />` inside. `progressAttrs({ value, max, size })` returns the role, the `aria-value*` attributes, `data-state`, `data-value`, `data-max`, and the variable as a `style` object. Add the name yourself. It also works on the server.
+
+<Callout kind="warning" title="In Svelte, write the style yourself">
+  `progressAttrs()` returns the variable as a `style` object. React and Vue accept an object, but a Svelte spread turns it into `style="[object Object]"`, and the bar stays empty. Use `<Progress>`, which serializes it, or write the declaration from `resolveProgress()`: `style="--kimak-progress-value: {percent}%"`, with `percent` from `resolveProgress({ value, max })`. It is `null` while the bar is indeterminate.
+</Callout>
+
+## Accessibility
+
+Give every progress bar a name, with `aria-label` or with `aria-labelledby` that points at a visible label. A bar without a name is announced as "progress bar", with no hint of what is progressing. Name the task, not the control: "Uploading photos", not "Progress".
+
+A screen reader announces the value as a percentage of the range. Pass `aria-valuetext` when a percentage is the wrong wording, such as "Step 3 of 8" or "12 of 40 MB".
+
+The bar is static. It is not focusable, and it does not announce changes: a screen reader reads the value only when the reader navigates to the bar. When the end of a task matters, tell the reader in another way:
+
+- Update a `role="status"` element when `data-state` becomes `complete`, as in [Animated](#animated). Keep it empty until then, and do not put the percentage in it, or every step is announced.
+- Or show a [Toast](/docs/components/toast) when the task finishes.
+
+The indicator is decorative. Assistive technology reads the track and skips what is inside it.
+
+<SpecAria spec={progressSpec} />
+
+## API reference
+
+The table below comes from `progressSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. `Progress` takes every attribute of a `<div>`, but no children.
+
+<SpecApi spec={progressSpec} />

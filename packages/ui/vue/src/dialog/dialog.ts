@@ -33,7 +33,7 @@ export interface DialogContentProps {
    * @default document.body
    */
   container?: HTMLElement | null;
-  /** Props forwarded to the backdrop element. */
+  /** Props forwarded to the backdrop element, which a non-modal dialog does not render. */
   overlayProps?: Omit<DialogOverlayProps, "forceMount"> & Record<string, unknown>;
   /**
    * Keep the overlay and the content mounted while closed.
@@ -49,8 +49,9 @@ export interface DialogContentProps {
 
 /**
  * The dialog panel with its plumbing: a portal, the overlay, the `role="dialog"` content, and a
- * close button in the corner after the children. Attributes other than the props listed go to
- * the content.
+ * close button in the corner after the children. The overlay renders only while the dialog is
+ * modal, so `modal: false` leaves the page visible and usable. Attributes other than the props
+ * listed go to the content.
  */
 export const DialogContent = defineComponent({
   name: "KimakDialogContentSugar",

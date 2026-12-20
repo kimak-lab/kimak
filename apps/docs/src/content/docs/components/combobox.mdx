@@ -1,0 +1,272 @@
+---
+title: Combobox
+description: A text input with a list of options that narrows as you type, to choose one option or several.
+group: Forms
+---
+
+import { comboboxSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import ComboboxDemo from "../../../components/demos/ComboboxDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<ComboboxDemo example="demo" />
+
+Use a Combobox when the reader types to find an option in a long list. Use a [Select](/docs/components/select) when the list is short enough to scan, and a [Native Select](/docs/components/native-select) when the browser's own list is enough. A Combobox only chooses from the options you give it: the text the reader types is a search, not a value.
+
+## Features
+
+- Narrows the list as the reader types, ignoring case and accents, from the `items` you pass or from options you render yourself.
+- Keeps focus in the input while the arrow keys move a highlight, and chooses the highlighted option with Enter.
+- Chooses one option, or several with `multiple`.
+- Has groups with labels, separators, disabled options, an empty message, a clear button, and a list that scrolls when it is long.
+- Submits, resets, and validates with its form through hidden native inputs, and supports `required`.
+- Becomes the control of the `Field` it is rendered in, with no extra props.
+- Works controlled or uncontrolled: `value`, `inputValue`, and `open` with `onValueChange`, `onInputValueChange`, and `onOpenChange` in React, `v-model:value`, `v-model:input-value`, and `v-model:open` in Vue, `bind:value`, `bind:inputValue`, and `bind:open` in Svelte.
+
+## Installation
+
+<Installation component="combobox" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Combobox",
+    [
+      "ComboboxInput",
+      [
+        "ComboboxContent",
+        [
+          "ComboboxEmpty",
+          [
+            "ComboboxList",
+            [["ComboboxGroup", ["ComboboxLabel", "ComboboxItem"]], "ComboboxSeparator"],
+          ],
+        ],
+      ],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={comboboxSpec} />
+
+`ComboboxInput` renders the whole text control: a wrapper `<div>` with the input, the hidden inputs that submit the value, a trigger button with a chevron, and, with `showClear`, a clear button with a cross. `ComboboxContent` renders a portal, the positioner, and the popup in one part. `ComboboxItem` renders its text and, inside a selected option, a check mark. To place these yourself, use `ComboboxControl`, `ComboboxTrigger`, `ComboboxClear`, `ComboboxPortal`, `ComboboxPositioner`, `ComboboxItemText`, `ComboboxItemIndicator`, and the other parts from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`). The headless package also exports `ComboboxInput`, `ComboboxContent`, and `ComboboxItem`, which render one element each.
+
+## Usage
+
+<ComboboxDemo example="demo" view="code" />
+
+`Combobox` owns the value, the text, and the open state, and renders no element. `items`, `multiple`, `name`, `required`, `disabled`, `readOnly`, `autoHighlight`, `side`, `align`, and `sideOffset` are its props, not the input's.
+
+`ComboboxInput` is the whole control. Its attributes go to the `<input>`, so `placeholder`, `autoComplete`, and `aria-label` work as on a native input. The input is as wide as its container: set a width on the `Field` or the element around it, or through `controlProps`. A combobox is named by a label, not by its placeholder, so give it one: a `FieldLabel` in a `Field`, a `<label for>` that points at the combobox's `id`, or `aria-label`. See [Accessibility](#accessibility). Set `size="sm"` for a smaller control, `showClear` to add a clear button, and `showTrigger={false}` to leave out the chevron.
+
+`ComboboxContent` is the popup. It renders into `document.body`, so a parent with `overflow: hidden` does not clip it. It is as wide as the control, and the list inside it scrolls when it does not fit.
+
+`ComboboxList` is the listbox that holds the options. It needs a name too. Inside a `Field` the field's label names it. Without a `Field`, pass `aria-label` to `ComboboxList`.
+
+`ComboboxEmpty` is the message that shows while no option is in the list. Put it in `ComboboxContent` next to the list, not inside it, and keep the `ComboboxList` rendered even when it is empty. The message is announced once when it appears.
+
+`ComboboxItem` is an option. Give it a `value`: a string, unique in the list, and not empty. The children are the text of the option. The input shows that text while the option is chosen. Set `textValue` when the children are not plain text. Set `disabled` to make an option skip the highlight and the arrow keys.
+
+`ComboboxGroup` groups related options. A `ComboboxLabel` inside it names the group, and the arrow keys skip it. `ComboboxSeparator` draws a line between two sets of options.
+
+### Narrow the list
+
+A Combobox does not filter by itself. It reports the text of the input, and you render the options that match. There are two ways to do it.
+
+**Pass `items` and an item renderer.** Give `Combobox` an array of `{ value, label, disabled? }`, and give `ComboboxList` a function that renders one option. In React the function is the children of `ComboboxList`, `(item, index) => …`. In Vue it is the `item` slot, `#item="{ item, index }"`. In Svelte it is the `item` snippet, `{#snippet item(item, index)}`. The list renders the options whose label matches the text while the reader types, and all of them when the list opens without typing: from the trigger, with the arrow keys, or after a choice. You do not set a `key`: the list keys each option by its `value`.
+
+The demo above works this way. Keep `items` a stable reference: a constant outside the component, or a value you build once. In React, a function as children cannot cross from a Server Component to a client one, so the component that renders the list is a client component (`"use client"`).
+
+By default an option matches when the text is anywhere in its label, ignoring case and accents: `cote` finds "Côte d'Ivoire". To change how options match, pass `filter` to `ComboboxList`, a function `(label, query) => boolean`. `createComboboxFilter()` returns two matchers, `contains` and `startsWith`, that compare with `Intl.Collator`. Pass `{ sensitivity, locale }` to change how it compares. Pass `filter={null}` to never filter, for options that a server already narrowed. Keep the function stable. See [Starts with](#starts-with) and [Server search](#server-search).
+
+**Render the options yourself.** Without a renderer, `ComboboxList` renders its children as they are. Then you decide which options to render, from your own data. The hook `useComboboxItems()` returns the options to render: the `items` of the root narrowed by the text, or all of them when the combobox is not filtering. Call it in a component inside `Combobox`. Use it for groups or another layout, as in [Groups](#groups). The helper `filterComboboxItems(items, query, filter?)` does the same narrowing on an array you hold, when you control `inputValue`.
+
+In React, `useComboboxItems()` returns the array. In Vue and Svelte it returns a function that returns the array, so a read stays reactive: `getItems()`.
+
+### Value and text
+
+The value is always an array of strings. Without `multiple` it holds at most one entry, and `[]` means that nothing is chosen. The text is a separate string, the content of the input.
+
+Without `multiple`, choosing an option puts its label in the input and closes the list. The text is not a value: when the list closes without a choice, the text goes back to the label of the chosen option, or empties when there is none. Emptying the text and leaving the input clears the choice.
+
+With `multiple`, choosing an option toggles it, empties the text, and keeps the list open. The chosen options are not shown inside the input. Render them yourself, for example as `Badge`s next to the control, as in [Multiple](#multiple). Backspace in the empty input removes the last value.
+
+`items` also lets the input show the label of a `defaultValue` before the list was ever rendered, for example in server-rendered HTML. Without it the input shows the label of the chosen option as last seen in the list, and the value itself until the list has rendered once.
+
+Typing opens the list, and `autoHighlight` highlights the first matching option so that Enter chooses it. Enter with nothing highlighted does nothing to the combobox, so a surrounding form submits as usual. Set `openOnFocus` to open the list when the input gets focus, and `openOnClick={false}` to keep a click from opening it.
+
+`useCombobox()` returns the state and the setters of the nearest combobox (`value`, `inputValue`, `open`, `filtering`, `empty`, `getValueLabel`, `setValue`, `setInputValue`, `setOpen`, and more). Call it inside `Combobox`. Like `useComboboxItems()`, it returns the object in React and a getter in Vue and Svelte.
+
+## Examples
+
+### Groups
+
+Put related options in a `ComboboxGroup` with a `ComboboxLabel`, and draw a line between groups with `ComboboxSeparator`. An item renderer renders a flat list, so render the groups yourself from `useComboboxItems()`. Pass all the options to `Combobox` as `items`, then keep the options of each group that the hook still returns, and leave out a group that has none.
+
+<ComboboxDemo example="groups" />
+
+The hook runs in a component inside `Combobox`: `Groups` in React, a component defined in the example in Vue, and the content of `ComboboxList` in Svelte. A label names its group for assistive technology, and the arrow keys skip it. A separator is decoration and is hidden from assistive technology.
+
+### Multiple
+
+Set `multiple` to choose any number of options. Control `value` to read the chosen options, show them, and remove one.
+
+<ComboboxDemo example="multiple" />
+
+Choosing an option toggles it and keeps the list open, so the reader can pick several in a row. The text empties after each choice. The chosen options carry `aria-selected` and a check mark. The `Badge`s are yours: the combobox renders nothing for the chosen values. Name the button that removes one, as the example does with `aria-label`.
+
+A Combobox does not put chips inside the input.
+
+### Controlled
+
+Control the value and the text when other code reads them or changes them. Pass `value` and `onValueChange` in React, use `v-model:value` in Vue, or `bind:value` in Svelte. Do the same for the text with `inputValue`: `onInputValueChange` in React, `v-model:input-value` in Vue, `bind:inputValue` in Svelte.
+
+<ComboboxDemo example="controlled" />
+
+`onValueChange` fires with the values to choose, and `onInputValueChange` with the text to show. The text is separate state from the value. When you change `value` from your code, as the buttons do, the text follows to the label of the new option, as long as the combobox knows that label (from `items`, or because the option was rendered) and the reader is not typing. A controlled combobox shows what you pass. If you do not update your state, it does not change.
+
+Control `open` the same way with `open` and `onOpenChange`, `v-model:open`, or `bind:open`.
+
+<Callout kind="warning" title="In Svelte, value without bind: does not write back">
+  `<Combobox value={framework} />` passes your variable in, but never writes to it. The combobox
+  then changes on a choice while `framework` stays as it was. Use `bind:value={framework}`, or
+  `onValueChange` to copy the value yourself. The same holds for `inputValue` and `open`.
+</Callout>
+
+### Clearable
+
+Set `showClear` on `ComboboxInput` to add a clear button. It shows while there is a choice or text to clear.
+
+<ComboboxDemo example="clearable" />
+
+The button clears the choice and the text, and keeps focus in the input. It is not a tab stop, because Escape does the same from the keyboard: Escape closes the list, and Escape again with the list closed clears the text and the choice. Name the button with `clearLabel`. It defaults to "Clear".
+
+### Starts with
+
+Pass `filter` to `ComboboxList` to change how an option matches the text. This one keeps the options whose label starts with it.
+
+<ComboboxDemo example="starts-with" />
+
+Type `an`: "Banana" would match the default matcher, but not this one. Create the matchers once, outside the component, so the function is stable. `createComboboxFilter({ sensitivity: "variant" })` makes the comparison care about case and accents.
+
+### Server search
+
+Use a server when the list is too long to send at once. Listen to the text with `onInputValueChange` (`v-model:input-value` in Vue, `bind:inputValue` in Svelte), ask the server, and pass the answer as `items`. The server has already narrowed it, so give `ComboboxList` `filter={null}`.
+
+<ComboboxDemo example="async" />
+
+This example answers after 400 ms from a fake server. While it waits, `ComboboxEmpty` says "Searching…". When the answer has no options it says "No city found.". Each new text cancels the request before it with an `AbortController`, so a slow answer to "ber" cannot replace the answer to "berl" that the reader already sees. Remember to cancel: without it, the last answer to arrive wins, which is not always the last one asked for.
+
+The text changes when the reader chooses an option too, because the input then shows its label. That asks the server again, for the label of the chosen option. When the reader opens the list again, it shows the last answer, which is that one option. Keep the last full answer or ask again if you want the list to show more.
+
+### Form
+
+Put the combobox in a `<form>` and give it a `name`. It takes part in the form like a native select.
+
+<ComboboxDemo example="form" />
+
+- The form submits the chosen value under `name`, not the text in the input. With nothing chosen it submits an empty string. With `multiple` it submits one entry per value under the same `name`.
+- `required` blocks the submit while nothing is chosen. The browser shows its message at the input.
+- A reset restores the value and the text the combobox started with, and reports them through `onValueChange` and `onInputValueChange`.
+- A disabled combobox is not submitted.
+
+The hidden inputs carry the value. The visible input never has a `name`. For a combobox outside its form, set `form` to the form's id. To hand the main hidden input to a form library, pass its `ref` and `onChange` in `hiddenInputProps` of `ComboboxInput`.
+
+### Inside a field
+
+Put the combobox in a `Field` to wire it to a label, help text, and an error message. Set the state on the field.
+
+<ComboboxDemo example="field" />
+
+The `FieldLabel` names the input and the list, and the field's description and error describe the input. A click on the label puts focus in the input and opens the list, because the browser forwards the click on the label to the input, and a click on the input opens the list. The combobox inherits `disabled`, `invalid`, `required`, and `readOnly` from the field. Its own props win.
+
+`Field` does not validate. This example marks the field invalid when the list closes with nothing chosen. See [Field](/docs/components/field) for validation.
+
+### Disabled and read-only
+
+Use `disabled` when the choice does not apply right now. The input leaves the tab order, nothing opens, and the value is not submitted. A disabled combobox that has a default value shows its label through `items`.
+
+Use `readOnly` when the reader may see the value but not change it. The input stays focusable, but the list does not open, and typing changes nothing. The value is still submitted and validated. A new `value` from your code and a form reset still change it.
+
+Use `disabled` on one `ComboboxItem` to take that option out of the highlight and the arrow keys. It is dimmed, and a click on it does nothing. Mirror it in `items`, so that the option and its entry agree.
+
+<ComboboxDemo example="disabled" />
+
+### Sizes
+
+Use `size` on `ComboboxInput` to match the combobox to the controls around it. Omit it for `md`.
+
+<ComboboxDemo example="sizes" />
+
+The heights are those of the `Input` sizes of the same name, so a combobox lines up with an input in a row. `size` writes `data-size` on the control. A Combobox has no `lg`.
+
+### Inside a dialog
+
+A combobox works inside a [Dialog](/docs/components/dialog). The list opens above the dialog, and Escape closes the list first and the dialog after it.
+
+<ComboboxDemo example="in-dialog" />
+
+Escape works one step at a time. With the list open it closes the list. With the list closed it clears the text and the choice, so when the combobox holds a choice, the next Escape clears it and one more closes the dialog. With nothing in the input, Escape closes the dialog.
+
+The list is not modal: the page stays interactive while it is open, and a press outside closes it. The dialog puts its initial focus on its first focusable element, which here is the input. Pass `initialFocus` to `DialogContent` to choose another element. See [Dialog](/docs/components/dialog).
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={comboboxSpec} />
+
+The control has the chrome of an `Input`: border, radius, height, focus ring, and the destructive look while it is invalid. It lays out the input and the two buttons in a row. The focus ring is on the whole control while the input has focus, because the input itself has no border. The chevron and the cross are drawn in CSS while their buttons are empty, so an icon you put in a button replaces them.
+
+The list is a surface like the Select's and the Dropdown Menu's. The positioner is `position: fixed` and sets `--kimak-anchor-width`, `--kimak-available-height`, and the other variables listed above. The popup takes at least the width of the control, and the list scrolls inside it while the empty message stays in place. An option has no focus ring: the highlight is its focus indication, and it follows the keys and the pointer. Style it with `[data-highlighted]`. The check mark is drawn at the end of the chosen option while its indicator is empty.
+
+The popup animates in on `data-state="open"` and out on `data-state="closed"`, from the side the control is on. It stays mounted until the exit animation ends. The animation is skipped for readers who prefer reduced motion.
+
+## Accessibility
+
+The input is a native `<input>` with `role="combobox"` and `aria-autocomplete="list"`. The list has `role="listbox"` and the options have `role="option"`.
+
+Name both. A combobox takes its name from a label, not from its placeholder, and the list needs a name of its own. There are three ways to name the input:
+
+- Put it in a `Field` with a `FieldLabel`. The label names the list too.
+- Point a `<label for>` at the combobox's `id`. The input carries the `id` you give `Combobox`.
+- Set `aria-label` or `aria-labelledby` on `ComboboxInput`.
+
+Outside a `Field`, also pass `aria-label` or `aria-labelledby` to `ComboboxList`. When there is no room for visible text, use `aria-label`. Say in the label text when a choice is required.
+
+Focus stays in the input the whole time. The arrow keys move a highlight, which `aria-activedescendant` names, so assistive technology reads the option while the reader keeps typing. The highlighted option scrolls into view. The list closes when focus leaves the input, however that happens.
+
+The trigger and the clear button are not tab stops, because the keyboard already does the same from the input. Pointer and assistive technology still reach them, so each has an accessible name: `triggerLabel` and `clearLabel` set it.
+
+The list is not modal. The page behind it stays interactive and scrollable, and a press outside closes it.
+
+<SpecKeyboard spec={comboboxSpec} />
+
+<SpecAria spec={comboboxSpec} />
+
+## API reference
+
+The tables below come from `comboboxSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. `ComboboxInput` also takes the look and bundling props `size`, `showTrigger`, `showClear`, `triggerLabel`, `clearLabel`, and `controlProps`, which reaches the wrapper `<div>`. The product `ComboboxContent` also takes `container`, `positionerProps`, and `forceMount`. `ComboboxList` also takes `filter`, and the item renderer.
+
+A few limits apply in every framework:
+
+- The value is an array of strings. Without `multiple` pass at most one entry: the combobox does not trim a longer array. An option cannot have an empty `value`.
+- The text the reader types is never a value. A Combobox cannot create an option from free text.
+- With `multiple` the chosen values are not shown inside the input. Render them yourself.
+- Keep `items` in step with the options you render. The combobox reads `items` for labels and for the item renderer, and does not read your elements. Keep it a stable reference.
+- `size` is a look prop of `ComboboxInput`. It writes `data-size` on the control.
+
+Some limits are framework-specific:
+
+- In React, `Combobox` is a client component, and so is any component that gives `ComboboxList` a function. From a Server Component, use the flat names (`Combobox`, `ComboboxInput`, `ComboboxContent`, …): the static members (`Combobox.Input`, `Combobox.Content`) exist only in client code.
+- In Vue, write props in kebab-case in a template: `:default-value="['react']"`, `show-clear`, `read-only`, `v-model:input-value`. A `:value` without `@update:value` freezes the combobox.
+- In Svelte, `value`, `inputValue`, and `open` without `bind:` do not write back. To keep the state in the parent, use `bind:`, or a function binding (`bind:value={() => value, (next) => …}`).
+
+<SpecApi spec={comboboxSpec} />

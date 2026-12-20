@@ -1,0 +1,185 @@
+---
+title: Dialog
+description: A window over the page that asks for the user's attention. It traps focus, locks the page scroll, and closes on Escape.
+group: Overlays
+---
+
+import { dialogSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import DialogDemo from "../../../components/demos/DialogDemo.astro";
+import Installation from "../../../components/Installation.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<DialogDemo example="demo" />
+
+## Features
+
+- Opens from its trigger with the mouse, Enter, or Space, and closes on Escape, on a press on the overlay, and from a close button.
+- Moves focus into the dialog when it opens, keeps it there with Tab, and returns it to the trigger when the dialog closes.
+- Makes the page behind inert and stops it from scrolling while the dialog is open.
+- Labels itself from its title and describes itself from its description.
+- Nests: a dialog can open another dialog, and Escape closes the top one.
+- Works controlled or uncontrolled, and keeps its exit animation.
+
+## Installation
+
+<Installation component="dialog" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Dialog",
+    [
+      "DialogTrigger",
+      [
+        "DialogContent",
+        [["DialogHeader", ["DialogTitle", "DialogDescription"]], ["DialogFooter", ["DialogClose"]]],
+      ],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={dialogSpec} />
+
+The product `DialogContent` renders four parts in one: a portal, the overlay, the content, and a close button in the corner. To place them yourself, use `DialogPortal`, `DialogOverlay`, and `DialogContent` from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
+
+## Usage
+
+<DialogDemo example="demo" view="code" />
+
+`Dialog` owns the open state and renders no element.
+
+`DialogTrigger` is the button that opens the dialog. It has no look of its own. Spread `buttonAttrs()` onto it to make it look like a button.
+
+`DialogContent` is the panel. It renders into `document.body`, with the overlay behind it, so a parent with `overflow: hidden` does not clip it. It also renders a close button in the corner. See [No close button](#no-close-button) to remove it.
+
+`DialogHeader` groups the title and the description. `DialogTitle` is the heading and labels the dialog. `DialogDescription` describes it.
+
+`DialogFooter` groups the actions. Write the primary action last: on a narrow screen the footer stacks the actions and puts the first one at the bottom.
+
+`DialogClose` closes the dialog and returns focus to the trigger. Use it for any button that only closes. For a button that does work first, see [Controlled](#controlled).
+
+Every dialog needs a name. Put a `DialogTitle` in it, or an `aria-label` on `DialogContent`.
+
+`modal` is `true` by default. With `modal` set to `false`, the dialog does not trap focus, lock the page scroll, or make the page inert. A non-modal dialog renders no overlay, so the page stays visible and usable. A press on the page closes the dialog and still reaches the element you pressed. This holds for `DialogContent` and for the headless `DialogOverlay`, which renders nothing while `modal` is `false`.
+
+## Examples
+
+### Controlled
+
+Control the open state when other code opens or closes the dialog. Pass `open` and `onOpenChange` in React, use `v-model:open` in Vue, or `bind:open` in Svelte.
+
+<DialogDemo example="controlled" />
+
+`onOpenChange` fires with the requested state on a trigger press, Escape, a press on the overlay, and a `DialogClose`. In React and Vue, a controlled `Dialog` shows what you pass: if you do not update your state, the dialog does not change.
+
+You do not need a `DialogTrigger`. Open the dialog from any button by setting the state. When it closes, focus returns to the element that had focus before it opened.
+
+To close the dialog from inside its content without lifting state, call `useDialog().setOpen(false)` in a component rendered inside the dialog. In Vue and Svelte, `useDialog()` returns a getter so reads stay reactive: `const dialog = useDialog(); dialog().setOpen(false)`.
+
+<Callout kind="warning" title="In Svelte, open without bind: does not write back">
+  `<Dialog open={isOpen} />` passes your variable in, but never writes to it. Closing the dialog
+  changes the dialog and leaves `isOpen` as it was, so the two disagree. Use `bind:open={isOpen}`.
+</Callout>
+
+### No close button
+
+`DialogContent` shows a close button in the corner. Set `showCloseButton` to `false` to remove it, and give the reader a `DialogClose` in the footer instead.
+
+<DialogDemo example="no-close-button" />
+
+Escape and a press on the overlay still close the dialog. To rename the corner button for assistive technology, set `closeLabel`. Its default is "Close".
+
+### Prevent closing
+
+Set `closeOnEscape` and `closeOnInteractOutside` to `false` for a step the user must finish. Escape and a press on the overlay then do nothing.
+
+<DialogDemo example="prevent-close" />
+
+Always leave a visible way out. In the example, the footer has buttons that close the dialog, and so does the corner button. A dialog that only a hidden action can close traps the reader.
+
+Both props only turn off these two ways to close. A `DialogClose`, the corner button, and your own state can still close the dialog.
+
+### Initial focus
+
+When the dialog opens, focus goes to the first tabbable element inside the content, or to the content when there is none. Pass `initialFocus` to choose another element. It is a function that returns the element, so it runs when the dialog opens and finds the element after it is mounted.
+
+<DialogDemo example="initial-focus" />
+
+If the function returns `null`, the default applies. `finalFocus` works the same way for the element that takes focus when the dialog closes. By default it is the trigger.
+
+### Long content
+
+The panel is at most as tall as the page. Content that does not fit scrolls. To keep the header and the footer in view, put the long part in its own scrolling element, and let that element take focus so a keyboard user can scroll it.
+
+<DialogDemo example="scroll" />
+
+The scrolling element has `tabindex="0"`, `role="region"`, and a name. Without them, a keyboard user cannot scroll it with the arrow keys.
+
+The page behind does not scroll while the dialog is open. It scrolls again when the dialog closes.
+
+### Nested dialogs
+
+A dialog can open another dialog. Put the second `Dialog` inside the content of the first.
+
+<DialogDemo example="nested" />
+
+Escape closes only the top dialog. When it closes, focus goes back to its trigger inside the first dialog, which stays open.
+
+<Callout title="A Popover works inside a dialog">
+  A [Popover](/docs/components/popover) opened from inside a dialog stays usable. A press inside the popover does not close the dialog, and Escape closes only the popover.
+</Callout>
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={dialogSpec} />
+
+The overlay is `position: fixed` and covers the page with a dimmed layer. The content is a centered panel, at most 32rem wide, that never grows taller than the page. Set a width with a class on `DialogContent`, for example `className="max-w-sm"`.
+
+The corner close button is styled only while it is empty. A `DialogClose` that holds text or an icon keeps the look you give it. A `DialogClose` that has `buttonAttrs()` takes the button look and is no longer matched by `[data-scope="dialog"][data-slot="close"]`.
+
+The overlay and the content animate in on `data-state="open"` and out on `data-state="closed"`. They stay mounted until the exit animation ends. The animation is skipped for readers who prefer reduced motion.
+
+<Callout title="A trigger with buttonAttrs() takes the button look">
+  `buttonAttrs()` sets the trigger's `data-scope` and `data-slot` to the button anatomy, so the button recipe styles it and `[data-scope="dialog"][data-slot="trigger"]` no longer matches. ARIA, ids, and `data-state` stay.
+</Callout>
+
+## Accessibility
+
+The content is a `role="dialog"` with `aria-modal="true"`. Give it a name with `DialogTitle`, or with an `aria-label` on `DialogContent` when there is no visible heading. A `DialogDescription` adds a description.
+
+Name an icon-only trigger with `aria-label`.
+
+When the dialog opens, focus moves into it. While it is open, Tab and Shift + Tab wrap inside the content, and the rest of the page is inert and hidden from assistive technology. When it closes, focus returns to the trigger, or to the element `finalFocus` returns.
+
+Use a dialog for something that needs the reader's attention now. The page behind is blocked, so keep the content short and always offer a way out.
+
+<SpecKeyboard spec={dialogSpec} />
+
+<SpecAria spec={dialogSpec} />
+
+## API reference
+
+The tables below come from `dialogSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The product `DialogContent` also takes `showCloseButton`, `closeLabel`, `container`, and `overlayProps`.
+
+A few limits apply in every framework:
+
+- `initialFocus` and `finalFocus` return an element, or `null` for the default. They are read when the dialog opens and closes, so a ref is set by then.
+- `useDialog()` returns the dialog api: `open` and `setOpen`. Call it in a component rendered inside the dialog. In Vue and Svelte it returns a getter, so reads stay reactive.
+- The focus trap, the scroll lock, and the inert page read `modal` once, when the dialog opens. Changing it while the dialog is open has no effect on them until the next time. The overlay follows the prop at once.
+
+Some limits are framework-specific:
+
+- In React, `Dialog` is a client component. From a Server Component, use the flat names (`Dialog`, `DialogTrigger`, `DialogContent`, …): the static members (`Dialog.Trigger`, `Dialog.Content`) exist only in client code.
+- In Vue, write props in kebab-case in a template: `:show-close-button="false"`, `:close-on-escape="false"`, `:initial-focus="fn"`. A `:open` without `@update:open` freezes the dialog.
+- In Svelte, `open` without `bind:` does not write back. To keep the state in the parent, use `bind:open`, or a function binding (`bind:open={() => open, (next) => …}`).
+
+<SpecApi spec={dialogSpec} />

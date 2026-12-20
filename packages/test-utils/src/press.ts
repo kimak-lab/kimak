@@ -54,6 +54,7 @@ function keyboardInput(code: KeyCode, character: string): string {
     case "PageDown":
     case "Backspace":
     case "Delete":
+    case "F8":
       return `{${code}}`;
     case "Character":
       // `{` and `[` open key descriptors in user-event; doubling them types the literal.

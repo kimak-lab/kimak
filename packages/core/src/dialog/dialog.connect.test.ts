@@ -92,6 +92,17 @@ describe("dialog connect", () => {
     expect(nonModal["aria-modal"]).toBeUndefined();
   });
 
+  it("reports modal from the prop, so the overlay can render only for a modal dialog", () => {
+    expect(api({ id: "dlg" }).current().modal).toBe(true);
+    expect(api({ id: "dlg", modal: true }).current().modal).toBe(true);
+
+    const nonModal = api({ id: "dlg", modal: false });
+    expect(nonModal.current().modal).toBe(false);
+    // Read live: a later prop change moves it without a new service.
+    nonModal.service.setProps({ id: "dlg", modal: true });
+    expect(nonModal.current().modal).toBe(true);
+  });
+
   it("labels the content only by parts that are rendered", () => {
     const { service, current } = api({ id: "dlg", defaultOpen: true });
     expect(current().getContentProps()["aria-labelledby"]).toBeUndefined();

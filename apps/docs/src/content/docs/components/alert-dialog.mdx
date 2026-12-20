@@ -1,0 +1,169 @@
+---
+title: Alert Dialog
+description: A modal dialog that interrupts the user with a decision and waits for the answer. Focus starts on the cancel button, and a press outside does not close it.
+group: Overlays
+---
+
+import { alertDialogSpec } from "@kimak/spec";
+import AlertDialogDemo from "../../../components/demos/AlertDialogDemo.astro";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<AlertDialogDemo example="demo" />
+
+## Features
+
+- Interrupts the user for a decision. It has `role="alertdialog"` and is always modal.
+- Starts focus on the cancel button, the least destructive choice, so pressing Enter right after it opens does not confirm.
+- Does not close on a press outside by default. Escape closes it and counts as a cancel.
+- Gives the action and the cancel button the Button look, with the same `variant` and `size`.
+- Makes the page behind inert and stops it from scrolling, and returns focus to the trigger when it closes.
+- Works controlled or uncontrolled, and keeps its exit animation.
+
+## Installation
+
+<Installation component="alert-dialog" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "AlertDialog",
+    [
+      "AlertDialogTrigger",
+      [
+        "AlertDialogContent",
+        [
+          ["AlertDialogHeader", ["AlertDialogTitle", "AlertDialogDescription"]],
+          ["AlertDialogFooter", ["AlertDialogCancel", "AlertDialogAction"]],
+        ],
+      ],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={alertDialogSpec} />
+
+The product `AlertDialogContent` renders three parts in one: a portal, the overlay, and the content. To place them yourself, use `AlertDialogPortal`, `AlertDialogOverlay`, and `AlertDialogContent` from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
+
+## Usage
+
+<AlertDialogDemo example="demo" view="code" />
+
+Alert Dialog is a [Dialog](/docs/components/dialog) with a narrower job: it asks one question and waits for the answer. Everything it does not change works as in Dialog: the focus trap, the scroll lock, the inert page, nesting, `initialFocus`, `finalFocus`, and the exit animation. The page for Dialog describes them, and this page does not repeat them. These are the differences:
+
+- The content has `role="alertdialog"`, not `role="dialog"`.
+- It is always modal. There is no `modal` prop.
+- `closeOnInteractOutside` is `false` by default. In Dialog it is `true`.
+- Focus starts on `AlertDialogCancel`. In Dialog it starts on the first tabbable element.
+- There is no corner close button and no `DialogClose`. You leave through `AlertDialogCancel`, `AlertDialogAction`, or Escape.
+
+Use an alert dialog only for a decision that interrupts the user, such as confirming a destructive action. Use a Dialog for anything else, such as a form.
+
+`AlertDialog` owns the open state and renders no element.
+
+`AlertDialogTrigger` is the button that opens the alert dialog. It has no look of its own. Spread `buttonAttrs()` onto it to make it look like a button.
+
+`AlertDialogContent` is the panel. It renders into `document.body`, with the overlay behind it, so a parent with `overflow: hidden` does not clip it.
+
+`AlertDialogHeader` groups the title and the description. `AlertDialogTitle` is the heading and labels the dialog. `AlertDialogDescription` says what the decision costs.
+
+`AlertDialogFooter` groups the buttons. Write the cancel button first and the action last: on a screen at least 40rem wide the footer puts them in a row with the action at the end, and on a narrow screen it stacks them with the action at the top.
+
+`AlertDialogCancel` dismisses the dialog without acting and returns focus to the trigger. It takes focus when the dialog opens.
+
+`AlertDialogAction` confirms the decision. It closes the dialog and runs your click handler: `onClick` in React, `@click` in Vue, `onclick` in Svelte. The close is requested first, so `onOpenChange(false)` fires before your handler. For a request that must finish before the dialog closes, see [Wait for a request](#wait-for-a-request).
+
+Both buttons look like a `Button`. They take `variant` and `size` with the same values. The action is `default` and the cancel button is `outline` until you say otherwise. Use `variant="destructive"` on an action that deletes something.
+
+Every alert dialog needs a name. Put an `AlertDialogTitle` in it, or an `aria-label` on `AlertDialogContent`. Add an `AlertDialogDescription` that says what the choice does.
+
+## Examples
+
+### Controlled
+
+Control the open state when other code opens or closes the dialog. Pass `open` and `onOpenChange` in React, use `v-model:open` in Vue, or `bind:open` in Svelte.
+
+<AlertDialogDemo example="controlled" />
+
+You do not need an `AlertDialogTrigger`. Open the dialog from any button by setting the state. When it closes, focus returns to the element that had focus before it opened.
+
+`onOpenChange` fires with the requested state on a trigger press, Escape, `AlertDialogCancel`, and `AlertDialogAction`. In React and Vue, a controlled `AlertDialog` shows what you pass: if you do not update your state, the dialog does not change.
+
+<Callout kind="warning" title="In Svelte, open without bind: does not write back">
+  `<AlertDialog open={isOpen} />` passes your variable in, but never writes to it. Closing the dialog changes the dialog and leaves `isOpen` as it was, so the two disagree. Use `bind:open={isOpen}`.
+</Callout>
+
+### Wait for a request
+
+`AlertDialogAction` closes the dialog in the same click, and its click handler cannot stop that. The close request reaches `onOpenChange` before your click handler runs, so `onOpenChange` cannot know that a request has started. To keep the dialog open while a request runs, put a `Button` in the footer in place of the action. It does not close anything, so you decide when to close.
+
+<AlertDialogDemo example="async" />
+
+Control `open` and ignore close requests while the request runs, so Escape cannot dismiss the dialog halfway. In React, check your flag in `onOpenChange`. In Vue, bind `:open` and listen to `@update:open` instead of `v-model:open`, so you can drop the update. In Svelte, use a function binding: `bind:open={() => open, setOpen}`.
+
+The `Button` has `loading` set while the request runs. It shows a spinner, ignores presses, and stays focusable, so focus does not jump away. While the request runs, the cancel button and Escape do nothing, because `onOpenChange` ignores them. When the request ends, set `open` to `false`, and focus returns to the trigger.
+
+Handle a failed request before you close. Keep the dialog open and show the error in it, so the reader can try again or cancel.
+
+### Close on outside press
+
+A press outside does not close an alert dialog by default, because a stray press would answer a question the reader has not read. Set `closeOnInteractOutside` to close it on a press or a focus move outside the content and the trigger.
+
+<AlertDialogDemo example="outside" />
+
+Use it only when closing is the same as cancelling, and cancelling is harmless and easy to undo. In the example, a press outside keeps the draft. Do not use it when the reader could take a dismissal for an answer, or when the dialog is the only place a warning appears.
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={alertDialogSpec} />
+
+The overlay is `position: fixed` and covers the page with a dimmed layer. The content is a centered panel, at most 28rem wide, that never grows taller than the page. It is narrower than a dialog because it asks one question. Set a width with a class on `AlertDialogContent`, for example `className="max-w-sm"`.
+
+The action and the cancel button have their own anatomy and wear the Button look through the recipe. `variant` and `size` write `data-variant` and `data-size`, and nothing is written when you leave them out. A `data-variant` or `data-size` you pass directly wins over the prop.
+
+The overlay and the content animate in on `data-state="open"` and out on `data-state="closed"`. They stay mounted until the exit animation ends. The animation is skipped for readers who prefer reduced motion.
+
+<Callout title="A trigger with buttonAttrs() takes the button look">
+  `buttonAttrs()` sets the trigger's `data-scope` and `data-slot` to the button anatomy, so the button recipe styles it and `[data-scope="alert-dialog"][data-slot="trigger"]` no longer matches. ARIA, ids, and `data-state` stay.
+</Callout>
+
+## Accessibility
+
+The content is a `role="alertdialog"` with `aria-modal="true"`. Give it a name with `AlertDialogTitle`, or with an `aria-label` on `AlertDialogContent` when there is no visible heading. An `AlertDialogDescription` describes it, and assistive technology reads the description when the dialog opens.
+
+Name the buttons for what they do. Write "Delete project" and "Cancel", not "Yes" and "No", so the choice reads clearly out of context.
+
+When the dialog opens, focus moves to the cancel button. While it is open, Tab and Shift + Tab wrap inside the content, and the rest of the page is inert and hidden from assistive technology. When it closes, focus returns to the trigger, or to the element `finalFocus` returns.
+
+If you set `initialFocus` to the action, Enter right after the dialog opens confirms the decision. Leave the default for a destructive action.
+
+<SpecKeyboard spec={alertDialogSpec} />
+
+<SpecAria spec={alertDialogSpec} />
+
+## API reference
+
+The tables below come from `alertDialogSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The product `AlertDialogContent` also takes `container`, `overlayProps`, and `forceMount`.
+
+A few limits apply in every framework:
+
+- `initialFocus` and `finalFocus` return an element, or `null` for the default. They are read when the dialog opens and closes, so a ref is set by then.
+- `useAlertDialog()` returns the alert dialog api: `open` and `setOpen`. Call it in a component rendered inside the dialog. In Vue and Svelte it returns a getter, so reads stay reactive.
+- `AlertDialogAction` and `AlertDialogCancel` close the dialog on every click. Neither takes a prop to stop that.
+
+Some limits are framework-specific:
+
+- In React, `AlertDialog` is a client component. From a Server Component, use the flat names (`AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, …): the static members (`AlertDialog.Trigger`, `AlertDialog.Content`) exist only in client code.
+- In Vue, write props in kebab-case in a template: `close-on-interact-outside`, `:close-on-escape="false"`. A `:open` without `@update:open` freezes the dialog.
+- In Svelte, `open` without `bind:` does not write back. To keep the state in the parent, use `bind:open`, or a function binding (`bind:open={() => open, (next) => …}`).
+
+<SpecApi spec={alertDialogSpec} />

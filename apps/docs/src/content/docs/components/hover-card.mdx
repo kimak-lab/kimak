@@ -1,0 +1,143 @@
+---
+title: Hover Card
+description: A card that previews what is behind a link when a sighted user hovers or focuses it.
+group: Overlays
+---
+
+import { hoverCardSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import HoverCardDemo from "../../../components/demos/HoverCardDemo.astro";
+import Installation from "../../../components/Installation.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<HoverCardDemo example="demo" />
+
+## Features
+
+- Opens after a delay when the pointer rests on the trigger, or when it keeps keyboard focus.
+- Stays open while the pointer or focus is on the trigger or on the card, so the pointer can move onto the card.
+- Holds text and links. Its text can be selected, and a link in it can be clicked.
+- Closes on Escape, and after a delay once the pointer and focus have left both.
+- Places itself on any side of the trigger, then flips and shifts to stay in the viewport. It has an optional arrow.
+- Works controlled or uncontrolled, and keeps its exit animation.
+
+## Installation
+
+<Installation component="hover-card" />
+
+## Anatomy
+
+<AnatomyCode tree={["HoverCard", ["HoverCardTrigger", "HoverCardContent"]]} />
+
+<SpecAnatomy spec={hoverCardSpec} />
+
+The product `HoverCardContent` renders three parts in one: a portal, the positioner, and the content. It adds the arrow when you set `showArrow`, and `portalled={false}` renders the card in place instead of in a portal. To place the parts yourself, use `HoverCardPortal`, `HoverCardPositioner`, `HoverCardContent`, and `HoverCardArrow` from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
+
+## Usage
+
+<HoverCardDemo example="demo" view="code" />
+
+`HoverCard` owns the open state and renders no element.
+
+`HoverCardTrigger` is an `<a>`. It stays a plain link: the hover card adds no ARIA to it, and a click follows the link. Give it an `href`, so it can take keyboard focus. It has no look of its own.
+
+`HoverCardContent` is the card. It renders into `document.body`, so a parent with `overflow: hidden` does not clip it. Its content is your markup: text, links, and a picture.
+
+`side`, `align`, and `sideOffset` are props of `HoverCard`, not of `HoverCardContent`.
+
+### Hover Card, Tooltip, or Popover
+
+- Use a [Tooltip](/docs/components/tooltip) for a short text label on a control, such as an icon-only button.
+- Use a Hover Card to preview what is behind a link. It holds richer content, and only sighted users with a pointer or a keyboard see it.
+- Use a [Popover](/docs/components/popover) for content or controls that the user opens on purpose, with a click. It works for everyone, including on touch.
+
+<Callout kind="warning" title="A hover card is supplementary">
+  Everything in the card must also be reachable by following the link. Screen readers do not announce the card. A touch screen has no hover, so a tap on the trigger follows the link and shows no card. Do not put the only copy of an action or of information in a hover card.
+</Callout>
+
+## Examples
+
+### Sides
+
+Use `side` to choose where the card opens. When that side has no room, it flips to the opposite side. `align` sets the position along the trigger (`start`, `center`, or `end`) and follows `dir`.
+
+<HoverCardDemo example="sides" />
+
+### Delay
+
+The card opens after `openDelay` (700 ms) and closes `closeDelay` (300 ms) after the pointer and focus have left the trigger and the card. A short close delay gives the pointer time to cross the gap between the trigger and the card.
+
+<HoverCardDemo example="delay" />
+
+Keep the open delay long enough that a pointer passing over the link does not open the card. Keyboard focus follows the same open delay, unlike a [Tooltip](/docs/components/tooltip).
+
+### Controlled
+
+Control the open state when other code opens or closes the card. Pass `open` and `onOpenChange` in React, use `v-model:open` in Vue, or `bind:open` in Svelte.
+
+<HoverCardDemo example="controlled" />
+
+`onOpenChange` fires with the requested state when the pointer, focus, or Escape asks for a change. In React and Vue, a controlled `HoverCard` shows what you pass: if you do not update your state, the card does not change.
+
+<Callout kind="warning" title="In Svelte, open without bind: does not write back">
+  `<HoverCard open={isOpen} />` passes your variable in, but never writes to it. The card then opens and closes on hover while `isOpen` stays as it was. Use `bind:open={isOpen}`.
+</Callout>
+
+### Arrow
+
+Set `showArrow` on `HoverCardContent` to add an arrow that points at the trigger. It is off by default.
+
+<HoverCardDemo example="arrow" />
+
+### Link preview
+
+Use a hover card on a link inside a paragraph to show a summary of the page it opens. The card can hold links of its own.
+
+<HoverCardDemo example="link-preview" />
+
+Move the pointer from the link onto the card. The card stays open, its text can be selected, and the link in it can be clicked.
+
+A click puts focus on the link in the card, and the card stays open while focus is inside it. It closes when focus moves elsewhere, on Escape, or on a press outside.
+
+By default a keyboard user can focus the link and see the card, but cannot Tab into it. The card is rendered at the end of the page, so Tab from the trigger goes to the next element of the page. Every link in the card must also be reachable from the page it previews.
+
+To let a keyboard user Tab into the card, render it next to the trigger. Pass `portalled={false}` to the product `HoverCardContent`, or leave `HoverCardPortal` out when you compose the headless parts.
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={hoverCardSpec} />
+
+The positioner is `position: fixed` and moves with `transform`. It measures again on scroll, on resize, and when the trigger or content resizes. `data-side` and `data-align` on the positioner, the content, and the arrow report the placement after flipping.
+
+The content takes the surface of a [Popover](/docs/components/popover): border, background, and shadow. It is 16rem wide and at most as wide as the space the positioner measured. Set another width with a class on `HoverCardContent`, for example `className="w-80"`.
+
+The content animates in on `data-state="open"` and out on `data-state="closed"`. It stays mounted until the exit animation ends, and the animation is skipped for readers who prefer reduced motion.
+
+## Accessibility
+
+A hover card is for sighted users. The content has no role, the trigger gets no ARIA, and the card is not announced to screen readers. The trigger stays a plain link with its own name.
+
+Everything in the card must be reachable another way. A user who cannot see the card, or who cannot hover, follows the link and finds the same information there.
+
+Keyboard focus on the trigger opens the card after the open delay, like hover does. Focus that follows a pointer press does not open it, and a touch pointer never does. Opening the card never moves focus, and closing it returns none.
+
+The card is dismissable (Escape), hoverable (the pointer can move onto it), and persistent (it stays until the pointer and focus have left both parts).
+
+Tab from the trigger does not go into the card, because the card is rendered at the end of the document. A keyboard user cannot reach the links in it, so do not rely on them. To render the card next to the trigger, pass `portalled={false}` to the product `HoverCardContent`, or leave `HoverCardPortal` out when you compose the headless parts.
+
+<SpecKeyboard spec={hoverCardSpec} />
+
+<SpecAria spec={hoverCardSpec} />
+
+## API reference
+
+The tables below come from `hoverCardSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The product `HoverCardContent` also takes `showArrow`, `portalled`, `container`, and `forceMount`.
+
+<SpecApi spec={hoverCardSpec} />

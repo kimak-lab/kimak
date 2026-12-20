@@ -33,7 +33,7 @@
   import { useFieldControl } from "../field/context.js";
   import { mergeProps } from "../merge-props.js";
   import { normalizeProps } from "../normalize-props.js";
-  import { useMachine } from "../use-machine.svelte.js";
+  import { tracked, useMachine } from "../use-machine.svelte.js";
   import { provideSwitchContext } from "./context.js";
   import type { SwitchRootProps } from "./types.js";
 
@@ -74,7 +74,7 @@
       onCheckedChange?.(next);
     },
   }));
-  const api = $derived(connectSwitch(service, normalizeProps));
+  const api = $derived.by(() => connectSwitch(tracked(service), normalizeProps));
   provideSwitchContext({ getApi: () => api, service });
 
   const merged = $derived(mergeProps(api.getRootProps(), bound.attrs, split[1]));

@@ -41,7 +41,12 @@ export const sliderSpec = {
       default: "[min]",
     },
     min: { type: "number", description: "The smallest value.", default: "0" },
-    max: { type: "number", description: "The largest value.", default: "100" },
+    max: {
+      type: "number",
+      description:
+        "The largest value. A thumb can always reach it, also when it is not a whole number of steps from `min`; the last step is then shorter.",
+      default: "100",
+    },
     step: {
       type: "number",
       description:

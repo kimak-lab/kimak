@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { flushSync } from "svelte";
-import type { DialogService } from "@kimak/core";
-import { dialogSpec } from "@kimak/spec";
+import type { DialogService, DialogVariant } from "@kimak/core";
+import { createAnatomy, dialogAnatomy, dialogSpec } from "@kimak/spec";
 import { expectNoAxeViolations, press } from "@kimak/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AsContentExample from "./__fixtures__/as-content-example.svelte";
@@ -18,6 +18,10 @@ import RefExample from "./__fixtures__/ref-example.svelte";
 import StateExample from "./__fixtures__/state-example.svelte";
 import TwinExample from "./__fixtures__/twin-example.svelte";
 import UnboundExample from "./__fixtures__/unbound-example.svelte";
+import VariantCounterExample from "./__fixtures__/variant-counter-example.svelte";
+import VariantExample from "./__fixtures__/variant-example.svelte";
+import VariantNestedExample from "./__fixtures__/variant-nested-example.svelte";
+import VariantProbeExample from "./__fixtures__/variant-probe-example.svelte";
 import {
   Dialog,
   DialogClose,
@@ -300,6 +304,40 @@ describe("Dialog", () => {
     expect(container).not.toHaveAttribute("aria-hidden");
   });
 
+  it("renders no overlay while the dialog is not modal", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(Example, { modal: false });
+    await opened(user);
+    expect(dialog()).not.toBeNull();
+    expect(overlay()).toBeNull();
+
+    // The overlay follows the live prop, so it appears once the dialog turns modal.
+    await rerender({ modal: true });
+    expect(overlay()).not.toBeNull();
+  });
+
+  it("renders no overlay for a non-modal dialog even with forceMount", async () => {
+    render(Example, { modal: false, forceMount: true });
+    await waitFor(() => {
+      expect(dialog()).not.toBeNull();
+    });
+    expect(overlay()).toBeNull();
+  });
+
+  it("closes on a press on the page behind a non-modal dialog and the press reaches the element", async () => {
+    const user = userEvent.setup();
+    render(Example, { modal: false });
+    const onOutsideClick = vi.fn();
+    const outside = screen.getByRole("button", { name: "Outside" });
+    outside.addEventListener("click", onOutsideClick);
+
+    await opened(user);
+    await user.click(outside);
+
+    expect(dialog()).toBeNull();
+    expect(onOutsideClick).toHaveBeenCalledTimes(1);
+  });
+
   it("does not lock, hide, or trap anything while not modal", async () => {
     const user = userEvent.setup();
     const { container } = render(Example, { modal: false });
@@ -559,5 +597,85 @@ describe("Dialog", () => {
       await view.rerender({ showTrigger: false });
       expect(consumerRef).toHaveBeenLastCalledWith(null);
     });
+  });
+});
+
+describe("Dialog variant", () => {
+  const noteAnatomy = createAnatomy("note-dialog", [...dialogAnatomy.parts, "ok"] as const);
+  const noteVariant: DialogVariant = {
+    anatomy: noteAnatomy,
+    role: "alertdialog",
+    defaults: { closeOnInteractOutside: false },
+  };
+
+  it("emits the scope and the role of the variant on every part", async () => {
+    const user = userEvent.setup();
+    render(VariantExample, { variant: noteVariant });
+    await user.click(trigger());
+
+    const content = screen.getByRole("alertdialog", { name: "Profile" });
+    expect(content).toHaveAttribute("aria-modal", "true");
+    expect(content).toHaveAccessibleDescription("Change your name.");
+    for (const slot of dialogAnatomy.parts) {
+      const part = document.querySelector(`[data-slot="${slot}"]`);
+      expect(part, slot).toHaveAttribute("data-scope", "note-dialog");
+    }
+    expect(document.querySelector('[data-scope="dialog"]')).toBeNull();
+    expect(trigger()).toHaveAttribute("aria-controls", content.id);
+  });
+
+  it("applies the defaults of the variant and still lets a prop override them", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(VariantExample, { variant: noteVariant });
+    await user.click(trigger());
+    await user.click(overlay() as Element);
+    expect(screen.queryByRole("alertdialog")).not.toBeNull();
+    unmount();
+
+    render(VariantExample, { variant: noteVariant, closeOnInteractOutside: true });
+    await user.click(trigger());
+    await user.click(overlay() as Element);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("keeps the dialog effects running across re-renders of the content", async () => {
+    const user = userEvent.setup();
+    render(VariantCounterExample, { variant: noteVariant });
+    await screen.findByRole("alertdialog");
+    await user.click(screen.getByRole("button", { name: "Count 0" }));
+    await user.click(screen.getByRole("button", { name: "Count 1" }));
+    // Restarted effects would unlock and lock the scroll again; the lock must have held.
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await user.keyboard("{Escape}");
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("reads the variant through useDialogVariant, and the plain dialog elsewhere", () => {
+    const { unmount } = render(VariantProbeExample, { variant: noteVariant });
+    expect(screen.getByTestId("role")).toHaveTextContent("alertdialog");
+    unmount();
+    render(VariantProbeExample);
+    expect(screen.getByTestId("role")).toHaveTextContent("dialog");
+  });
+
+  it("emits the dialog scope and role when no variant is given", async () => {
+    const user = userEvent.setup();
+    render(Example);
+    await user.click(trigger());
+    expect(screen.getByRole("dialog", { name: "Profile" })).toHaveAttribute("data-scope", "dialog");
+    expect(document.querySelector('[data-slot="close"]')).toHaveAttribute("data-scope", "dialog");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("gives a nested dialog its own variant", async () => {
+    const user = userEvent.setup();
+    render(VariantNestedExample, { variant: noteVariant });
+    await user.click(screen.getByRole("button", { name: "Open outer" }));
+    await user.click(screen.getByRole("button", { name: "Open inner" }));
+    // The outer content is inert behind the inner modal, so it is not in the accessibility tree.
+    const outer = document.querySelector('[aria-label="Outer"]');
+    expect(outer).toHaveAttribute("data-scope", "note-dialog");
+    expect(outer).toHaveAttribute("role", "alertdialog");
+    expect(screen.getByRole("dialog", { name: "Inner" })).toHaveAttribute("data-scope", "dialog");
   });
 });

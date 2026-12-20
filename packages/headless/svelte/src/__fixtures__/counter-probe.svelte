@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Service } from "@kimak/core";
   import { untrack } from "svelte";
-  import { useMachine } from "../use-machine.svelte.js";
+  import { tracked, useMachine } from "../use-machine.svelte.js";
   import { createCounterMachine, type CounterEvent, type CounterProps } from "./counter-machine.js";
 
   let {
@@ -16,8 +16,8 @@
   untrack(() => onService)?.(service);
 </script>
 
-<button type="button" data-testid="count">{service.getSnapshot().context}</button>
-<span data-testid="prop">{service.getSnapshot().props.count}</span>
+<button type="button" data-testid="count">{tracked(service).getSnapshot().context}</button>
+<span data-testid="prop">{tracked(service).getSnapshot().props.count}</span>
 <button type="button" data-testid="increment" onclick={() => service.send({ type: "INCREMENT" })}>
   Increment
 </button>

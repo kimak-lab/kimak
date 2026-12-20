@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import userEvent from "@testing-library/user-event";
 import { machinePropKeys } from "@kimak/core";
 import { sliderSpec } from "@kimak/spec";
@@ -763,6 +763,22 @@ describe("Slider", () => {
       expect(thumbs()).toHaveLength(2);
       for (const element of thumbs()) expect(element).toHaveAccessibleName("Price");
       expect(byText("Price")).toHaveAttribute("for", root().id);
+    });
+
+    it("names every thumb with the field's label after server rendering and hydration", async () => {
+      const container = document.createElement("div");
+      container.innerHTML = await renderToString(createSSRApp(FieldExample));
+      document.body.append(container);
+      const app = createSSRApp(FieldExample);
+      app.mount(container);
+      unmount = () => app.unmount();
+      await nextTick();
+      await flushPromises();
+      expect(thumbs()).toHaveLength(2);
+      for (const element of thumbs()) {
+        expect(element).toHaveAttribute("aria-labelledby", byText("Price").id);
+        expect(element).toHaveAccessibleName("Price");
+      }
     });
 
     it("lets a thumb's own aria-label win over the field's label", async () => {

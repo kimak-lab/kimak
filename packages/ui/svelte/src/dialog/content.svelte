@@ -3,8 +3,9 @@
   The dialog panel with its plumbing in one part: renders `DialogPortal` >
   `DialogOverlay` + `DialogContent`, and an empty close button as the last
   child of the panel (`showCloseButton`, named by `closeLabel`). Attributes go
-  to the content; `overlayProps` go to the overlay. Mounted while open and
-  until its exit animation finishes.
+  to the content; `overlayProps` go to the overlay. The overlay renders only
+  while the dialog is modal. Mounted while open and until its exit animation
+  finishes.
 -->
 <script lang="ts">
   import {
@@ -34,7 +35,7 @@
      * @default document.body
      */
     container?: HTMLElement | null;
-    /** Props forwarded to the backdrop. */
+    /** Props forwarded to the backdrop, which a non-modal dialog does not render. */
     overlayProps?: Omit<DialogOverlayProps, "children" | "forceMount">;
   }
 

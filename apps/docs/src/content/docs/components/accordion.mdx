@@ -1,0 +1,176 @@
+---
+title: Accordion
+description: A stack of headings that each show and hide one section of content, with one section open at a time or, with multiple, any number.
+group: Navigation
+---
+
+import { accordionSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import AccordionDemo from "../../../components/demos/AccordionDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<AccordionDemo example="demo" />
+
+## Features
+
+- Shows the content of an open item and removes the content of the others from the page.
+- Opens one item at a time, or any number with `multiple`. The value is always an array of strings.
+- Wraps every trigger in a heading, and lets you choose the level of the heading.
+- Keeps every trigger in the tab order. The arrow keys, Home, and End jump between the triggers.
+- Animates the height of the content as it opens and closes, and plays no opening animation for an item that starts open.
+- Works controlled or uncontrolled: `value` and `onValueChange` in React, `v-model:value` in Vue, `bind:value` in Svelte.
+
+## Installation
+
+<Installation component="accordion" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={["Accordion", [["AccordionItem", ["AccordionTrigger", "AccordionContent"]]]]}
+/>
+
+<SpecAnatomy spec={accordionSpec} />
+
+The table lists six parts. The product components bundle them in pairs: `AccordionTrigger` renders the `header` with the `trigger` inside it, and `AccordionContent` renders the `content` with the `body` inside it. The headless parts `AccordionHeader` and `AccordionBody` are exported too, for when you need to place them yourself.
+
+## Usage
+
+<AccordionDemo example="demo" view="code" />
+
+`Accordion` is the root. It renders a `<div>` and runs the state.
+
+`AccordionItem` is one section. It renders a `<div>`. Give it a `value`, unique in the accordion and not empty. The value of an open item is in the accordion's `value`.
+
+`AccordionTrigger` is the button of an item. It renders an `<h3>` with a `<button>` inside it. Props go to the button. Use `headerProps` to reach the heading.
+
+`AccordionContent` is the section that the trigger shows. It renders a `<div role="region">`, and inside it a `<div>` that holds your content. That inner `<div>` carries the padding and the text size.
+
+`value` and `defaultValue` are arrays, whether `multiple` is set or not. `defaultValue={["shipping"]}` opens the item with the value `shipping`. Without a `defaultValue`, every item starts closed.
+
+Without `multiple`, opening an item closes the one that was open. Pressing the trigger of the open item closes it, so the reader can always close every item. See [One item always open](#one-item-always-open) if you need the opposite.
+
+<Callout title="Accordion, Tabs, or Collapsible?">
+  Use an accordion for a list of sections that a reader scans and opens one by one, such as an FAQ.
+  Use [Tabs](/docs/components/tabs) when the sections are alternatives and one is always visible.
+  Use [Collapsible](/docs/components/collapsible) for a single region.
+</Callout>
+
+## Examples
+
+### Multiple items open
+
+Set `multiple` to let the reader open any number of items. Each trigger then only toggles its own item.
+
+<AccordionDemo example="multiple" />
+
+Pass `defaultValue` an array with every item that starts open. In the example, two items start open.
+
+### One item always open
+
+Without `multiple`, the reader can close the open item. The accordion has no prop that prevents it, because the state stays in your hands when you need a rule: control the `value`, and ignore a change that would leave every item closed.
+
+<AccordionDemo example="always-open" />
+
+`onValueChange` fires with the values that are requested. When the array is empty, the reader pressed the open item. The example does not store it, so the item stays open. In Vue, listen to `@update:value`. In Svelte, use a function binding, as the example does.
+
+<Callout kind="warning" title="In Svelte, only a function binding can refuse a change">
+  `bind:value` writes every change into your variable. `value={open}` with `onValueChange` does
+  not refuse anything either: the accordion keeps the change itself, so the item closes while your
+  variable still holds the old array.
+</Callout>
+
+### Controlled
+
+Control the value when other code reads it or changes it. Pass `value` and `onValueChange` in React, use `v-model:value` in Vue, or `bind:value` in Svelte.
+
+<AccordionDemo example="controlled" />
+
+Here the buttons set the value to every item, or to an empty array. A controlled `Accordion` shows what you pass: if you do not update your state, the items do not change.
+
+Without `multiple`, pass at most one value. The accordion does not trim a longer array, and every item in it shows as open.
+
+<Callout kind="warning" title="In Svelte, value without bind: does not write back">
+  `<Accordion value={open} />` passes your variable in, but never writes to it. Pressing a trigger
+  changes the accordion and leaves `open` as it was, so the two disagree. Use `bind:value={open}`.
+  The bound array reaches the accordion only as a new array: `open.push("a")` changes nothing, so
+  assign `open = [...open, "a"]`.
+</Callout>
+
+### Disabled
+
+Set `disabled` on an `AccordionItem` to make that item unavailable. Set it on `Accordion` to disable every item.
+
+<AccordionDemo example="disabled" />
+
+The trigger of a disabled item is natively `disabled`: it leaves the tab order, the arrow keys skip it, and a click does nothing. A disabled item keeps its state: an item that is open when it becomes disabled stays open, and `defaultValue` can open a disabled item.
+
+### Heading level
+
+Each trigger is inside a heading, an `<h3>` by default. Pick the level that fits the outline of your page, so a screen reader user can move between sections by heading. Set it with `headerProps` on every `AccordionTrigger`: `{{ render: <h2 /> }}` in React, and `{{ as: "h2" }}` in Vue and Svelte.
+
+<AccordionDemo example="heading-level" />
+
+The level changes only the element. The look is the same. The accordion has no prop to set the level of all the items at once, so repeat it on each trigger.
+
+### Horizontal
+
+Set `orientation="horizontal"` to lay the items out in a row. The left and right arrows then move focus between the triggers, and the up and down arrows do nothing.
+
+<AccordionDemo example="horizontal" />
+
+The recipe lays the root out as a row and gives every item an equal share of the width. It separates the items with a border at their end, and it adds no horizontal padding, so the example adds some to each `AccordionItem`. An item that opens grows downwards, so the row gets taller. In right-to-left text, set `dir="rtl"` and the left and right arrows swap.
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={accordionSpec} />
+
+The recipe separates the items with a border below each one, and none below the last. The trigger fills the row, with the text at the start and a chevron at the end that turns while the item is open (`data-state="open"`). A disabled trigger is dimmed and takes no pointer events. An `<svg>` placed directly inside a trigger replaces the chevron and turns the same way.
+
+The content animates its `height` for 200 ms, from `0` to its natural size and back. The natural size is measured while the content is mounted and written as `--kimak-accordion-content-height` and `--kimak-accordion-content-width`, in px. The content stays mounted until its closing animation ends. The animation is skipped for readers who prefer reduced motion.
+
+The content cannot hold padding, because its height goes down to `0`. The body inside it carries the padding and the text size. Style the body, not the content.
+
+A `forceMount` content that is closed has `data-state="closed"` and `hidden`. The browser hides it, so do not set `display` on a content in your own CSS: it would show the hidden ones.
+
+## Accessibility
+
+Every trigger is a native `<button>` inside a heading, so a screen reader announces the headings and lets the reader jump between them. Choose the heading level that fits your page. Name each trigger with its text.
+
+Each trigger has `aria-expanded`. It has `aria-controls` only while its content is in the page, and the content has `role="region"` and `aria-labelledby` only while its trigger is in the page. An element never points at one that is missing.
+
+Every enabled trigger is a tab stop. Tab moves through the triggers and the open contents in document order. The arrow keys, Home, and End are a shortcut between triggers. They move focus and do not toggle.
+
+Each open content is a landmark. An accordion with many items open at once adds many landmarks to the page, which makes the landmark list long for a screen reader user. For a long list, keep `multiple` off.
+
+<SpecKeyboard spec={accordionSpec} />
+
+<SpecAria spec={accordionSpec} />
+
+## API reference
+
+The tables below come from `accordionSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+A few limits apply in every framework:
+
+- Keep every `AccordionTrigger` a `<button>`. Another tag loses native focus, Space activation, and `disabled`.
+- Each item `value` must be unique and not empty. Triggers and contents are matched to their item by it.
+- `ids` overrides only the root. The ids of triggers and contents derive from the root `id`, their part, and the item value.
+- `onValueChange` fires when a user toggles an item. It does not tell which item changed: compare the new array with the old one.
+- Call `useAccordion()` in a component rendered inside `Accordion` to read the api. In Vue and Svelte it returns a getter, so reads stay reactive.
+
+Some limits are framework-specific:
+
+- In React, `Accordion` is a client component. From a Server Component, use the flat names (`Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent`): the static members (`Accordion.Item`, `Accordion.Trigger`, `Accordion.Content`) exist only in client code. `headerProps` takes `render`, and `bodyProps` takes the props of the body `<div>`.
+- In Vue, pass `defaultValue` as `:default-value` or `default-value`, and `forceMount` as `force-mount`. A `:value` without `@update:value` freezes the accordion. `headerProps` and `bodyProps` take `as` and the attributes of the element.
+- In Svelte, `value` without `bind:` does not write back. To keep the state in the parent, use `bind:value`, or a function binding (`bind:value={() => value, (next) => …}`). `headerProps` and `bodyProps` take `as` and the attributes of the element.
+
+<SpecApi spec={accordionSpec} />

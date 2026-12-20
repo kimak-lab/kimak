@@ -9,7 +9,7 @@ import {
   DialogTitle as HeadlessTitle,
   DialogTrigger as HeadlessTrigger,
 } from "@kimak/headless-svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   Dialog,
   DialogClose,
@@ -23,6 +23,7 @@ import {
 } from "./index.js";
 import Controlled from "./__fixtures__/controlled.svelte";
 import Fixture from "./__fixtures__/dialog.svelte";
+import NonModal from "./__fixtures__/non-modal.svelte";
 import OverlayProps from "./__fixtures__/overlay-props.svelte";
 import UseDialog from "./__fixtures__/use-dialog.svelte";
 
@@ -68,6 +69,23 @@ describe("Dialog sugar", () => {
     const overlay = document.querySelector('[data-slot="overlay"]');
     expect(overlay?.parentElement).toBe(content.parentElement);
     expect(overlay).toHaveAttribute("data-state", "open");
+  });
+
+  it("renders no overlay while the dialog is not modal", async () => {
+    const user = userEvent.setup();
+    render(NonModal);
+    const onOutsideClick = vi.fn();
+    const outside = screen.getByRole("button", { name: "Outside" });
+    outside.addEventListener("click", onOutsideClick);
+
+    await open(user);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="overlay"]')).toBeNull();
+
+    // The page behind is usable: the press closes the dialog and reaches the element.
+    await user.click(outside);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onOutsideClick).toHaveBeenCalledTimes(1);
   });
 
   it("renders an empty close button after the children, named by closeLabel", async () => {

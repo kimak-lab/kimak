@@ -1,6 +1,6 @@
 import type { PopoverProps } from "@kimak/core";
 import type { Snippet } from "svelte";
-import type { PartProps, PresencePartProps } from "../types.js";
+import type { ButtonPartProps, PartProps, PresencePartProps } from "../types.js";
 
 /**
  * Props of `PopoverRoot`: the popover machine props. Supports `bind:open`
@@ -12,7 +12,7 @@ export interface PopoverRootProps extends PopoverProps {
 }
 
 /** Props of `PopoverTrigger`, the button that toggles the popover. */
-export type PopoverTriggerProps = PartProps;
+export type PopoverTriggerProps = ButtonPartProps;
 
 /** Props of `PopoverPositioner`, the fixed-position wrapper placed next to the trigger. */
 export type PopoverPositionerProps = PresencePartProps;
@@ -27,4 +27,4 @@ export type PopoverTitleProps = PartProps;
 export type PopoverDescriptionProps = PartProps;
 
 /** Props of `PopoverClose`, a button that closes the popover. */
-export type PopoverCloseProps = PartProps;
+export type PopoverCloseProps = ButtonPartProps;

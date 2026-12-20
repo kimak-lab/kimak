@@ -1,7 +1,7 @@
 import { sliderAnatomy } from "@kimak/spec";
 import { describe, expect, it } from "vitest";
 import { collectSelectors, findRule, unscopedSelectors } from "../testing/recipe-css";
-import { tokens } from "../theme";
+import { mix, tokens } from "../theme";
 import { sliderRecipe } from "./slider.recipe";
 
 const css = sliderRecipe();
@@ -29,7 +29,7 @@ describe("sliderRecipe", () => {
     expect(findRule(css, track)).toMatchObject({
       position: "relative",
       borderRadius: "9999px",
-      backgroundColor: tokens.muted,
+      backgroundColor: mix(tokens.foreground, 12),
     });
     expect(findRule(css, range)).toEqual({ backgroundColor: tokens.primary });
     expect(findRule(css, thumb)).toMatchObject({

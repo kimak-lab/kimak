@@ -9,6 +9,12 @@ import { dialogVariant, getDialogBehavior, type DialogVariant } from "./dialog.v
 export interface DialogApi<T extends PropTypes = DictPropTypes> {
   /** Whether the dialog is open. */
   open: boolean;
+  /**
+   * Whether the dialog is modal: the `modal` prop when set, else the variant's default. The
+   * overlay part renders only while this is true, because a non-modal dialog leaves the page
+   * usable and a backdrop would cover it.
+   */
+  modal: boolean;
   /** Requests an open state change, through `onOpenChange` when the dialog is controlled. */
   setOpen: (open: boolean) => void;
   getTriggerProps: () => T["button"];
@@ -66,6 +72,7 @@ export function connectDialog<T extends PropTypes>(
 
   return {
     open,
+    modal,
     setOpen: (next) => {
       service.send({ type: next ? "OPEN" : "CLOSE" });
     },

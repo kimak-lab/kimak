@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import userEvent from "@testing-library/user-event";
-import { defineComponent, h } from "vue";
-import { afterEach, describe, expect, it } from "vitest";
+import { defineComponent, h, type Component } from "vue";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DialogClose as DialogClosePart,
   DialogDescription as DialogDescriptionPart,
@@ -51,9 +51,23 @@ const Example = defineComponent({
   },
 });
 
+// A non-modal dialog next to a page element, to press on the page behind it.
+const NonModalExample = defineComponent({
+  name: "DialogSugarNonModalExample",
+  setup() {
+    return () => [
+      h(Dialog, { modal: false }, () => [
+        h(DialogTrigger, null, () => "Edit profile"),
+        h(DialogContent, { "aria-label": "Profile" }),
+      ]),
+      h("button", { type: "button" }, "Outside"),
+    ];
+  },
+});
+
 let unmount: (() => void) | undefined;
 
-function render(component: typeof Example, props: Record<string, unknown> = {}) {
+function render(component: Component, props: Record<string, unknown> = {}) {
   const wrapper = mount(component, { props, attachTo: document.body });
   unmount = () => wrapper.unmount();
   return wrapper;
@@ -111,6 +125,23 @@ describe("Dialog sugar", () => {
     expect(content.parentElement).toBe(document.body);
     expect(overlay()?.parentElement).toBe(document.body);
     expect(overlay()).toHaveAttribute("data-state", "open");
+  });
+
+  it("renders no overlay while the dialog is not modal", async () => {
+    const user = userEvent.setup();
+    render(NonModalExample);
+    const onOutsideClick = vi.fn();
+    const outside = button("Outside");
+    outside.addEventListener("click", onOutsideClick);
+
+    await user.click(trigger());
+    expect(dialog()).not.toBeNull();
+    expect(overlay()).toBeNull();
+
+    // The page behind is usable: the press closes the dialog and reaches the element.
+    await user.click(outside);
+    expect(dialog()).toBeNull();
+    expect(onOutsideClick).toHaveBeenCalledTimes(1);
   });
 
   it("renders an empty close button after the children, named by closeLabel", async () => {

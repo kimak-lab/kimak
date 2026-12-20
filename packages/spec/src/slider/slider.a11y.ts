@@ -113,7 +113,7 @@ export const sliderKeyboard = [
 /** What the slider does for assistive technology. */
 export const sliderAria = [
   "Every thumb has role=slider and is a tab stop, in the order of the values. aria-valuenow holds its value, aria-valuemin and aria-valuemax the slider's `min` and `max`, and aria-orientation the slider's orientation.",
-  "Name every thumb: with aria-label or aria-labelledby on the thumb, or with a FieldLabel when the slider is inside a Field. A range slider needs a different name per thumb, such as `Minimum price` and `Maximum price`.",
+  "Name every thumb: with aria-label or aria-labelledby on the thumb, or with a FieldLabel when the slider is inside a Field. A range slider needs a different name per thumb, such as `Minimum price` and `Maximum price`. Inside a Field the field's label names every thumb and wins over a thumb's own aria-label, so use a Field for a slider with one thumb and name the thumbs of a range slider yourself.",
   "Inside a Field, every thumb is labelled by the field's label (aria-labelledby) and described by the field's description and, while invalid, its error (aria-describedby). The field's label cannot point at a thumb with `for`, because a thumb is not a labelable element.",
   "When the number alone does not say what the value means, return a text from `getAriaValueText`, such as `50 percent` or `Monday`; it is written as aria-valuetext.",
   "Thumbs never cross. Each thumb's aria-valuemin and aria-valuemax stay the slider's `min` and `max`; a thumb that reaches its neighbor stops there, and the keys that would move it further do nothing.",

@@ -23,7 +23,8 @@ export const dialogParts = {
   overlay: {
     slot: "overlay",
     tag: "div",
-    description: "The backdrop that covers the page behind the content.",
+    description:
+      "The backdrop that covers the page behind the content. It renders only while the dialog is modal: a non-modal dialog leaves the page visible and usable.",
     dataAttrs: ["data-state"],
     dataStates: openStates,
     props: { forceMount },

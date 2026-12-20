@@ -2,7 +2,9 @@
   @component
   The backdrop behind the content. Mounted while the dialog is open, with
   `forceMount`, and until its exit animation finishes; `data-state` switches to
-  `closed` when the exit starts.
+  `closed` when the exit starts. It renders nothing while the dialog is not
+  modal, even with `forceMount`: a non-modal dialog leaves the page usable, and a
+  backdrop would dim and block it.
 -->
 <script lang="ts">
   import { mergeProps } from "../merge-props.js";
@@ -16,7 +18,7 @@
   const merged = $derived(mergeProps(getApi().getOverlayProps(), { ref: presence.ref }, rest));
 </script>
 
-{#if presence.mounted}
+{#if getApi().modal && presence.mounted}
   <svelte:element this={as} {...merged}>
     {@render children?.()}
   </svelte:element>

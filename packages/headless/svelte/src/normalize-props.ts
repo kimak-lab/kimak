@@ -87,7 +87,7 @@ function remapReactDialect(props: Dict): Dict {
  *
  * @example
  * ```ts
- * const api = $derived(connectPopover(service, normalizeProps));
+ * const api = $derived.by(() => connectPopover(tracked(service), normalizeProps));
  * ```
  */
 export const normalizeProps = createNormalizer<SveltePropTypes>(remapReactDialect);

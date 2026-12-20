@@ -1,4 +1,4 @@
-// Styles Slider: a thin rounded track in the muted color, a primary range inside it, and round
+// Styles Slider: a thin rounded track in a tint of the text color, a primary range inside it, and round
 // thumbs with a primary border, in both orientations, with hover, focus, invalid, read-only, and
 // disabled states in light and dark. Positions come from the machine as inline logical insets
 // in percent, so nothing here depends on the text direction. The thumbs are positioned against
@@ -47,7 +47,9 @@ export function sliderRecipe(): CssInJs {
       flexGrow: "1",
       overflow: "hidden",
       borderRadius: "9999px",
-      backgroundColor: tokens.muted,
+      // A tint of the text color, not the muted surface: on a muted surface (a card, a toolbar)
+      // a muted track would disappear and leave the range floating.
+      backgroundColor: mix(tokens.foreground, 12),
     },
     [`${track}${horizontal}`]: {
       width: "100%",

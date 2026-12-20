@@ -33,7 +33,7 @@
   import { useFieldControl } from "../field/context.js";
   import { mergeProps } from "../merge-props.js";
   import { normalizeProps } from "../normalize-props.js";
-  import { useMachine } from "../use-machine.svelte.js";
+  import { tracked, useMachine } from "../use-machine.svelte.js";
   import { provideCheckboxContext } from "./context.js";
   import type { CheckboxRootProps } from "./types.js";
 
@@ -72,7 +72,7 @@
       onCheckedChange?.(next);
     },
   }));
-  const api = $derived(connectCheckbox(service, normalizeProps));
+  const api = $derived.by(() => connectCheckbox(tracked(service), normalizeProps));
   provideCheckboxContext({ getApi: () => api, service });
 
   const merged = $derived(mergeProps(api.getRootProps(), bound.attrs, split[1]));

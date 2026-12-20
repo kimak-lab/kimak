@@ -24,10 +24,25 @@
       "svelte": "./dist/index.js",
       "import": "./dist/index.js"
     },
+    "./accordion": {
+      "types": "./dist/accordion/index.d.ts",
+      "svelte": "./dist/accordion/index.js",
+      "import": "./dist/accordion/index.js"
+    },
     "./alert": {
       "types": "./dist/alert/index.d.ts",
       "svelte": "./dist/alert/index.js",
       "import": "./dist/alert/index.js"
+    },
+    "./alert-dialog": {
+      "types": "./dist/alert-dialog/index.d.ts",
+      "svelte": "./dist/alert-dialog/index.js",
+      "import": "./dist/alert-dialog/index.js"
+    },
+    "./avatar": {
+      "types": "./dist/avatar/index.d.ts",
+      "svelte": "./dist/avatar/index.js",
+      "import": "./dist/avatar/index.js"
     },
     "./badge": {
       "types": "./dist/badge/index.d.ts",
@@ -59,15 +74,40 @@
       "svelte": "./dist/checkbox/index.js",
       "import": "./dist/checkbox/index.js"
     },
+    "./collapsible": {
+      "types": "./dist/collapsible/index.d.ts",
+      "svelte": "./dist/collapsible/index.js",
+      "import": "./dist/collapsible/index.js"
+    },
+    "./combobox": {
+      "types": "./dist/combobox/index.d.ts",
+      "svelte": "./dist/combobox/index.js",
+      "import": "./dist/combobox/index.js"
+    },
+    "./context-menu": {
+      "types": "./dist/context-menu/index.d.ts",
+      "svelte": "./dist/context-menu/index.js",
+      "import": "./dist/context-menu/index.js"
+    },
     "./dialog": {
       "types": "./dist/dialog/index.d.ts",
       "svelte": "./dist/dialog/index.js",
       "import": "./dist/dialog/index.js"
     },
+    "./dropdown-menu": {
+      "types": "./dist/dropdown-menu/index.d.ts",
+      "svelte": "./dist/dropdown-menu/index.js",
+      "import": "./dist/dropdown-menu/index.js"
+    },
     "./field": {
       "types": "./dist/field/index.d.ts",
       "svelte": "./dist/field/index.js",
       "import": "./dist/field/index.js"
+    },
+    "./hover-card": {
+      "types": "./dist/hover-card/index.d.ts",
+      "svelte": "./dist/hover-card/index.js",
+      "import": "./dist/hover-card/index.js"
     },
     "./input": {
       "types": "./dist/input/index.d.ts",
@@ -99,10 +139,30 @@
       "svelte": "./dist/popover/index.js",
       "import": "./dist/popover/index.js"
     },
+    "./progress": {
+      "types": "./dist/progress/index.d.ts",
+      "svelte": "./dist/progress/index.js",
+      "import": "./dist/progress/index.js"
+    },
+    "./radio-group": {
+      "types": "./dist/radio-group/index.d.ts",
+      "svelte": "./dist/radio-group/index.js",
+      "import": "./dist/radio-group/index.js"
+    },
+    "./select": {
+      "types": "./dist/select/index.d.ts",
+      "svelte": "./dist/select/index.js",
+      "import": "./dist/select/index.js"
+    },
     "./separator": {
       "types": "./dist/separator/index.d.ts",
       "svelte": "./dist/separator/index.js",
       "import": "./dist/separator/index.js"
+    },
+    "./sheet": {
+      "types": "./dist/sheet/index.d.ts",
+      "svelte": "./dist/sheet/index.js",
+      "import": "./dist/sheet/index.js"
     },
     "./skeleton": {
       "types": "./dist/skeleton/index.d.ts",
@@ -129,10 +189,20 @@
       "svelte": "./dist/table/index.js",
       "import": "./dist/table/index.js"
     },
+    "./tabs": {
+      "types": "./dist/tabs/index.d.ts",
+      "svelte": "./dist/tabs/index.js",
+      "import": "./dist/tabs/index.js"
+    },
     "./textarea": {
       "types": "./dist/textarea/index.d.ts",
       "svelte": "./dist/textarea/index.js",
       "import": "./dist/textarea/index.js"
+    },
+    "./toast": {
+      "types": "./dist/toast/index.d.ts",
+      "svelte": "./dist/toast/index.js",
+      "import": "./dist/toast/index.js"
     },
     "./toggle": {
       "types": "./dist/toggle/index.d.ts",
@@ -143,6 +213,11 @@
       "types": "./dist/toggle-group/index.d.ts",
       "svelte": "./dist/toggle-group/index.js",
       "import": "./dist/toggle-group/index.js"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip/index.d.ts",
+      "svelte": "./dist/tooltip/index.js",
+      "import": "./dist/tooltip/index.js"
     }
   },
   "files": [

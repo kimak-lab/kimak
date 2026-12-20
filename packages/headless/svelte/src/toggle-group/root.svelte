@@ -25,7 +25,7 @@
   import { useDirection } from "../direction.js";
   import { mergeProps } from "../merge-props.js";
   import { normalizeProps } from "../normalize-props.js";
-  import { useMachine } from "../use-machine.svelte.js";
+  import { tracked, useMachine } from "../use-machine.svelte.js";
   import { provideToggleGroupContext } from "./context.js";
   import type { ToggleGroupRootProps } from "./types.js";
 
@@ -63,7 +63,7 @@
   }));
   // The root re-derives on every change (its tab stop follows the focused item); the items do
   // not read this, they subscribe to their own slice.
-  const api = $derived(connectToggleGroup(service, normalizeProps));
+  const api = $derived.by(() => connectToggleGroup(tracked(service), normalizeProps));
   provideToggleGroupContext({ getApi: () => api, service });
 
   const merged = $derived(mergeProps(api.getRootProps(), split[1]));

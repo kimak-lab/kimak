@@ -29,6 +29,7 @@ export type KeyCode =
   | "PageDown"
   | "Backspace"
   | "Delete"
+  | "F8"
   | "Character";
 
 /** Props every component spec accepts. */

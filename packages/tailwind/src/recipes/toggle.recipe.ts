@@ -1,5 +1,5 @@
 // Styles Toggle in the shadcn/ui look: a transparent (default) or bordered (outline) button that
-// takes the accent surface while it is on (`data-state="on"`), in three sizes whose heights match
+// takes a tint of the text color while it is on (`data-state="on"`), in three sizes whose heights match
 // the Button sizes. Toggle Group items share the look through `toggleLook()` and `toggleStates()`.
 
 // Deep imports: jiti's plugin loader drops named re-exports from the @kimak/spec barrel.
@@ -11,7 +11,7 @@ import {
   type ToggleVariant,
 } from "../../../spec/src/toggle/toggle.look";
 import { assertNever } from "../assert-never";
-import { focusRing, tokens } from "../theme";
+import { focusRing, mix, tokens } from "../theme";
 import type { CssInJs } from "../types";
 
 /** Height, minimum width, and padding per size. Heights equal the Button sizes of the same name. */
@@ -102,10 +102,12 @@ export function toggleStates(root: string): CssInJs {
   }
 
   // After the variants and their hover: the on surface wins over the resting and the default
-  // hover looks, which have the same specificity.
+  // hover looks, which have the same specificity. It is a tint of the text color, not the accent
+  // surface: the accent is almost the page color, so a pressed toggle on a muted surface (a
+  // toolbar, a card) would look the same as one that is off.
   rules[`${root}[data-state="on"]`] = {
-    backgroundColor: tokens.accent,
-    color: tokens.accentForeground,
+    backgroundColor: mix(tokens.foreground, 10),
+    color: tokens.foreground,
   };
 
   for (const size of toggleSizes) {

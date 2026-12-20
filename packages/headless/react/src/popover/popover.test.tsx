@@ -234,6 +234,19 @@ describe("Popover", () => {
     expect(custom).toHaveAttribute("aria-haspopup", "dialog");
   });
 
+  it("omits native button attributes when the trigger is rendered as another element", () => {
+    render(
+      <PopoverRoot>
+        <PopoverTrigger render={<span tabIndex={0} data-testid="custom" />}>Open</PopoverTrigger>
+      </PopoverRoot>,
+    );
+    const custom = screen.getByTestId("custom");
+    expect(custom.tagName).toBe("SPAN");
+    expect(custom).not.toHaveAttribute("type");
+    expect(custom).toHaveAttribute("data-slot", "trigger");
+    expect(custom).toHaveAttribute("aria-haspopup", "dialog");
+  });
+
   it("keeps content mounted until its exit animation finishes", async () => {
     const user = userEvent.setup();
     const exit = stubExitAnimation();

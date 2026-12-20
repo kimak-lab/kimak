@@ -25,7 +25,7 @@ import {
   type PartProps,
   type PresencePartProps,
 } from "../part.js";
-import { useMachine } from "../use-machine.js";
+import { tracked, useMachine } from "../use-machine.js";
 import { usePresence } from "../use-presence.js";
 import { useTrackWhile } from "../use-track-while.js";
 
@@ -115,7 +115,7 @@ export const PopoverRoot = defineComponent({
       };
     });
 
-    const getApi = () => connectPopover(service, normalizeProps);
+    const getApi = () => connectPopover(tracked(service), normalizeProps);
     providePopoverContext({ getApi, service });
 
     return (): VNode[] | undefined => slots.default?.();

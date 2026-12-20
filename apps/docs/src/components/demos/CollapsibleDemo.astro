@@ -1,0 +1,21 @@
+---
+import Demo from "../Demo.astro";
+import type { DemoProps } from "../../lib/demos";
+import ReactPreview from "../../demos/collapsible/DemoPreview.tsx";
+import VuePreview from "../../demos/collapsible/DemoPreview.vue";
+import SveltePreview from "../../demos/collapsible/DemoPreview.svelte";
+
+type Props = DemoProps<"collapsible">;
+---
+
+<Demo component="collapsible" {...Astro.props}>
+  {(framework: string, file: string) =>
+    framework === "react" ? (
+      <ReactPreview client:visible example={file} />
+    ) : framework === "vue" ? (
+      <VuePreview client:visible example={file} />
+    ) : (
+      <SveltePreview client:visible example={file} />
+    )
+  }
+</Demo>

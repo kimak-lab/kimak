@@ -23,7 +23,7 @@
   import { useDirection } from "../direction.js";
   import { mergeProps } from "../merge-props.js";
   import { normalizeProps } from "../normalize-props.js";
-  import { useMachine } from "../use-machine.svelte.js";
+  import { tracked, useMachine } from "../use-machine.svelte.js";
   import { provideButtonContext } from "./context.js";
   import type { ButtonRootProps } from "./types.js";
 
@@ -41,7 +41,7 @@
     id: split[0].id ?? uid,
     dir: split[0].dir ?? inheritedDir(),
   }));
-  const api = $derived(connectButton(service, normalizeProps));
+  const api = $derived.by(() => connectButton(tracked(service), normalizeProps));
   provideButtonContext({ getApi: () => api });
 
   const merged = $derived(mergeProps(api.getRootProps(), split[1]));

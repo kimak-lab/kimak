@@ -11,80 +11,70 @@ Kimak bukan salinan katalog di atas. Keduanya dipakai untuk menentukan _komponen
 
 ## Posisi terakhir pekerjaan
 
-_Diperbarui 2026-12-12 (akhir sesi). Bagian ini mencatat sampai mana pengerjaan V1 dan apa langkah berikutnya. Perbarui setiap akhir sesi._
+_Diperbarui 2026-12-20. Bagian ini mencatat sampai mana pengerjaan V1 dan apa langkah berikutnya. Perbarui setiap akhir sesi._
 
-**Ringkasan:** 20 dari 39 komponen selesai penuh, 6 sedang dikerjakan, 13 belum dimulai. Semua perubahan masih di working tree `main` dan **belum di-commit**.
+**Ringkasan:** seluruh 39 komponen V1 selesai: ada di React, Vue, dan Svelte, lolos test, punya recipe dan halaman docs. Semua perubahan masih di working tree `main` dan **belum di-commit** (changeset ditulis sebagai file di `.changeset/`).
 
-### Selesai penuh (20)
+### Verifikasi terakhir (2026-12-20, semuanya lolos)
 
-Ada di React, Vue, dan Svelte, lolos test, dan punya halaman docs:
+- `pnpm sync --check`, `pnpm lint`, `pnpm format:check`: bersih.
+- `pnpm typecheck`: 11 dari 11 task.
+- `pnpm test` (`--concurrency=2`): 9 dari 9 paket, 9.408 test lolos dan 1 `todo` (spec 412, core 2.125, tailwind 571, headless React 1.512 / Vue 1.722 / Svelte 1.715, ui React 420 / Vue 481 / Svelte 450).
+- `pnpm check:docs-svelte`, `pnpm check:docs-vue`: 0 error.
+- `pnpm build`: 10 dari 10 task; docs 46 halaman.
+- `pnpm smoke`: 9 paket di-pack dan di-install sebagai konsumen, 192 entry point terimpor, semua target `exports` ada.
+- Dicek di Chrome sungguhan pada situs docs hasil build, di tiga framework: Select panjang menggulir ke opsi terpilih pada pembukaan pertama; pintasan F8 pada Toast (masuk region, Tab, kembali ke asal; Escape pada tombol tutup mengembalikan fokus ke asal).
 
-- **Actions:** Button, Button Group
-- **Forms:** Field, Label, Input, Textarea, Checkbox, Switch, Native Select
-- **Overlays:** Popover
-- **Navigation:** Breadcrumb, Pagination
-- **Display:** Badge, Card, Alert, Skeleton, Kbd, Separator, Spinner, Table
+### Yang belum dilakukan
 
-### Sedang dikerjakan (6)
+- **Commit, branch, push, publish:** tidak dilakukan, sesuai kesepakatan. Changeset per komponen sudah ada.
+- **Uji dengan screen reader sungguhan** belum dilakukan untuk komponen mana pun. Paling berisiko: pengumuman Toast (tiap toast adalah `role="status"` / `role="alert"` yang disisipkan sudah berisi teks; sebagian kombinasi AT + browser tidak mengumumkannya).
+- **Browser selain Chrome** belum dicek. Yang perlu dilihat di Firefox dan Safari: animasi tinggi Toast dan Collapsible (`interpolate-size`), `grid-column: calc(var(--…))` pada Toast, `:dir()` pada chevron submenu.
+- **Server dev docs pengguna (port 5176)** perlu dijalankan ulang sekali: cache `apps/docs/node_modules/.vite` sempat tertimpa server dev sebuah agent pada 2026-12-19.
 
-| Komponen     | Sudah ada                                    | Langkah berikutnya                                         |
-| ------------ | -------------------------------------------- | ---------------------------------------------------------- |
-| Toggle       | kode di 3 framework                          | tulis halaman docs (satu agent bersama Toggle Group)       |
-| Toggle Group | kode di 3 framework                          | tulis halaman docs                                         |
-| Slider       | kode di 3 framework                          | tulis halaman docs                                         |
-| Dialog       | kode di 3 framework                          | tulis halaman docs; lalu Alert Dialog dan Sheet di atasnya |
-| Radio Group  | spec, core, React (headless + sugar), recipe | port ke Vue dan Svelte, lalu halaman docs                  |
-| Tabs         | spec, core, React (headless + sugar), recipe | port ke Vue dan Svelte, lalu halaman docs                  |
+### Keputusan terbuka untuk pemilik proyek
 
-### Belum dimulai (13), dalam urutan pengerjaan
+- **Handler konsumen vs handler Kimak.** Saat ini `mergeProps` menjalankan handler mesin lalu handler konsumen, dan konsumen tidak bisa membatalkan perilaku Kimak (misalnya `preventDefault()` pada `AlertDialogAction` agar dialog tetap terbuka selama request). Docs menyarankan `Button` biasa dengan `open` terkontrol. Mengubahnya (gaya Radix: konsumen dulu, lalu mesin kecuali `defaultPrevented`) adalah keputusan API lintas komponen.
+- **Konten kaya pada Toast.** `title` dan `description` hanya string; konten lain lewat `meta` + renderer kustom. Menerima node framework berarti `createToaster` generik.
 
-1. **Alert Dialog, Sheet:** komposisi di atas mesin Dialog (lihat catatan teknis di bawah).
-2. **Collapsible**, lalu **Accordion** (dibangun di atas Collapsible).
-3. **Tooltip, Hover Card.**
-4. **Dropdown Menu**, lalu **Context Menu** (mesin yang sama, anchor virtual).
-5. **Select**, lalu **Combobox.**
-6. **Progress, Avatar.**
-7. **Toast** (terakhir).
+### Batasan yang diketahui
+
+- Region Toast tidak bisa dicapai dengan Tab selagi dialog modal menjebak fokus (pakai F8). Perlu opsi pada `platform/focus.ts` (`trackFocusScope` menerima kontainer tambahan). Tercatat sebagai `it.todo` di `packages/core/src/toast/toast.effects.test.ts`.
+- Submenu Dropdown Menu yang `forceMount` atau terbuka sejak render pertama bisa ikut `inert` di bawah menu modal (Svelte memakai workaround lokal). Perbaikan di sumber: pengecualian pada `markOthersInert`.
+- `Portal` Svelte menambah elemen pembungkus yang ikut `inert` di bawah dialog modal; Toast Svelte memindahkan viewport-nya sendiri.
+- `useSelector` / `tracked` di Vue dan Svelte hanya mengikuti service buatan `useMachine`; Toast memakai helper snapshot lokal untuk store di luar komponen.
+- Item dengan `value=""`: Select melempar error; Combobox, Radio Group, dan Tabs hanya mendokumentasikannya ("tidak boleh kosong").
+- Combobox: tidak ada chip di dalam input (pasca-V1) dan teks bebas bukan nilai. Context Menu modal: klik kanan pada area saat menu terbuka menutup lalu membuka lagi (`onOpenChange` `false` lalu `true`).
+- Halaman docs Toast menulis tabel API dengan tangan (komponen `SpecApi` tidak bisa menampilkan dua kelompok props dan API fungsi), jadi tabel itu harus dijaga sinkron dengan spec.
 
 ### Cara kerja yang disepakati
 
 - Sub-agent memakai **Sonnet 5.5, effort high**, dan **maksimal 2 agent berjalan bersamaan**.
-- Pola per komponen: _lead_ (spec + core + React + recipe + sugar React, dengan desain API yang ditetapkan di brief) → port Vue → port Svelte → halaman docs. Lead me-review tiap laporan dan menjalankan gerbang sendiri.
+- Pola per komponen: _lead_ (spec + core, lalu React + recipe + sugar, dengan desain API yang ditetapkan di brief) → port Vue → port Svelte → halaman docs yang sekaligus menguji komponen di browser. Lead me-review tiap laporan, menjalankan gerbang, dan memperbaiki file bersama.
 - Tidak ada commit, branch, atau push. Changeset ditulis sebagai file di `.changeset/`.
-- Gerbang sebelum menyatakan selesai: `pnpm sync --check`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm check:docs-svelte`, `pnpm check:docs-vue`, `pnpm --filter @kimak/docs build`. Setelah mengubah file bersama (misalnya `theme.ts`), jalankan test **seluruh** paketnya, bukan hanya test komponen.
+- Gerbang: `pnpm sync --check`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm check:docs-svelte`, `pnpm check:docs-vue`, `pnpm build`, `pnpm smoke`.
+- Untuk melihat docs di browser tanpa mengganggu server dev yang sedang berjalan: `pnpm --filter @kimak/docs build` lalu `astro preview --port <lain>`. Jangan menjalankan `astro dev` kedua di checkout yang sama.
 - Konvensi lengkap ada di [`docs/component-authoring.md`](component-authoring.md); ringkasan aturan di [`AGENTS.md`](../AGENTS.md).
 
-### Keputusan teknis sesi ini
+### Keputusan teknis utama
 
-- **`id`:** `id` komponen adalah id elemen root (`<Checkbox id="terms">` merender `id="terms"`); part lain `<id>:<part>`, item `createItemId(id, part, value)`.
-- **Nilai seleksi:** komponen satu nilai (Radio Group, Tabs) memakai `value: string` (`""` = tidak ada yang dipilih). Komponen multi-nilai (Toggle Group, nanti Accordion) memakai flag `multiple` dan `value: string[]`. Tidak ada prop `type="single" | "multiple"`.
-- **Field:** label field mengikuti `id` milik kontrol (`<Input id="email">` di dalam `Field` tetap berlabel). Part baru `FieldContent` untuk kolom label + deskripsi + error di samping kontrol.
-- **List:** dibangun di atas `platform/list-navigation.ts` (referensi: Toggle Group). Tiap item berlangganan ke slice-nya sendiri dan dibuktikan dengan test jumlah render. Di Vue, root list merender slot lewat `SlotBoundary`.
-- **Kontrol form:** hidden input native di samping kontrol, `trackCheckableInput()` / `getHiddenCheckableInputProps()` (referensi: Checkbox, Switch, Radio Group, Slider).
-- **Presence + `forceMount`:** part yang dipertahankan dengan `forceMount` diberi `hidden` oleh core hanya saat tidak aktif (Tabs), sehingga part tanpa `forceMount` tetap bisa memainkan animasi keluar.
-- **Look:** token baru `--control-border` (batas checkbox, radio, track switch yang tidak aktif; kontras sekitar 3,7:1). Glyph CSS bersama di `packages/tailwind/src/glyphs.ts` (chevron, titik, centang, strip, silang). Look Button diekspor untuk dipakai recipe lain.
-- **Svelte:** callback perubahan selalu menulis balik nilai `$bindable`. `Portal` hanya menempel ke target selama berisi konten (host kosong dulu ikut menjadi `inert` di dalam dialog).
-- **Vue:** normalizer mengubah `defaultChecked` menjadi `checked` agar status awal hidden input ada di HTML server.
-- **Docs:** contoh Vue dan Svelte kini ikut diperiksa tipenya (`pnpm check:docs-vue`, `pnpm check:docs-svelte`, juga di CI). Tabel API membaca `spec.host` untuk komponen yang membungkus elemen lain (`Table`, `NativeSelect`).
+- **`id`:** `id` komponen adalah id elemen yang diberi label (root; trigger pada Select; input pada Combobox). Part lain `<id>:<part>`, item `createItemId(id, part, value)`.
+- **Nilai seleksi:** komponen satu nilai (Radio Group, Tabs, Select) memakai `value: string` (`""` = tidak ada). Komponen multi-nilai (Toggle Group, Accordion, Combobox) memakai flag `multiple` dan `value: string[]`.
+- **Kontrol form:** hidden input native di samping kontrol; ikut submit, reset, dan validasi `required`; bergabung dengan `Field` lewat `bindFieldControl` (atau varian lokalnya untuk Select dan Combobox).
+- **Satu mesin, beberapa komponen:** Alert Dialog dan Sheet memakai mesin Dialog lewat `DialogVariant`; Context Menu memakai mesin Dropdown Menu lewat `DropdownMenuVariant` (anatomy, default, anchor titik). Tooltip dan Hover Card berbagi `packages/core/src/hover/`.
+- **Popup berisi item:** Dropdown Menu dan Select memakai fokus DOM nyata pada item; Combobox memakai `aria-activedescendant`. Handler pointer dan fokus tidak berbuat apa pun selagi popup menutup. Item masuk gulir setelah popup terukur (`packages/core/src/entry-scroll.ts`).
+- **Reaktivitas adapter:** di Vue dan Svelte `useMachine` mengembalikan satu service polos; yang perlu mengikuti perubahan memakai `tracked(service)` atau `useSelector`. Part struktural popup memakai selector tanpa highlight, item memakai slice-nya sendiri; semuanya dibuktikan dengan test jumlah render.
+- **Filter Combobox di luar mesin:** `createComboboxFilter`, `filterComboboxItems`, renderer item pada `ComboboxList`, `useComboboxItems`.
+- **Toast:** store `createToaster()` di luar komponen, `createToastFunction` untuk gaya `toast.success(…)`, satu `<Toaster />`; tanpa swipe.
+- **Look:** token `--control-border`, `--success`, `--warning`, `--info`; glyph CSS bersama di `packages/tailwind/src/glyphs.ts` sehingga sugar tidak bergantung pada pustaka ikon.
+- **Svelte:** callback perubahan selalu menulis balik nilai `$bindable` (dideklarasikan tanpa fallback); tipe props part bersama (`ButtonPartProps`, `LinkAttributes`, …) diekspor dari entry utama `@kimak/headless-svelte`, karena tanpa itu deklarasi tipe paket sugar tidak ter-generate (tertangkap oleh `pnpm smoke`).
 
-### Catatan teknis untuk melanjutkan
+### Langkah berikutnya yang disarankan
 
-Sumber kebenaran untuk setiap port adalah implementasi React beserta test-nya (`packages/headless/react/src/<nama>/`, `packages/ui/react/src/<nama>/`) dan spec + core. Nama test dipakai ulang persis di Vue dan Svelte.
-
-- **Radio Group (port):** root `div role="radiogroup"`, bergabung ke Field dengan `bindFieldControl(..., { part: "root", labelable: false })`. Item merender `button role="radio"` lalu hidden `input type="radio"` sebagai sibling berikutnya. Indicator membaca nilai item lewat context tingkat item. Satu efek `trackRadioGroup(service)` di root untuk seluruh grup. Keempat tombol panah berpindah sekaligus memilih di kedua orientasi; Enter tidak memilih tetapi men-submit form; fokus saja tidak pernah memilih.
-- **Tabs (port):** root tidak berlangganan ke snapshot. `TabsList` memegang tab stop (pola Toggle Group dengan `list` sebagai root grup). `TabsTrigger` dan `TabsContent` berlangganan ke slice masing-masing. `TabsContent` adalah presence part dan meneruskan `forceMount` ke `getContentProps({ value, forceMount })`. `activationMode`: `automatic` (default) atau `manual`.
-- **Alert Dialog dan Sheet:** masing-masing punya spec dan `data-scope` sendiri, memakai mesin Dialog tanpa menyalin logika, lewat `DialogVariant` (`packages/core/src/dialog/dialog.variant.ts`): `{ anatomy, role, defaults, getInitialFocus }` diteruskan ke `connectDialog()`, `getDialogIds()`, dan `trackDialog()`. Alert Dialog: `role: "alertdialog"`, `defaults: { closeOnInteractOutside: false }`, fokus awal ke tombol cancel, part tambahan `action` dan `cancel`. Sheet: Dialog + look prop `side` (`data-side`), tanpa swipe. Adapter mengambil service lewat `useDialogService()`.
-- **Collapsible / Accordion:** tinggi konten dianimasikan lewat variabel CSS yang diukur oleh efek core; Accordion memakai pengukuran yang sama, flag `multiple`, dan `value: string[]`. Semua trigger Accordion tetap berada di urutan Tab (bukan roving tabindex); tombol panah hanya memindahkan fokus.
-
-### Verifikasi terakhir
-
-Dijalankan pada akhir sesi 2026-12-12, semuanya lolos:
-
-- `pnpm sync --check`, `pnpm lint`, `pnpm format:check`: bersih.
-- `pnpm typecheck`: 11 dari 11 task.
-- `pnpm test`: 9 dari 9 paket, 3.246 test (spec 221, core 840, tailwind 257, headless React 485 / Vue 413 / Svelte 392, ui React 213 / Vue 222 / Svelte 203).
-- `pnpm check:docs-svelte`, `pnpm check:docs-vue`: 0 error. `pnpm --filter @kimak/docs build`: 27 halaman.
-- **Belum dijalankan ulang** sejak komponen baru ditambahkan: `pnpm build` dan `pnpm smoke`. Jalankan keduanya pada gerbang berikutnya.
+1. Pemilik proyek me-review dan meng-commit (atau memecah menjadi beberapa commit per keluarga komponen).
+2. Uji manual dengan screen reader (NVDA + Firefox, VoiceOver + Safari) pada Toast, Combobox, Select, dan Dropdown Menu.
+3. Putuskan dua keputusan terbuka di atas sebelum rilis pertama, karena keduanya menyentuh API publik.
+4. Komponen pasca-V1 (Command, Calendar, Date Picker, Chip, …) tetap di daftar di bawah.
 
 ## Legenda
 
@@ -166,25 +156,25 @@ Komponen murah: anatomy + recipe Tailwind + sugar. Bisa dikerjakan paralel denga
 
 ## 3. Form family
 
-| Komponen     | Jenis   | Src            | Catatan                                                                                                                                           | Status                                                       |
-| ------------ | ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Field        | machine | S+A            | Hubungkan label / description / error lewat id + `aria-describedby`, `aria-invalid`, `data-invalid`, `data-disabled`. Fondasi semua kontrol form. | ✅                                                           |
-| Checkbox     | machine | S+A            | `checked` / `indeterminate`, hidden input                                                                                                         | ✅                                                           |
-| Radio Group  | machine | S+A (A: Radio) | Roving focus, panah, hidden input                                                                                                                 | 🟡 spec, core, React selesai; port Vue/Svelte dan docs belum |
-| Switch       | machine | S+A            | `role="switch"`, hidden input                                                                                                                     | ✅                                                           |
-| Toggle       | machine | S+A            | `aria-pressed`                                                                                                                                    | 🟡 kode selesai di 3 framework; halaman docs belum           |
-| Toggle Group | machine | S+A            | Single / multiple, roving focus                                                                                                                   | 🟡 kode selesai di 3 framework; halaman docs belum           |
-| Slider       | machine | S+A            | Satu atau range thumb, pointer drag, keyboard (panah, PageUp/Down, Home/End)                                                                      | 🟡 kode selesai di 3 framework; halaman docs belum           |
+| Komponen     | Jenis   | Src            | Catatan                                                                                                                                           | Status |
+| ------------ | ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Field        | machine | S+A            | Hubungkan label / description / error lewat id + `aria-describedby`, `aria-invalid`, `data-invalid`, `data-disabled`. Fondasi semua kontrol form. | ✅     |
+| Checkbox     | machine | S+A            | `checked` / `indeterminate`, hidden input                                                                                                         | ✅     |
+| Radio Group  | machine | S+A (A: Radio) | Roving focus, panah, hidden input                                                                                                                 | ✅     |
+| Switch       | machine | S+A            | `role="switch"`, hidden input                                                                                                                     | ✅     |
+| Toggle       | machine | S+A            | `aria-pressed`                                                                                                                                    | ✅     |
+| Toggle Group | machine | S+A            | Single / multiple, roving focus                                                                                                                   | ✅     |
+| Slider       | machine | S+A            | Satu atau range thumb, pointer drag, keyboard (panah, PageUp/Down, Home/End)                                                                      | ✅     |
 
 ---
 
 ## 4. Disclosure family
 
-| Komponen    | Jenis   | Src | Catatan                                                                       | Status                                                       |
-| ----------- | ------- | --- | ----------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Collapsible | machine | S+A | `aria-expanded`, `aria-controls`, presence untuk animasi tinggi via CSS var   | ⬜                                                           |
-| Accordion   | machine | S+A | Dibangun di atas Collapsible; single / multiple, navigasi panah antar trigger | ⬜                                                           |
-| Tabs        | machine | S+A | Roving focus, aktivasi otomatis / manual, orientasi                           | 🟡 spec, core, React selesai; port Vue/Svelte dan docs belum |
+| Komponen    | Jenis   | Src | Catatan                                                                       | Status |
+| ----------- | ------- | --- | ----------------------------------------------------------------------------- | ------ |
+| Collapsible | machine | S+A | `aria-expanded`, `aria-controls`, presence untuk animasi tinggi via CSS var   | ✅     |
+| Accordion   | machine | S+A | Dibangun di atas Collapsible; single / multiple, navigasi panah antar trigger | ✅     |
+| Tabs        | machine | S+A | Roving focus, aktivasi otomatis / manual, orientasi                           | ✅     |
 
 ---
 
@@ -192,14 +182,14 @@ Komponen murah: anatomy + recipe Tailwind + sugar. Bisa dikerjakan paralel denga
 
 Popover sudah ada. Semua overlay memakai `trackPopover()`-style effect dari core.
 
-| Komponen     | Jenis   | Src                 | Catatan                                                                                              | Status                                             |
-| ------------ | ------- | ------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Popover      | machine | S+A                 | Baseline. Infrastruktur overlay (portal, presence, `trackPopover()`) terbukti di React, Vue, Svelte. | ✅                                                 |
-| Tooltip      | machine | S+A                 | Hover intent + delay group, `aria-describedby`, tidak menerima fokus                                 | ⬜                                                 |
-| Hover Card   | machine | S (A: Preview Card) | Hover intent, konten interaktif                                                                      | ⬜                                                 |
-| Dialog       | machine | S+A                 | Modal: focus trap, scroll lock, `aria-modal`, Escape                                                 | 🟡 kode selesai di 3 framework; halaman docs belum |
-| Alert Dialog | machine | S+A                 | Dialog dengan `role="alertdialog"`, tidak bisa ditutup lewat klik luar                               | ⬜                                                 |
-| Sheet        | look    | S                   | Dialog + `data-side` (top/right/bottom/left). Tanpa swipe.                                           | ⬜                                                 |
+| Komponen     | Jenis   | Src                 | Catatan                                                                                              | Status |
+| ------------ | ------- | ------------------- | ---------------------------------------------------------------------------------------------------- | ------ |
+| Popover      | machine | S+A                 | Baseline. Infrastruktur overlay (portal, presence, `trackPopover()`) terbukti di React, Vue, Svelte. | ✅     |
+| Tooltip      | machine | S+A                 | Hover intent + delay group, `aria-describedby`, tidak menerima fokus                                 | ✅     |
+| Hover Card   | machine | S (A: Preview Card) | Hover intent, konten interaktif                                                                      | ✅     |
+| Dialog       | machine | S+A                 | Modal: focus trap, scroll lock, `aria-modal`, Escape                                                 | ✅     |
+| Alert Dialog | machine | S+A                 | Dialog dengan `role="alertdialog"`, tidak bisa ditutup lewat klik luar                               | ✅     |
+| Sheet        | look    | S                   | Dialog + `data-side` (top/right/bottom/left). Tanpa swipe.                                           | ✅     |
 
 ---
 
@@ -207,8 +197,8 @@ Popover sudah ada. Semua overlay memakai `trackPopover()`-style effect dari core
 
 | Komponen      | Jenis   | Src | Catatan                                                                      | Status |
 | ------------- | ------- | --- | ---------------------------------------------------------------------------- | ------ |
-| Dropdown Menu | machine | S+A | Item, checkbox item, radio item, group, label, separator, submenu, typeahead | ⬜     |
-| Context Menu  | machine | S+A | Machine yang sama dengan Dropdown Menu, anchor = posisi pointer              | ⬜     |
+| Dropdown Menu | machine | S+A | Item, checkbox item, radio item, group, label, separator, submenu, typeahead | ✅     |
+| Context Menu  | machine | S+A | Machine yang sama dengan Dropdown Menu, anchor = posisi pointer              | ✅     |
 
 ---
 
@@ -216,8 +206,8 @@ Popover sudah ada. Semua overlay memakai `trackPopover()`-style effect dari core
 
 | Komponen | Jenis   | Src | Catatan                                                    | Status |
 | -------- | ------- | --- | ---------------------------------------------------------- | ------ |
-| Select   | machine | S+A | Listbox, typeahead, hidden input, item text di trigger     | ⬜     |
-| Combobox | machine | S+A | Input + listbox, filter di luar machine, single / multiple | ⬜     |
+| Select   | machine | S+A | Listbox, typeahead, hidden input, item text di trigger     | ✅     |
+| Combobox | machine | S+A | Input + listbox, filter di luar machine, single / multiple | ✅     |
 
 ---
 
@@ -225,9 +215,9 @@ Popover sudah ada. Semua overlay memakai `trackPopover()`-style effect dari core
 
 | Komponen | Jenis   | Src | Catatan                                                                            | Status |
 | -------- | ------- | --- | ---------------------------------------------------------------------------------- | ------ |
-| Progress | look    | S+A | `role="progressbar"` + `aria-valuenow`; state `indeterminate`                      | ⬜     |
-| Avatar   | machine | S+A | Status load gambar (`loading` / `loaded` / `error`) → fallback                     | ⬜     |
-| Toast    | machine | S+A | Dikerjakan **terakhir**. Store global, timer pausable, live region, swipe opsional | ⬜     |
+| Progress | look    | S+A | `role="progressbar"` + `aria-valuenow`; state `indeterminate`                      | ✅     |
+| Avatar   | machine | S+A | Status load gambar (`loading` / `loaded` / `error`) → fallback                     | ✅     |
+| Toast    | machine | S+A | Dikerjakan **terakhir**. Store global, timer pausable, live region, swipe opsional | ✅     |
 
 ---
 
@@ -237,13 +227,13 @@ Popover sudah ada. Semua overlay memakai `trackPopover()`-style effect dari core
 | ------------------------- | :----: | :-----: |
 | Baseline                  |   4    |    4    |
 | Look-only                 |   13   |   13    |
-| Form                      |   7    |    3    |
-| Disclosure                |   3    |    0    |
-| Overlay (di luar Popover) |   5    |    0    |
-| Menu                      |   2    |    0    |
-| Selection                 |   2    |    0    |
-| Feedback & media          |   3    |    0    |
-| **Total**                 | **39** | **20**  |
+| Form                      |   7    |    7    |
+| Disclosure                |   3    |    3    |
+| Overlay (di luar Popover) |   5    |    5    |
+| Menu                      |   2    |    2    |
+| Selection                 |   2    |    2    |
+| Feedback & media          |   3    |    3    |
+| **Total**                 | **39** | **39**  |
 
 ## Urutan milestone
 

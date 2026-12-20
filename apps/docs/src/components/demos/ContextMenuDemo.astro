@@ -1,0 +1,21 @@
+---
+import Demo from "../Demo.astro";
+import type { DemoProps } from "../../lib/demos";
+import ReactPreview from "../../demos/context-menu/DemoPreview.tsx";
+import VuePreview from "../../demos/context-menu/DemoPreview.vue";
+import SveltePreview from "../../demos/context-menu/DemoPreview.svelte";
+
+type Props = DemoProps<"context-menu">;
+---
+
+<Demo component="context-menu" {...Astro.props}>
+  {(framework: string, file: string) =>
+    framework === "react" ? (
+      <ReactPreview client:visible example={file} />
+    ) : framework === "vue" ? (
+      <VuePreview client:visible example={file} />
+    ) : (
+      <SveltePreview client:visible example={file} />
+    )
+  }
+</Demo>

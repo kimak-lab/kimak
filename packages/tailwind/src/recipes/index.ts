@@ -2,23 +2,34 @@
 // Regenerate with `pnpm sync`.
 
 import type { Recipe } from "../types";
+import { accordionRecipe } from "./accordion.recipe";
 import { alertRecipe } from "./alert.recipe";
+import { alertDialogRecipe } from "./alert-dialog.recipe";
+import { avatarRecipe } from "./avatar.recipe";
 import { badgeRecipe } from "./badge.recipe";
 import { breadcrumbRecipe } from "./breadcrumb.recipe";
 import { buttonRecipe } from "./button.recipe";
 import { buttonGroupRecipe } from "./button-group.recipe";
 import { cardRecipe } from "./card.recipe";
 import { checkboxRecipe } from "./checkbox.recipe";
+import { collapsibleRecipe } from "./collapsible.recipe";
+import { comboboxRecipe } from "./combobox.recipe";
+import { contextMenuRecipe } from "./context-menu.recipe";
 import { dialogRecipe } from "./dialog.recipe";
+import { dropdownMenuRecipe } from "./dropdown-menu.recipe";
 import { fieldRecipe } from "./field.recipe";
+import { hoverCardRecipe } from "./hover-card.recipe";
 import { inputRecipe } from "./input.recipe";
 import { kbdRecipe } from "./kbd.recipe";
 import { labelRecipe } from "./label.recipe";
 import { nativeSelectRecipe } from "./native-select.recipe";
 import { paginationRecipe } from "./pagination.recipe";
 import { popoverRecipe } from "./popover.recipe";
+import { progressRecipe } from "./progress.recipe";
 import { radioGroupRecipe } from "./radio-group.recipe";
+import { selectRecipe } from "./select.recipe";
 import { separatorRecipe } from "./separator.recipe";
+import { sheetRecipe } from "./sheet.recipe";
 import { skeletonRecipe } from "./skeleton.recipe";
 import { sliderRecipe } from "./slider.recipe";
 import { spinnerRecipe } from "./spinner.recipe";
@@ -26,28 +37,41 @@ import { switchRecipe } from "./switch.recipe";
 import { tableRecipe } from "./table.recipe";
 import { tabsRecipe } from "./tabs.recipe";
 import { textareaRecipe } from "./textarea.recipe";
+import { toastRecipe } from "./toast.recipe";
 import { toggleRecipe } from "./toggle.recipe";
 import { toggleGroupRecipe } from "./toggle-group.recipe";
+import { tooltipRecipe } from "./tooltip.recipe";
 
 /** Every recipe of the plugin, keyed by component name (its `data-scope`), in emission order. */
 export const recipes = {
+  accordion: accordionRecipe,
   alert: alertRecipe,
+  "alert-dialog": alertDialogRecipe,
+  avatar: avatarRecipe,
   badge: badgeRecipe,
   breadcrumb: breadcrumbRecipe,
   button: buttonRecipe,
   "button-group": buttonGroupRecipe,
   card: cardRecipe,
   checkbox: checkboxRecipe,
+  collapsible: collapsibleRecipe,
+  combobox: comboboxRecipe,
+  "context-menu": contextMenuRecipe,
   dialog: dialogRecipe,
+  "dropdown-menu": dropdownMenuRecipe,
   field: fieldRecipe,
+  "hover-card": hoverCardRecipe,
   input: inputRecipe,
   kbd: kbdRecipe,
   label: labelRecipe,
   "native-select": nativeSelectRecipe,
   pagination: paginationRecipe,
   popover: popoverRecipe,
+  progress: progressRecipe,
   "radio-group": radioGroupRecipe,
+  select: selectRecipe,
   separator: separatorRecipe,
+  sheet: sheetRecipe,
   skeleton: skeletonRecipe,
   slider: sliderRecipe,
   spinner: spinnerRecipe,
@@ -55,8 +79,10 @@ export const recipes = {
   table: tableRecipe,
   tabs: tabsRecipe,
   textarea: textareaRecipe,
+  toast: toastRecipe,
   toggle: toggleRecipe,
   "toggle-group": toggleGroupRecipe,
+  tooltip: tooltipRecipe,
 } as const satisfies Record<string, Recipe>;
 
 /** The name of a component the plugin has a recipe for. */

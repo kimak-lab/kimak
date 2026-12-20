@@ -16,7 +16,7 @@
   import { connectPopover, createPopoverMachine } from "@kimak/core";
   import { useDirection } from "../direction.js";
   import { normalizeProps } from "../normalize-props.js";
-  import { useMachine } from "../use-machine.svelte.js";
+  import { tracked, useMachine } from "../use-machine.svelte.js";
   import { providePopoverContext } from "./context.js";
   import type { PopoverRootProps } from "./types.js";
 
@@ -46,7 +46,7 @@
       onOpenChange?.(next);
     },
   }));
-  const api = $derived(connectPopover(service, normalizeProps));
+  const api = $derived.by(() => connectPopover(tracked(service), normalizeProps));
   providePopoverContext({ getApi: () => api, service });
 </script>
 

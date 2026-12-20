@@ -2,8 +2,8 @@ import type {
   ToggleGroupItemProps as CoreToggleGroupItemProps,
   ToggleGroupProps,
 } from "@kimak/core";
-import type { HTMLAttributes, HTMLButtonAttributes } from "svelte/elements";
-import type { PartProps } from "../types.js";
+import type { HTMLAttributes } from "svelte/elements";
+import type { ButtonPartProps, PartProps } from "../types.js";
 
 /**
  * Props of `ToggleGroupRoot`: the toggle group machine props (`multiple`, `value`,
@@ -17,10 +17,8 @@ export interface ToggleGroupRootProps
     Pick<PartProps<HTMLDivElement>, "as" | "ref"> {}
 
 /**
- * Props of `ToggleGroupItem`: `value`, `disabled`, the `<button>` attributes, `as`, and `ref`.
+ * Props of `ToggleGroupItem`: `value`, `disabled`, the `<button>` attributes, the link attributes
+ * for `as="a"`, `as`, and `ref`.
  */
 export interface ToggleGroupItemProps
-  extends
-    CoreToggleGroupItemProps,
-    Omit<HTMLButtonAttributes, keyof CoreToggleGroupItemProps | "type">,
-    Pick<PartProps<HTMLButtonElement>, "as" | "ref"> {}
+  extends CoreToggleGroupItemProps, Omit<ButtonPartProps, keyof CoreToggleGroupItemProps> {}

@@ -1,0 +1,163 @@
+---
+title: Toggle Group
+description: A set of toggle buttons that hold on/off state, with one item on at a time or, with multiple, any number.
+group: Actions
+---
+
+import { toggleGroupSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import ToggleGroupDemo from "../../../components/demos/ToggleGroupDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<ToggleGroupDemo example="demo" />
+
+## Features
+
+- Holds the state of a set of toggle buttons: one item on at a time, or any number with `multiple`.
+- Is one tab stop. The arrow keys, Home, and End move focus between the items.
+- Renders a labelled `role="group"` of native `<button>` elements with `aria-pressed`.
+- Works controlled or uncontrolled: `value` and `onValueChange` in React, `v-model:value` in Vue, `bind:value` in Svelte.
+- Lays the items out in a row or a column, and joins them into one control.
+- Passes `variant` and `size` from the group to every item.
+
+## Installation
+
+<Installation component="toggle-group" />
+
+## Anatomy
+
+<AnatomyCode tree={["ToggleGroup", ["ToggleGroupItem"]]} />
+
+<SpecAnatomy spec={toggleGroupSpec} />
+
+## Usage
+
+<ToggleGroupDemo example="demo" view="code" />
+
+`ToggleGroup` renders a `<div role="group">`. Name it with `aria-label` or `aria-labelledby`.
+
+`ToggleGroupItem` renders a `<button>` with `aria-pressed`. Give every item a `value`, unique in its group. The group's value is the list of the values of the items that are on.
+
+An item that holds only an icon has no text to read. Give it an `aria-label`, and hide the icon from assistive technology with `aria-hidden="true"`.
+
+The value is always an array of strings, with or without `multiple`. Without `multiple`, the array holds at most one value. Set the starting value with `defaultValue`. To own the value yourself, see [Controlled](#controlled).
+
+<Callout title="Toggle Group or Button Group?">
+  Use a Toggle Group for buttons that hold on/off state, such as text alignment or text formatting. Use a [Button Group](/docs/components/button-group) for buttons that run actions. A Button Group has no state and no arrow-key navigation.
+</Callout>
+
+## Examples
+
+### Multiple
+
+Use `multiple` when any number of items can be on, such as text formatting.
+
+<ToggleGroupDemo example="multiple" />
+
+Without `multiple`, at most one item is on. Pressing another item turns the pressed one off. Pressing the pressed item turns it off, so the group can be empty.
+
+The group does not trim a value you pass. Without `multiple`, give `defaultValue` and `value` at most one entry: with two, both items show as pressed until the next press.
+
+### Controlled
+
+Control the value when other code reads it or changes it. Pass `value` and `onValueChange` in React, use `v-model:value` in Vue, or `bind:value` in Svelte.
+
+<ToggleGroupDemo example="controlled" />
+
+`onValueChange` fires with the new array on every request for a change, which is a user press. In React and Vue, a controlled group shows what you pass. If you do not update your state, the group does not change.
+
+<Callout kind="warning" title="In Svelte, value without bind: does not write back">
+  `<ToggleGroup value={alignment} />` passes your variable in, but never writes to it. A press
+  changes the group and leaves `alignment` as it was, so the two disagree. Use
+  `bind:value={alignment}`.
+</Callout>
+
+### Variants and sizes
+
+Set `variant` and `size` on the group. Every item uses them. Use `variant` for `default` or `outline`, and `size` for `sm`, `md`, or `lg`.
+
+<ToggleGroupDemo example="variants-sizes" />
+
+An item can set its own `variant` or `size`, and it wins over the group's. `variant` and `size` are look only. They write `data-variant` and `data-size` and change no behavior.
+
+### Vertical
+
+Use `orientation="vertical"` to stack the items. The up and down arrows move focus instead of the left and right arrows.
+
+<ToggleGroupDemo example="vertical" />
+
+`orientation` is the axis of the arrow keys. It is also written as `data-orientation` on the group and on every item, which the recipe uses to join the items in a column.
+
+### Disabled
+
+Set `disabled` on the group to disable every item. Set it on an item to disable only that one.
+
+<ToggleGroupDemo example="disabled" />
+
+A disabled item is natively disabled: it cannot take focus and the arrow keys skip it. It keeps its state. A disabled group is not a tab stop.
+
+<Callout kind="warning" title="Do not disable every item one by one">
+  When every item is disabled one by one, the group stays a tab stop and the group element itself
+  takes focus. Set `disabled` on the group instead.
+</Callout>
+
+### Always keep one value
+
+A group without `multiple` can be empty, because pressing the pressed item turns it off. For a view switcher that always has one value, ignore an empty value. The group then shows the value you keep.
+
+<ToggleGroupDemo example="required" />
+
+This works because the group is controlled. In React, call `setValue` only when the array is not empty. In Vue, bind `:value` and listen to `@update:value`, because `v-model:value` would accept the empty array. In Svelte, use a function binding on `bind:value`.
+
+The group has no `required` prop. The pressed item still shows `aria-pressed="true"`, and a press on it does nothing visible.
+
+## Styling
+
+The Tailwind plugin styles the group and the items. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={toggleGroupSpec} />
+
+The items carry `data-state`, which is `on` or `off`, and `data-value`. The plugin gives an item that is on the accent background. Select `[data-state="on"]` to style it yourself.
+
+The group is a flex container that fits its content. The plugin removes the gap between items, squares the inner corners, and shares one border between `outline` items. It uses logical properties, so the joins are right in right-to-left text.
+
+## Accessibility
+
+The root has `role="group"`. Name it with `aria-label` or `aria-labelledby`, for example "Text alignment".
+
+Every item is a native `<button>` with `aria-pressed`, also in single mode. The items are toggle buttons, not radio buttons: the arrow keys move focus without pressing, and the pressed item can be turned off. A radio role would promise behavior the group does not have.
+
+Give every item an accessible name. Text content is the name. For an icon-only item, use `aria-label`. Keep the name the same in both states, because `aria-pressed` already announces the state.
+
+The group is one tab stop. Tab moves focus to the pressed item, or to the first enabled item when none is pressed. A second Tab leaves the group. The arrow keys move focus to the next enabled item and wrap around at the ends. Set `loop` to `false` to stop at the ends. In right-to-left text, the left and right arrows swap.
+
+Space and Enter press the focused item.
+
+<SpecKeyboard spec={toggleGroupSpec} />
+
+<SpecAria spec={toggleGroupSpec} />
+
+## API reference
+
+The tables below come from `toggleGroupSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+A few limits apply in every framework:
+
+- Keep every item a `<button>`. Another tag loses native focus, Space activation, and `disabled`.
+- `variant` and `size` are look props of `ToggleGroup` and `ToggleGroupItem`, not machine props.
+- `useToggleGroup()` returns the group api: `value`, `setValue`, `toggle(value)`, and the state flags. Call it in a component rendered inside the group. In Vue and Svelte it returns a getter, so reads stay reactive.
+- `ids` overrides only the root id. Items have no generated id.
+
+Some limits are framework-specific:
+
+- In React, `ToggleGroup` is a client component. From a Server Component, use the flat names (`ToggleGroupRoot`): the static members (`ToggleGroup.Root`, `ToggleGroup.Item`) exist only in client code.
+- In Vue, pass `defaultValue` as `:default-value`. A `:value` without `@update:value` freezes the group.
+- In Svelte, `value` without `bind:` does not write back. To keep the state in the parent, use `bind:value`, or a function binding (`bind:value={() => value, (next) => …}`) to decide on each change.
+
+<SpecApi spec={toggleGroupSpec} />

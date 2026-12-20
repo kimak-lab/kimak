@@ -21,18 +21,18 @@ import {
   h,
   withDirectives,
   type InputHTMLAttributes,
-  type ObjectDirective,
   type PropType,
   type VNode,
 } from "vue";
 import { createKimakId } from "../create-id.js";
 import { useDirection } from "../direction.js";
 import { useFieldControl } from "../field/field-context.js";
+import { vInitialValue } from "../initial-value.js";
 import { mergeProps } from "../merge-props.js";
 import { normalizeProps, type VuePropTypes } from "../normalize-props.js";
 import { asProp, createPartContext, optionalBoolean, type PartProps } from "../part.js";
 import { SlotBoundary } from "../slot-boundary.js";
-import { untracked, useMachine } from "../use-machine.js";
+import { tracked, useMachine } from "../use-machine.js";
 import { useSelector } from "../use-selector.js";
 import { useTrackWhile } from "../use-track-while.js";
 
@@ -85,26 +85,6 @@ const SLIDER_MACHINE_KEYS = machinePropKeys(sliderSpec);
 const [provideSliderContext, useSliderContext] = createPartContext<SliderPartContext>("Slider");
 
 const NO_FIELD_ATTRS: FieldControlLinkAttrs = {};
-
-/**
- * Seeds a hidden input with the initial value of its thumb, exactly once.
- *
- * Core emits the initial value as `defaultValue`, which Vue has no prop for. A `value` prop does
- * not work: Vue force-patches `value` on every render, which would overwrite what `trackSlider`
- * (it owns the live value) has written. A directive hook runs once, when the element is created,
- * and a prop bag never contains the value, so no later patch can touch it. It sets the `value`
- * attribute, the default a native form reset restores, after the props are patched so `min` and
- * `max` are in place when the browser sanitizes the number. The server writes the same attribute
- * through `getSSRProps`, so the static markup submits the initial values before hydration.
- */
-const vInitialValue: ObjectDirective<HTMLInputElement, string> = {
-  beforeMount(el, { value }) {
-    el.setAttribute("value", value);
-  },
-  getSSRProps({ value }) {
-    return { value };
-  },
-};
 
 /**
  * Reads the api of the nearest {@link SliderRoot} (`value`, `min`, `max`, `step`, `orientation`,
@@ -199,7 +179,7 @@ export const SliderRoot = defineComponent({
         ? { "aria-labelledby": labelledBy.value, "aria-describedby": describedBy.value }
         : NO_FIELD_ATTRS;
 
-    const getApi = () => connectSlider(service, normalizeProps);
+    const getApi = () => connectSlider(tracked(service), normalizeProps);
     provideSliderContext({ service, getApi, getFieldAttrs });
 
     // The root is mounted for as long as the slider exists, so the effect is always active.
@@ -220,7 +200,7 @@ export const SliderRoot = defineComponent({
       // The machine props (ids, `name`, `min`, `max`, …) are the other thing the root renders
       // from. They change through the component's own props, which `bound` tracks.
       void bound.value;
-      const api = connectSlider(untracked(service), normalizeProps);
+      const api = connectSlider(service, normalizeProps);
       const content = slots.default;
       const children: VNode[] = [];
       // The root re-renders when a drag starts or ends. The boundary keeps that from recreating
@@ -258,7 +238,7 @@ export const SliderTrack = defineComponent({
     const state = useSelector(service, selectSliderRootState);
     return (): VNode => {
       void state.value;
-      const api = connectSlider(untracked(service), normalizeProps);
+      const api = connectSlider(service, normalizeProps);
       return h(props.as ?? "div", mergeProps(api.getTrackProps(), attrs), slots.default?.());
     };
   },
@@ -302,9 +282,9 @@ export const SliderThumb = defineComponent({
     const state = useSelector(service, (snapshot) => selectSliderThumbState(snapshot, props.index));
     return (): VNode | null => {
       // The slice is the thumb's only reactive read of the machine. `connect()` runs on the
-      // untracked service, so a change outside the slice does not re-render this thumb.
+      // plain service (not `tracked`), so a change outside the slice does not re-render this thumb.
       if (state.value.value === undefined) return null;
-      const api = connectSlider(untracked(service), normalizeProps);
+      const api = connectSlider(service, normalizeProps);
       return h(
         props.as ?? "span",
         // The field's attributes come before the consumer's, so a consumer `aria-label` wins.

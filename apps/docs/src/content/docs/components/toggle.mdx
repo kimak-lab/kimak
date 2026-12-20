@@ -1,0 +1,140 @@
+---
+title: Toggle
+description: A two-state button that is on or off, such as Bold in a text editor.
+group: Actions
+---
+
+import { toggleSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import ToggleDemo from "../../../components/demos/ToggleDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<ToggleDemo example="demo" />
+
+## Features
+
+- Renders a native `<button>` with `aria-pressed`, so assistive technology announces it as a toggle button.
+- Toggles on click, on Space, and on Enter.
+- Works controlled or uncontrolled: `pressed` and `onPressedChange` in React, `v-model:pressed` in Vue, `bind:pressed` in Svelte.
+- Comes in two variants, `default` and `outline`, and three sizes, `sm`, `md`, and `lg`.
+- Takes an icon, text, or both as its content.
+
+## Installation
+
+<Installation component="toggle" />
+
+## Anatomy
+
+<AnatomyCode tree="Toggle" />
+
+`Toggle` is a single part. It has no children to compose.
+
+<SpecAnatomy spec={toggleSpec} />
+
+## Usage
+
+<ToggleDemo example="demo" view="code" />
+
+`Toggle` renders a `<button>`. Its content is its name and its look. Other attributes, such as `aria-label`, go to the button.
+
+A toggle that holds only an icon has no text to read. Give it an `aria-label`, and hide the icon from assistive technology with `aria-hidden="true"`.
+
+Set the starting state with `defaultPressed`. To own the state yourself, see [Controlled](#controlled).
+
+<Callout title="Toggle or Button?">
+  Use a Toggle for a setting that stays on or off, such as Bold. Use a [Button](/docs/components/button) for an action that runs once per press. To place several toggles in a row, use a [Toggle Group](/docs/components/toggle-group).
+</Callout>
+
+## Examples
+
+### Text
+
+Put text beside the icon when the icon alone is not clear. The icon is sized and spaced for you.
+
+<ToggleDemo example="text" />
+
+### Variants
+
+Use `variant` to choose the look. It takes `default` or `outline`, and `default` is the default.
+
+<ToggleDemo example="variants" />
+
+A `default` toggle is transparent until it is pressed. Use `outline` when it must look like a button while it is off.
+
+`variant` is look only. It writes `data-variant` on the button and changes no behavior.
+
+### Sizes
+
+Use `size` to choose the height. It takes `sm`, `md`, or `lg`, and `md` is the default. The heights match the sizes of `Button`.
+
+<ToggleDemo example="sizes" />
+
+`size` is look only. It writes `data-size` on the button. The toggle is never narrower than it is high, so an icon-only toggle is square.
+
+### Controlled
+
+Control the state when other code reads it or changes it. Pass `pressed` and `onPressedChange` in React, use `v-model:pressed` in Vue, or `bind:pressed` in Svelte.
+
+<ToggleDemo example="controlled" />
+
+The state is a plain `boolean`. `onPressedChange` fires on every request for a new state, which is a user press. In React and Vue, a controlled toggle shows what you pass. If you do not update your state, the toggle does not change.
+
+<Callout kind="warning" title="In Svelte, pressed without bind: does not write back">
+  `<Toggle pressed={bold} />` passes your variable in, but never writes to it. A click changes the
+  toggle and leaves `bold` as it was, so the two disagree. Use `bind:pressed={bold}`.
+</Callout>
+
+### Disabled
+
+Use `disabled` when the setting does not apply right now. The toggle leaves the tab order and ignores the pointer and the keyboard.
+
+<ToggleDemo example="disabled" />
+
+A disabled toggle keeps its state and shows it. It is natively disabled, so it cannot take focus. Toggle has no read-only state.
+
+## Styling
+
+The Tailwind plugin styles the button. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={toggleSpec} />
+
+The recipe gives a pressed toggle the accent background. To style the pressed state yourself, select `[data-state="on"]`.
+
+A toggle has no `data-icon` spacing, unlike `Button`. It lays its content out with a gap, and it sizes `svg` children to `1rem`.
+
+## Accessibility
+
+The root is a native `<button>` with `aria-pressed`. Its value is `true` while the toggle is on and `false` while it is off, so the state is announced and not read from the color.
+
+Give every toggle an accessible name. Text content is the name. For an icon-only toggle, use `aria-label`.
+
+Keep the name the same in both states. `aria-pressed` already announces the state, so a name that changes with it, such as "Mute" and "Unmute", is announced twice. Name the setting: "Bold", not "Turn on bold".
+
+Space and Enter toggle the button. They work natively, so the toggle has no key handler of its own.
+
+<SpecKeyboard spec={toggleSpec} />
+
+<SpecAria spec={toggleSpec} />
+
+## API reference
+
+The tables below come from `toggleSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+A few limits apply in every framework:
+
+- Keep the root a `<button>`. Another tag loses native focus, Space activation, and `disabled`.
+- `variant` and `size` are look props of `Toggle`, not machine props. They are listed below under Look props.
+- `useToggle()` returns the api of the nearest toggle: `pressed`, `setPressed`, `toggle`, and the state flags. Call it in a component rendered inside the toggle. In Vue and Svelte it returns a getter, so reads stay reactive.
+
+Some limits are framework-specific:
+
+- In React, `Toggle` is a client component. From a Server Component, use the flat name (`ToggleRoot`): the static member (`Toggle.Root`) exists only in client code.
+- In Svelte, `pressed` without `bind:` does not write back. To keep the state in the parent, use `bind:pressed`, or a function binding (`bind:pressed={() => value, (next) => …}`) to decide on each change.
+
+<SpecApi spec={toggleSpec} />

@@ -41,7 +41,11 @@ export function buttonSizeLook(size: ButtonSize): CssInJs {
   }
 }
 
-function iconBox(size: ButtonSize): CssInJs {
+/**
+ * The box of an icon inside a button of one size. Recipes that give another part the Button look
+ * spread it for the icons of that part.
+ */
+export function buttonIconBox(size: ButtonSize): CssInJs {
   switch (size) {
     case "xs":
     case "icon-xs":
@@ -204,11 +208,11 @@ export function buttonRecipe(): CssInJs {
     [`${root}[data-loading] ${indicator}, ${indicator}[data-loading]`]: {
       display: "inline-flex",
     },
-    [loadingIndicator]: spinnerGlyph(iconBox("md")),
+    [loadingIndicator]: spinnerGlyph(buttonIconBox("md")),
     [iconTarget]: {
       pointerEvents: "none",
       flexShrink: "0",
-      ...iconBox("md"),
+      ...buttonIconBox("md"),
     },
     [`${root} [data-icon="inline-start"]`]: {
       marginInlineEnd: "0.125rem",
@@ -235,9 +239,9 @@ export function buttonRecipe(): CssInJs {
   // overrides the `link` variant's `height: auto; padding: 0`, as in shadcn.
   for (const size of buttonSizes) {
     recipe[`${root}[data-size="${size}"]`] = buttonSizeLook(size);
-    recipe[`${root}[data-size="${size}"] ${indicator}:empty`] = iconBox(size);
+    recipe[`${root}[data-size="${size}"] ${indicator}:empty`] = buttonIconBox(size);
     recipe[`${root}[data-size="${size}"] svg, ${root}[data-size="${size}"] [data-icon]`] =
-      iconBox(size);
+      buttonIconBox(size);
   }
 
   // Last on purpose: variant rules have the same specificity and set `border-color` and

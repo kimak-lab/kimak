@@ -37,7 +37,7 @@ export const toggleGroupSpec = {
     value: {
       type: "string[]",
       description:
-        "Controlled values of the pressed items, an array whether `multiple` is set or not. Pair with `onValueChange`. Without `multiple` it holds at most one value.",
+        "Controlled values of the pressed items, an array whether `multiple` is set or not. Pair with `onValueChange`. Without `multiple`, pass at most one value: the group does not trim a longer array, and every listed item shows as pressed.",
       controlled: true,
     },
     defaultValue: {

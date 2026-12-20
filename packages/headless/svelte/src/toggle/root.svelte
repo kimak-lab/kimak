@@ -22,7 +22,7 @@
   import { useDirection } from "../direction.js";
   import { mergeProps } from "../merge-props.js";
   import { normalizeProps } from "../normalize-props.js";
-  import { useMachine } from "../use-machine.svelte.js";
+  import { tracked, useMachine } from "../use-machine.svelte.js";
   import { provideToggleContext } from "./context.js";
   import type { ToggleRootProps } from "./types.js";
 
@@ -58,7 +58,7 @@
       onPressedChange?.(next);
     },
   }));
-  const api = $derived(connectToggle(service, normalizeProps));
+  const api = $derived.by(() => connectToggle(tracked(service), normalizeProps));
   provideToggleContext({ getApi: () => api, service });
 
   const merged = $derived(mergeProps(api.getRootProps(), split[1]));

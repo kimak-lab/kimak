@@ -1,0 +1,229 @@
+---
+title: Select
+description: A button that opens a list of options to choose one from, and submits with a form like a native select.
+group: Forms
+---
+
+import { selectSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import SelectDemo from "../../../components/demos/SelectDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<SelectDemo example="demo" />
+
+## Features
+
+- Opens from its trigger with the mouse, Enter, Space, or the arrow keys, puts the highlight on the selected option, and returns focus to the trigger when it closes.
+- Moves between the options with the arrow keys, Home, and End, and jumps to an option when you type its first letters. With the list closed, this needs `items`.
+- Has groups with labels, separators, disabled options, and a list that scrolls when it is long.
+- Submits, resets, and validates with its form through a hidden native input, and supports `required`.
+- Becomes the control of the `Field` it is rendered in, with no extra props.
+- Works controlled or uncontrolled: `value` and `onValueChange` in React, `v-model:value` in Vue, `bind:value` in Svelte.
+
+## Installation
+
+<Installation component="select" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Select",
+    [
+      ["SelectTrigger", ["SelectValue"]],
+      [
+        "SelectContent",
+        [["SelectGroup", ["SelectLabel", "SelectItem"]], "SelectSeparator"],
+      ],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={selectSpec} />
+
+`SelectTrigger` renders the button, the chevron after its content, and the hidden input right after the button. `SelectContent` renders a portal, the positioner, and the list in one part. `SelectItem` renders its text and, inside the selected option, a check mark. To place these yourself, use `SelectIcon`, `SelectPortal`, `SelectPositioner`, `SelectItemText`, `SelectItemIndicator`, and the other parts from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
+
+## Usage
+
+<SelectDemo example="demo" view="code" />
+
+`Select` owns the value and the open state and renders no element. `name`, `required`, `disabled`, `items`, `side`, `align`, `sideOffset`, and `modal` are its props, not the trigger's.
+
+`SelectTrigger` is a `<button>` with `role="combobox"`. It shows the chosen option and a chevron. A combobox is named by a label, not by its content, so give it one: a `FieldLabel` in a `Field`, a `<label for>` that points at the select's `id`, or `aria-label`. See [Accessibility](#accessibility). Set `size="sm"` for a smaller trigger. The trigger is as wide as its container: set a width with a class on the trigger, or on the `Field` or element around it.
+
+`SelectValue` goes inside the trigger. It shows the text of the chosen option, or its `placeholder` while nothing is chosen. Its children replace both.
+
+`SelectContent` is the list. It renders into `document.body`, so a parent with `overflow: hidden` does not clip it. It is at least as wide as the trigger, as wide as its widest option, and it scrolls when it does not fit. Set a width with a class, for example `className="w-72"`.
+
+`SelectItem` is an option. Give it a `value`: a string, unique in the list, and not empty. The empty string means that nothing is chosen. The children are the text of the option. The trigger shows that text while the option is chosen, and typing matches against it. Set `textValue` when the children are not plain text. Set `disabled` to make an option skip the highlight, the arrow keys, and typeahead.
+
+`SelectGroup` groups related options. A `SelectLabel` inside it names the group. A label is not an option: the arrow keys skip it. `SelectSeparator` draws a line between two sets of options.
+
+The value is a string, and a select holds one value. For several, use a set of [Checkboxes](/docs/components/checkbox).
+
+### Select, Native Select, Combobox, or Radio Group
+
+- Use Select to choose one value from a list that the reader opens from a button, when you want to style the list, group the options, or show more than text.
+- Use a [Native Select](/docs/components/native-select) when the browser's own list is enough. It is lighter, and phones show their own picker for it.
+- Use a [Combobox](/docs/components/combobox) when the reader types to filter a long list.
+- Use a [Radio Group](/docs/components/radio-group) for a few options that the reader should see all at once.
+- Use a [Dropdown Menu](/docs/components/dropdown-menu) to run an action, not to set a value.
+
+## Examples
+
+### Groups
+
+Put related options in a `SelectGroup` with a `SelectLabel`, and draw a line between groups with `SelectSeparator`.
+
+<SelectDemo example="groups" />
+
+The label names the group for assistive technology, and the arrow keys skip it. A separator is decoration and is hidden from assistive technology.
+
+### Controlled
+
+Control the value when other code reads it or changes it. Pass `value` and `onValueChange` in React, use `v-model:value` in Vue, or `bind:value` in Svelte.
+
+<SelectDemo example="controlled" />
+
+`onValueChange` fires with the value of the option to select: on a choice, on typeahead with the list closed, and on a form reset that changes the value. `""` means that nothing is selected, so pass `""` to clear the select and show the placeholder. A controlled select shows what you pass. If you do not update your state, the select does not change.
+
+Control `open` the same way with `open` and `onOpenChange`, `v-model:open`, or `bind:open`.
+
+<Callout kind="warning" title="In Svelte, value without bind: does not write back">
+  `<Select value={fruit} />` passes your variable in, but never writes to it. The select then changes on a choice while `fruit` stays as it was. Use `bind:value={fruit}`, or `onValueChange` to copy the value yourself.
+</Callout>
+
+### Items
+
+The trigger shows the text of the chosen option. The list is not rendered while it is closed, so before it has been opened once the select does not know that text. Pass the options to `Select` as `items`, an array of `{ value, label }` in the order of the list, and the trigger shows the right text from the first render.
+
+<SelectDemo example="items" />
+
+Both selects start on `"nl"`. The one without `items` shows `nl` until the list has been opened once, and the one with `items` shows "Netherlands" from the start. This also holds for a select that cannot be opened, and for server-rendered HTML, where the list never renders.
+
+Pass `items` whenever the select has a default or a server-rendered value. Keep it a stable reference: a constant outside the component, or a value you build once. `items` also lets the reader select by typing on the closed trigger, because the select knows the labels without opening the list. Without it, typeahead works only while the list is open.
+
+`items` and the `SelectItem` elements are separate lists, and you keep them in step. Build both from one array, as the example does. An `items` entry with `disabled` stops typeahead on the closed trigger from choosing it. Mirror the `disabled` of the `SelectItem`.
+
+### Form
+
+Put the select in a `<form>` and give it a `name`. It takes part in the form like a native select.
+
+<SelectDemo example="form" />
+
+- The form submits the chosen value under `name`. With nothing chosen it submits an empty string.
+- `required` blocks the submit while nothing is chosen. The browser shows its message at the select.
+- A reset restores the value the select started with, and reports it through `onValueChange`.
+- A disabled select is not submitted.
+
+The hidden input carries the value. A choice made by the reader fires bubbling `input` and `change` events on it, so form listeners see it. For a select outside its form, set `form` to the form's id. To hand the hidden input to a form library, pass its `ref` and `onChange` in `hiddenInputProps` of `SelectTrigger`.
+
+### Inside a field
+
+Put the select in a `Field` to wire it to a label, help text, and an error message. Set the state on the field.
+
+<SelectDemo example="field" />
+
+The `FieldLabel` names the trigger, and the field's description and error describe it. A click on the label moves focus to the trigger and does not open the list, as with a native select. The select inherits `disabled`, `invalid`, `required`, and `readOnly` from the field. Its own props win.
+
+`Field` does not validate. This example marks the field invalid when the reader closes the list with nothing chosen. See [Field](/docs/components/field) for validation.
+
+### Disabled and read-only
+
+Use `disabled` on the select when the choice does not apply right now. The trigger leaves the tab order, nothing opens, and the value is not submitted. A disabled select that has a default value shows it through `items`.
+
+Use `readOnly` when the reader may see the value but not change it. The trigger stays focusable and the list opens, but choosing an option only closes the list, and typing on the closed trigger changes nothing. The value is still submitted and validated. A new `value` from your code and a form reset still change it.
+
+Use `disabled` on one `SelectItem` to take that option out of the highlight, the arrow keys, and typeahead. It is dimmed, and a click on it does nothing.
+
+<SelectDemo example="disabled" />
+
+### Sizes
+
+Use `size` on `SelectTrigger` to match the select to the controls around it. Omit it for `md`.
+
+<SelectDemo example="sizes" />
+
+The heights are those of the `Input` sizes of the same name, so a select lines up with an input in a row. `size` writes `data-size` on the trigger.
+
+### Long lists
+
+The list scrolls when it is taller than the space the positioner measured. Opening it puts the selected option in view.
+
+<SelectDemo example="scroll" />
+
+This select starts on 1990. Open it, and the list is scrolled to that year with the highlight on it.
+
+### Custom icon
+
+Replace the chevron through `icon` on `SelectTrigger`: a prop in React, an `icon` slot in Vue, and an `icon` snippet in Svelte. The recipe draws the chevron only while the icon slot is empty, so an icon you pass replaces it, and it sizes an `svg` there to 1rem.
+
+<SelectDemo example="custom-icon" />
+
+The icon is decoration: the slot is hidden from assistive technology, so it needs no label.
+
+### Inside a dialog
+
+A select works inside a [Dialog](/docs/components/dialog). The list opens above the dialog, and Escape closes the list first and the dialog after it.
+
+<SelectDemo example="in-dialog" />
+
+While the list is open, the rest of the page is inert, the dialog included. This is the default, `modal`. Closing the list returns focus to the trigger in the dialog.
+
+The dialog puts its initial focus on its first focusable element, which here is the select's trigger. Pass `initialFocus` to `DialogContent` to choose another element. See [Dialog](/docs/components/dialog).
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={selectSpec} />
+
+The trigger has the chrome of an `Input`: border, radius, height, focus ring, and the destructive look while it is invalid. It lays out the value and the chevron in a row. The value is cut with an ellipsis when it does not fit. While nothing is chosen, the trigger and the value carry `data-placeholder`, and the placeholder is muted.
+
+The list is a surface like the Dropdown Menu's. The positioner is `position: fixed` and sets `--kimak-anchor-width`, `--kimak-available-height`, and the other variables listed above, and the list uses them to take at least the width of the trigger and to scroll. An option has no focus ring: the highlight is its focus indication, and it follows focus. Style it with `[data-highlighted]`. The check mark is drawn at the end of the selected option while its indicator is empty.
+
+The list animates in on `data-state="open"` and out on `data-state="closed"`, from the side the trigger is on. It stays mounted until the exit animation ends. The animation is skipped for readers who prefer reduced motion.
+
+## Accessibility
+
+The trigger is a native `<button>` with `role="combobox"` and `aria-haspopup="listbox"`. The list has `role="listbox"` and the options have `role="option"`.
+
+A combobox takes its name from a label, not from its content. The text inside the trigger is its value, which assistive technology announces as the chosen option. There are three ways to name the select:
+
+- Put it in a `Field` with a `FieldLabel`.
+- Point a `<label for>` at the select's `id`. The trigger carries the `id` you give `Select`.
+- Set `aria-label` or `aria-labelledby` on `SelectTrigger`.
+
+A click on the label focuses the trigger and does not open the list. When there is no room for visible text, use `aria-label`. Say in the label text when a choice is required.
+
+Focus is real DOM focus that moves between the options. Opening the list puts focus on the chosen option. With nothing chosen, a key puts it on the first or the last option, and the pointer puts it on the list with nothing highlighted. Closing the list, with a choice, Escape, Tab, or a press outside, returns focus to the trigger. Escape and Tab leave the value as it was. Tab does not move on to the next element: it closes the list, and the next Tab moves on.
+
+While the list is open, the page behind it does not scroll and is inert and hidden from assistive technology. A press on another control then only closes the list: it does not activate that control, and the reader presses again. Set `modal={false}` to keep the page interactive. A press outside still closes the list.
+
+<SpecKeyboard spec={selectSpec} />
+
+<SpecAria spec={selectSpec} />
+
+## API reference
+
+The tables below come from `selectSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. `SelectTrigger` also takes `hiddenInputProps`. The product `SelectContent` also takes `container`, `positionerProps`, and `forceMount`.
+
+A few limits apply in every framework:
+
+- A select holds one value, and `""` means that nothing is chosen. An option cannot have an empty `value`.
+- Keep `items` in step with the `SelectItem` elements. The select does not read `items` to render the list.
+- `size` is a look prop of `SelectTrigger`. It writes `data-size`.
+
+Some limits are framework-specific:
+
+- In React, `Select` is a client component. From a Server Component, use the flat names (`Select`, `SelectTrigger`, `SelectContent`, …): the static members (`Select.Trigger`, `Select.Content`) exist only in client code.
+- In Vue, write props in kebab-case in a template: `:side-offset="8"`, `default-value="nl"`. A `:value` without `@update:value` freezes the select.
+- In Svelte, `value` and `open` without `bind:` do not write back. To keep the state in the parent, use `bind:`, or a function binding (`bind:value={() => value, (next) => …}`).
+
+<SpecApi spec={selectSpec} />

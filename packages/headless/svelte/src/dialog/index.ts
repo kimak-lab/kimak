@@ -40,7 +40,7 @@ export const Dialog = {
   Close: DialogClose,
 };
 
-export { useDialog, useDialogService } from "./context.js";
+export { useDialog, useDialogService, useDialogVariant } from "./context.js";
 export type {
   DialogCloseProps,
   DialogContentProps,

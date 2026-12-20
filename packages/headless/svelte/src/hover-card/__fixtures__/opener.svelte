@@ -1,0 +1,15 @@
+<script lang="ts">
+  import { untrack } from "svelte";
+  import { useHoverCard } from "../index.js";
+
+  let { onRun }: { onRun: () => void } = $props();
+  const getHoverCard = useHoverCard();
+
+  // `setOpen` sends an event to the machine, and the machine tells its subscribers while the
+  // effect runs. Whatever they read must not become a dependency of this effect.
+  $effect(() => {
+    onRun();
+    // Only the api read is untracked: `setOpen` itself runs in the effect's context.
+    untrack(getHoverCard).setOpen(true);
+  });
+</script>

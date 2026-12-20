@@ -1,0 +1,225 @@
+---
+title: Dropdown Menu
+description: A menu of actions that opens from a button. Focus moves between the items with the arrow keys, and typing jumps to an item.
+group: Overlays
+---
+
+import { dropdownMenuSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import DropdownMenuDemo from "../../../components/demos/DropdownMenuDemo.astro";
+import Installation from "../../../components/Installation.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<DropdownMenuDemo example="demo" />
+
+## Features
+
+- Opens from its trigger with the mouse, Enter, Space, or the arrow keys, and closes on Escape, on a press outside, and when an item runs.
+- Moves focus between the items with the arrow keys, Home, and End, and jumps to an item when you type its first letters.
+- Has checkbox items, radio items, groups with labels, separators, and shortcut hints.
+- Opens submenus with the pointer or the arrow keys, and keeps a submenu open while the pointer crosses the items on its way to it.
+- Makes the page inert and stops it from scrolling while open, and returns focus to the trigger when it closes.
+- Places itself on any side of the trigger, then flips and shifts to stay in the viewport. Works controlled or uncontrolled, and keeps its exit animation.
+
+## Installation
+
+<Installation component="dropdown-menu" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "DropdownMenu",
+    [
+      "DropdownMenuTrigger",
+      [
+        "DropdownMenuContent",
+        [
+          [
+            "DropdownMenuGroup",
+            [
+              "DropdownMenuLabel",
+              ["DropdownMenuItem", ["DropdownMenuShortcut"]],
+              "DropdownMenuCheckboxItem",
+              ["DropdownMenuRadioGroup", ["DropdownMenuRadioItem"]],
+            ],
+          ],
+          "DropdownMenuSeparator",
+          [
+            "DropdownMenuSub",
+            ["DropdownMenuSubTrigger", ["DropdownMenuSubContent", ["DropdownMenuItem"]]],
+          ],
+        ],
+      ],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={dropdownMenuSpec} />
+
+The product `DropdownMenuContent` renders four parts in one: a portal, the positioner, the content, and an optional arrow. `DropdownMenuSubContent` renders a portal, the sub positioner, and the sub content. To place them yourself, use `DropdownMenuPortal`, `DropdownMenuPositioner`, `DropdownMenuContent`, and the other parts from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
+
+## Usage
+
+<DropdownMenuDemo example="demo" view="code" />
+
+`DropdownMenu` owns the open state and renders no element. `side`, `align`, `sideOffset`, `modal`, and `loopFocus` are its props, not the content's.
+
+`DropdownMenuTrigger` is a `<button>` by default. It has no look of its own. Spread `buttonAttrs()` onto it to make it look like a button. An icon-only trigger needs an `aria-label`.
+
+`DropdownMenuContent` is the menu. It renders into `document.body`, so a parent with `overflow: hidden` does not clip it. It is at least 8rem wide and as wide as its widest item. Set a width with a class, for example `className="w-56"`. Set `showArrow` to draw an arrow that points at the trigger. It is off by default.
+
+`DropdownMenuItem` is an action. Run your code with the click event: `onClick` in React, `@click` in Vue, `onclick` in Svelte. The same handler runs for a click, for Enter, and for Space, so you do not handle keys yourself. The menu closes after the handler runs. Set `closeOnSelect` to `false` to keep it open.
+
+Set `variant="destructive"` on an item that deletes something. Set `disabled` to make an item skip the highlight, the arrow keys, and typeahead. See [Disabled](#disabled).
+
+To put an icon in an item, write an `svg` before the text. The default look sizes it to 1rem and gives it the muted color. Add `aria-hidden="true"` so assistive technology reads only the text.
+
+`DropdownMenuShortcut` shows a keyboard shortcut at the end of an item. It is text and nothing else: it does not bind the keys. Bind them yourself.
+
+`DropdownMenuGroup` groups related items. A `DropdownMenuLabel` inside it names the group. A `DropdownMenuLabel` outside a group is a plain heading in the menu. A label is not an item: arrow keys skip it. `DropdownMenuSeparator` draws a line between two sets of items.
+
+`DropdownMenuCheckboxItem` and `DropdownMenuRadioItem` keep a setting. See [Checkbox items](#checkbox-items) and [Radio items](#radio-items). `DropdownMenuSub`, `DropdownMenuSubTrigger`, and `DropdownMenuSubContent` make a submenu. See [Submenus](#submenus).
+
+Typing a letter moves the highlight to the next item whose text starts with it. Typed in quick succession, letters extend the search. The text of an item is its text content, so an icon does not matter, and a `DropdownMenuShortcut` after the label does not either. Set `textValue` on an item whose text does not start with its label.
+
+### Dropdown Menu, Context Menu, Select, or Popover
+
+- Use a Dropdown Menu for a list of actions that the user opens with a button, such as "Account" or "More".
+- Use a [Context Menu](/docs/components/context-menu) for the actions of an area or an object that the user opens with a right click or a long press. Do not make it the only way to reach them.
+- Use [Select](/docs/components/select) to choose a value for a form field. A Dropdown Menu runs an action and has no form value.
+- Use a [Popover](/docs/components/popover) for content or controls that are not a list of items, such as a form or a color picker.
+
+## Examples
+
+### Checkbox items
+
+A `DropdownMenuCheckboxItem` toggles an on or off setting. Pass `checked` and `onCheckedChange` in React, use `v-model:checked` in Vue, or `bind:checked` in Svelte.
+
+<DropdownMenuDemo example="checkboxes" />
+
+The parent owns the state. There is no `defaultChecked`, and the item changes only when you change the value you pass. A checkbox item stays open when it is activated, so the reader can toggle several. Set `closeOnSelect` to close the menu after one.
+
+`checked` can also be `"indeterminate"`, which draws a dash. Activating an indeterminate item calls `onCheckedChange(true)`.
+
+<Callout kind="warning" title="In Svelte, checked without bind: does not write back">
+  `<DropdownMenuCheckboxItem checked={on} />` passes your variable in, but never writes to it. The item then changes on a click while `on` stays as it was. Use `bind:checked={on}`.
+</Callout>
+
+### Radio items
+
+Put `DropdownMenuRadioItem` elements in a `DropdownMenuRadioGroup`, and give each a `value`. The item whose `value` equals the group's `value` is checked. Pass `value` and `onValueChange` in React, use `v-model:value` in Vue, or `bind:value` in Svelte.
+
+<DropdownMenuDemo example="radio" />
+
+The group renders a `role="group"` element. Put it inside a `DropdownMenuGroup` with a `DropdownMenuLabel`, as in the example, to give it a name. A radio item stays open when it is activated. `onValueChange` does not fire for the item that is already checked.
+
+### Submenus
+
+Wrap a `DropdownMenuSubTrigger` and a `DropdownMenuSubContent` in a `DropdownMenuSub`. A submenu can hold any item, and another submenu.
+
+<DropdownMenuDemo example="submenu" />
+
+With a pointer, a submenu opens after a short delay when the pointer rests on its trigger, and at once on a click. The pointer can cross the items below the trigger on its way to the submenu without closing it.
+
+With a keyboard, Arrow Right, Enter, or Space on the sub trigger opens the submenu and highlights its first item. Arrow Left or Escape closes it and returns focus to the sub trigger. Escape closes one level at a time. In right-to-left text, Arrow Left opens and Arrow Right closes.
+
+Activating an item in a submenu closes the whole menu. `DropdownMenuSub` also takes `open`, `defaultOpen`, `onOpenChange`, `sideOffset`, `alignOffset`, and `loopFocus`.
+
+### Controlled
+
+Control the open state when other code opens or closes the menu. Pass `open` and `onOpenChange` in React, use `v-model:open` in Vue, or `bind:open` in Svelte.
+
+<DropdownMenuDemo example="controlled" />
+
+`onOpenChange` fires with the requested state when the trigger, a key, a press outside, or an item asks for a change. In React and Vue, a controlled `DropdownMenu` shows what you pass: if you do not update your state, the menu does not change.
+
+The "Open the menu" button opens the menu from outside its trigger. The menu is still placed next to its trigger, and when it closes, focus returns to the trigger. While the menu is open, the rest of the page is inert, so the button cannot close the menu.
+
+<Callout kind="warning" title="In Svelte, open without bind: does not write back">
+  `<DropdownMenu open={isOpen} />` passes your variable in, but never writes to it. The menu then opens and closes on its own while `isOpen` stays as it was. Use `bind:open={isOpen}`.
+</Callout>
+
+### Links
+
+An item can be a link. Use `render={<a href="…" />}` in React, or `as="a"` with an `href` in Vue and Svelte. The link keeps its own role and attributes, and the menu closes when it is activated.
+
+<DropdownMenuDemo example="link" />
+
+Enter on a highlighted link follows it, as a click does. The `href` here are `#` targets so the page stays put. For a link to another site, add `target="_blank"` and `rel="noreferrer"`.
+
+### Open a dialog
+
+An item that opens a dialog needs the dialog outside the menu. Keep the dialog's `open` state in the parent, set it from the item's click handler, and render the dialog next to the `DropdownMenu`, not inside `DropdownMenuContent`.
+
+<DropdownMenuDemo example="dialog" />
+
+The menu closes when the item runs, and `DropdownMenuContent` unmounts when its exit animation ends. A dialog rendered inside it would unmount with it. The same holds for an Alert Dialog, a Sheet, and anything else that must outlive the menu.
+
+When the dialog closes, focus returns to the menu's trigger.
+
+### Disabled
+
+Set `disabled` on an item to take it out of the highlight and typeahead. The arrow keys skip it, a click on it does nothing, and it is dimmed. A click on a disabled item also takes focus away from the highlighted item to the menu itself. A disabled item has `aria-disabled`, so a screen reader still announces it when it reads the menu.
+
+Set `disabled` on the trigger to stop the menu from opening. It is a native `disabled` button: it leaves the tab order.
+
+<DropdownMenuDemo example="disabled" />
+
+### Side and alignment
+
+Use `side` to choose where the menu opens. When that side has no room, it flips to the opposite side. `align` sets the position along the trigger (`start`, `center`, or `end`) and follows `dir`. `sideOffset` and `alignOffset` move the menu, in px.
+
+<DropdownMenuDemo example="align" />
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={dropdownMenuSpec} />
+
+The menu and its submenus are a surface like the Popover's, with a small padding. They scroll when they are taller than the space the positioner measured. The positioner is `position: fixed` and moves with `transform`. It measures again on scroll, on resize, and when the trigger or the content resizes. `data-side` and `data-align` on the positioner, the content, and the arrow report the placement after flipping.
+
+An item has no focus ring: the highlight is its focus indication, and it follows focus. Style it with `[data-highlighted]`. The check mark, the dash, the dot, and the chevron of a sub trigger are drawn by the default look. Pass `inset` to an item, a label, or a sub trigger to line its text up with the items that have a mark.
+
+The menu animates in on `data-state="open"` and out on `data-state="closed"`, from the side the trigger is on. It stays mounted until the exit animation ends. The animation is skipped for readers who prefer reduced motion.
+
+<Callout title="A trigger with buttonAttrs() takes the button look">
+  `buttonAttrs()` sets the trigger's `data-scope` and `data-slot` to the button anatomy, so the button recipe styles it and `[data-scope="dropdown-menu"][data-slot="trigger"]` no longer matches. ARIA, ids, and `data-state` stay. Without `buttonAttrs()`, style the trigger through the dropdown menu selector.
+</Callout>
+
+## Accessibility
+
+The trigger is a button with `aria-haspopup="menu"` and `aria-expanded`. The content is a `role="menu"` that the trigger labels, so it needs no label of its own. Name an icon-only trigger with `aria-label`.
+
+Focus is real DOM focus that moves between the items. The highlighted item is the one that has focus. When the menu opens with a key, the first or the last item has focus. When it opens with the pointer, the menu has focus and nothing is highlighted, until the pointer moves over an item or an arrow key is pressed.
+
+While the menu is open, the rest of the page is inert and hidden from assistive technology, and it does not scroll. Tab closes the menu and returns focus to the trigger. A menu is for actions. For a form, use a [Dialog](/docs/components/dialog) or a [Popover](/docs/components/popover).
+
+<SpecKeyboard spec={dropdownMenuSpec} />
+
+<SpecAria spec={dropdownMenuSpec} />
+
+## API reference
+
+The tables below come from `dropdownMenuSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The product `DropdownMenuContent` also takes `showArrow`, `container`, `positionerProps`, and `forceMount`. `DropdownMenuSubContent` takes `container`, `positionerProps`, and `forceMount`.
+
+A few limits apply in every framework:
+
+- Items run code through the click event: `onClick` in React, `@click` in Vue, `onclick` in Svelte. There is no `onSelect`.
+- Checkbox items and radio items are controlled by the parent. There is no `defaultChecked` and no `defaultValue`.
+- `DropdownMenuShortcut` does not bind keys.
+- `variant` and `inset` are look props of the product components. They write `data-variant` and `data-inset`.
+
+Some limits are framework-specific:
+
+- In React, `DropdownMenu` is a client component. From a Server Component, use the flat names (`DropdownMenu`, `DropdownMenuTrigger`, `DropdownMenuContent`, …): the static members (`DropdownMenu.Trigger`, `DropdownMenu.Content`) exist only in client code.
+- In Vue, write props in kebab-case in a template: `:side-offset="8"`, `:close-on-select="false"`. A `:open` without `@update:open` freezes the menu, and so does a `:checked` without `@update:checked`.
+- In Svelte, `open`, `checked`, and `value` without `bind:` do not write back. To keep the state in the parent, use `bind:`, or a function binding (`bind:open={() => open, (next) => …}`).
+
+<SpecApi spec={dropdownMenuSpec} />

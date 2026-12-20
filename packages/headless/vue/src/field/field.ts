@@ -21,7 +21,7 @@ import {
   type PartProps,
   type PresencePartProps,
 } from "../part.js";
-import { useMachine } from "../use-machine.js";
+import { tracked, useMachine } from "../use-machine.js";
 import { usePresence } from "../use-presence.js";
 import { provideFieldContext, provideFieldControl, useFieldContext } from "./field-context.js";
 
@@ -123,7 +123,7 @@ export const FieldRoot = defineComponent({
       };
     });
 
-    const getApi = () => connectField(service, normalizeProps);
+    const getApi = () => connectField(tracked(service), normalizeProps);
     provideFieldContext({ getApi, service });
     provideFieldControl(service);
 

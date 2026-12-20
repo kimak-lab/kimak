@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import userEvent from "@testing-library/user-event";
-import { machinePropKeys } from "@kimak/core";
-import { dialogSpec } from "@kimak/spec";
+import { machinePropKeys, type DialogVariant } from "@kimak/core";
+import { createAnatomy, dialogAnatomy, dialogSpec } from "@kimak/spec";
 import { expectNoAxeViolations, press } from "@kimak/test-utils";
 import { createSSRApp, defineComponent, h, nextTick, ref, type Component } from "vue";
 import { renderToString } from "vue/server-renderer";
@@ -26,6 +26,7 @@ import {
   DialogTitle,
   DialogTrigger,
   useDialog,
+  useDialogVariant,
 } from "./index.js";
 
 const Example = defineComponent({
@@ -369,6 +370,40 @@ describe("Dialog", () => {
     expect(container).not.toHaveAttribute("aria-hidden");
   });
 
+  it("renders no overlay while the dialog is not modal", async () => {
+    const user = userEvent.setup();
+    const wrapper = render(Example, { modal: false });
+    await user.click(trigger());
+    expect(dialog()).not.toBeNull();
+    expect(overlay()).toBeNull();
+
+    // The overlay follows the live prop, so it appears once the dialog turns modal.
+    await wrapper.setProps({ modal: true });
+    expect(overlay()).not.toBeNull();
+  });
+
+  it("renders no overlay for a non-modal dialog even with forceMount", async () => {
+    render(Example, { modal: false, forceMount: true });
+    await nextTick();
+    expect(dialog()).not.toBeNull();
+    expect(overlay()).toBeNull();
+  });
+
+  it("closes on a press on the page behind a non-modal dialog and the press reaches the element", async () => {
+    const user = userEvent.setup();
+    render(Example, { modal: false });
+    const onOutsideClick = vi.fn();
+    const outside = button("Outside");
+    outside.addEventListener("click", onOutsideClick);
+
+    await user.click(trigger());
+    expect(dialog()).not.toBeNull();
+    await user.click(outside);
+
+    expect(dialog()).toBeNull();
+    expect(onOutsideClick).toHaveBeenCalledTimes(1);
+  });
+
   it("does not lock, hide, or trap anything while not modal", async () => {
     const user = userEvent.setup();
     render(Example, { modal: false });
@@ -699,5 +734,155 @@ describe("Dialog", () => {
     render(Example);
     expect(dialog()).toBeNull();
     await expectNoAxeViolations(host());
+  });
+});
+
+describe("Dialog variant", () => {
+  const noteAnatomy = createAnatomy("note-dialog", [...dialogAnatomy.parts, "ok"] as const);
+  const noteVariant: DialogVariant = {
+    anatomy: noteAnatomy,
+    role: "alertdialog",
+    defaults: { closeOnInteractOutside: false },
+  };
+
+  const VariantExample = defineComponent({
+    name: "VariantExample",
+    inheritAttrs: false,
+    setup(_props, { attrs }) {
+      return () =>
+        h(DialogRoot, { variant: noteVariant, ...attrs }, () => [
+          h(DialogTrigger, null, () => "Edit profile"),
+          h(DialogPortal, null, () => [
+            h(DialogOverlay),
+            h(DialogContent, null, () => [
+              h(DialogHeader, null, () => [
+                h(DialogTitle, null, () => "Profile"),
+                h(DialogDescription, null, () => "Change your name."),
+              ]),
+              h(DialogFooter, null, () => h(DialogClose, null, () => "Cancel")),
+            ]),
+          ]),
+        ]);
+    },
+  });
+
+  const alertDialog = () => document.querySelector<HTMLElement>('[role="alertdialog"]');
+
+  it("emits the scope and the role of the variant on every part", async () => {
+    const user = userEvent.setup();
+    render(VariantExample);
+    await user.click(trigger());
+
+    const content = alertDialog() as HTMLElement;
+    expect(content).toHaveAccessibleName("Profile");
+    expect(content).toHaveAttribute("aria-modal", "true");
+    expect(content).toHaveAccessibleDescription("Change your name.");
+    for (const slot of dialogAnatomy.parts) {
+      const part = document.querySelector(`[data-slot="${slot}"]`);
+      expect(part, slot).toHaveAttribute("data-scope", "note-dialog");
+    }
+    expect(document.querySelector('[data-scope="dialog"]')).toBeNull();
+    expect(trigger()).toHaveAttribute("aria-controls", content.id);
+  });
+
+  it("applies the defaults of the variant and still lets a prop override them", async () => {
+    const user = userEvent.setup();
+    render(VariantExample);
+    await user.click(trigger());
+    await user.click(overlay() as Element);
+    expect(alertDialog()).not.toBeNull();
+    unmount?.();
+
+    render(VariantExample, { closeOnInteractOutside: true });
+    await user.click(trigger());
+    await user.click(overlay() as Element);
+    expect(alertDialog()).toBeNull();
+  });
+
+  it("keeps the dialog effects running across re-renders of the content", async () => {
+    const user = userEvent.setup();
+    const Counter = defineComponent({
+      setup() {
+        const count = ref(0);
+        return () =>
+          h(DialogRoot, { variant: noteVariant, defaultOpen: true }, () =>
+            h(DialogPortal, null, () =>
+              h(DialogContent, { "aria-label": "Counter" }, () =>
+                h(
+                  "button",
+                  { type: "button", onClick: () => (count.value += 1) },
+                  `Count ${count.value}`,
+                ),
+              ),
+            ),
+          );
+      },
+    });
+    render(Counter);
+    await nextTick();
+    await user.click(button("Count 0"));
+    await user.click(button("Count 1"));
+    // Restarted effects would unlock and lock the scroll again; the lock must have held.
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await user.keyboard("{Escape}");
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("reads the variant through useDialogVariant, and the plain dialog elsewhere", () => {
+    const Probe = defineComponent({
+      setup() {
+        const getVariant = useDialogVariant();
+        return () => h("span", { "data-testid": "role" }, getVariant().role);
+      },
+    });
+    const role = () => document.querySelector('[data-testid="role"]');
+    render(
+      defineComponent({
+        setup: () => () => h(DialogRoot, { variant: noteVariant }, () => h(Probe)),
+      }),
+    );
+    expect(role()).toHaveTextContent("alertdialog");
+    unmount?.();
+
+    render(defineComponent({ setup: () => () => h(DialogRoot, null, () => h(Probe)) }));
+    expect(role()).toHaveTextContent("dialog");
+  });
+
+  it("emits the dialog scope and role when no variant is given", async () => {
+    const user = userEvent.setup();
+    render(Example);
+    await user.click(trigger());
+    expect(dialog()).toHaveAttribute("data-scope", "dialog");
+    expect(document.querySelector('[data-slot="close"]')).toHaveAttribute("data-scope", "dialog");
+    expect(alertDialog()).toBeNull();
+  });
+
+  it("gives a nested dialog its own variant", async () => {
+    const user = userEvent.setup();
+    render(
+      defineComponent({
+        setup() {
+          return () =>
+            h(DialogRoot, { variant: noteVariant }, () => [
+              h(DialogTrigger, null, () => "Open outer"),
+              h(DialogPortal, null, () =>
+                h(DialogContent, { "aria-label": "Outer" }, () =>
+                  h(DialogRoot, null, () => [
+                    h(DialogTrigger, null, () => "Open inner"),
+                    h(DialogPortal, null, () => h(DialogContent, { "aria-label": "Inner" })),
+                  ]),
+                ),
+              ),
+            ]);
+        },
+      }),
+    );
+    await user.click(button("Open outer"));
+    await user.click(button("Open inner"));
+    const outer = document.querySelector('[aria-label="Outer"]');
+    expect(outer).toHaveAttribute("data-scope", "note-dialog");
+    expect(outer).toHaveAttribute("role", "alertdialog");
+    expect(document.querySelector('[aria-label="Inner"]')).toHaveAttribute("data-scope", "dialog");
+    expect(document.querySelector('[aria-label="Inner"]')).toHaveAttribute("role", "dialog");
   });
 });

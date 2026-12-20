@@ -1,6 +1,7 @@
 import {
   connectDialog,
   createDialogMachine,
+  dialogVariant,
   machinePropKeys,
   splitProps,
   trackDialog,
@@ -8,6 +9,7 @@ import {
   type DialogApi,
   type DialogProps as CoreDialogProps,
   type DialogService,
+  type DialogVariant,
 } from "@kimak/core";
 import { dialogSpec } from "@kimak/spec";
 import { defineComponent, h, type PropType, type VNode } from "vue";
@@ -24,12 +26,20 @@ import {
   type PresencePartProps,
 } from "../part.js";
 import { Portal } from "../portal.js";
-import { useMachine } from "../use-machine.js";
+import { tracked, useMachine } from "../use-machine.js";
 import { usePresence } from "../use-presence.js";
 import { useTrackWhile } from "../use-track-while.js";
 
-/** Props of {@link DialogRoot}: the dialog machine props. Supports `v-model:open`. */
-export interface DialogRootProps extends CoreDialogProps {}
+/** Props of {@link DialogRoot}: the dialog machine props and the variant. Supports `v-model:open`. */
+export interface DialogRootProps extends CoreDialogProps {
+  /**
+   * What a component built on the dialog changes: the anatomy its parts are emitted under, the
+   * role of the content, the behavior defaults, and the element that takes focus first. The
+   * parts read it from the root. It is not a machine prop; keep the object stable.
+   * @default dialogVariant
+   */
+  variant?: DialogVariant;
+}
 
 /** Props of {@link DialogTrigger}. Its default tag is `button`. */
 export interface DialogTriggerProps extends PartProps {}
@@ -66,6 +76,7 @@ export interface DialogCloseProps extends PartProps {}
 
 interface DialogContext {
   getApi: () => DialogApi<VuePropTypes>;
+  getVariant: () => DialogVariant;
   service: DialogService;
 }
 
@@ -95,11 +106,27 @@ export function useDialog(): () => DialogApi<VuePropTypes> {
  * @example
  * ```ts
  * const service = useDialogService();
- * const getApi = () => connectDialog(service, normalizeProps, alertDialogVariant);
+ * const getApi = () => connectDialog(tracked(service), normalizeProps, alertDialogVariant);
  * ```
  */
 export function useDialogService(): DialogService {
   return useDialogContext().service;
+}
+
+/**
+ * Returns a getter for the {@link DialogVariant} of the nearest {@link DialogRoot}: the plain
+ * dialog unless the root was given a `variant`. A component built on the dialog parts (Alert
+ * Dialog, Sheet) reads it to connect the machine under its own anatomy and role. Like
+ * {@link useDialog} it returns a getter, so a read in a render function stays reactive.
+ *
+ * @example
+ * ```ts
+ * const getVariant = useDialogVariant();
+ * const role = () => getVariant().role;
+ * ```
+ */
+export function useDialogVariant(): () => DialogVariant {
+  return useDialogContext().getVariant;
 }
 
 /**
@@ -112,6 +139,10 @@ export const DialogRoot = defineComponent({
   props: {
     id: String,
     ids: Object as PropType<CoreDialogProps["ids"]>,
+    variant: {
+      type: Object as PropType<DialogVariant>,
+      default: () => dialogVariant,
+    },
     dir: String as PropType<Direction>,
     open: optionalBoolean,
     defaultOpen: optionalBoolean,
@@ -142,8 +173,10 @@ export const DialogRoot = defineComponent({
       };
     });
 
-    const getApi = () => connectDialog(service, normalizeProps);
-    provideDialogContext({ getApi, service });
+    // `variant` is not in `DIALOG_MACHINE_KEYS`, so it never reaches the machine.
+    const getVariant = () => props.variant;
+    const getApi = () => connectDialog(tracked(service), normalizeProps, getVariant());
+    provideDialogContext({ getApi, getVariant, service });
 
     return (): VNode[] | undefined => slots.default?.();
   },
@@ -180,7 +213,9 @@ export const DialogPortal = defineComponent({
 });
 
 /**
- * The backdrop behind the content. Mounted while open and until its exit animation finishes.
+ * The backdrop behind the content. Mounted while open and until its exit animation finishes. It
+ * renders nothing while the dialog is not modal, even with `forceMount`: a non-modal dialog
+ * leaves the page usable, and a backdrop would dim and block it.
  */
 export const DialogOverlay = defineComponent({
   name: "KimakDialogOverlay",
@@ -193,7 +228,7 @@ export const DialogOverlay = defineComponent({
       forceMount: () => props.forceMount,
     });
     return (): VNode | null => {
-      if (!presence.mounted.value) return null;
+      if (!getApi().modal || !presence.mounted.value) return null;
       return h(
         props.as ?? "div",
         mergeProps(getApi().getOverlayProps(), { ref: presence.ref }, attrs),
@@ -204,7 +239,7 @@ export const DialogOverlay = defineComponent({
 });
 
 /**
- * The dialog panel (`role="dialog"`), labelled by {@link DialogTitle} and described by
+ * The dialog panel (`role="dialog"`, or the role of the root's variant), labelled by {@link DialogTitle} and described by
  * {@link DialogDescription}. While open it runs the dialog effects (dismissal, focus, and for a
  * modal dialog the scroll lock and the inert page); it stays mounted while closing until its
  * exit animation finishes.
@@ -214,15 +249,19 @@ export const DialogContent = defineComponent({
   inheritAttrs: false,
   props: presencePartProps,
   setup(props, { slots, attrs }) {
-    const { getApi, service } = useDialogContext();
+    const { getApi, getVariant, service } = useDialogContext();
     const presence = usePresence({
       present: () => getApi().open,
       forceMount: () => props.forceMount,
     });
 
+    // One function for the lifetime of the part, so the effect is not restarted by a re-render;
+    // a new variant restarts it through the fourth argument.
+    const track = (target: DialogService) => trackDialog(target, getVariant());
+
     // Runs while open only. During the exit animation the dialog is already closed, so the page
     // is usable again and focus has returned.
-    useTrackWhile(() => getApi().open, service, trackDialog);
+    useTrackWhile(() => getApi().open, service, track, getVariant);
 
     return (): VNode | null => {
       if (!presence.mounted.value) return null;

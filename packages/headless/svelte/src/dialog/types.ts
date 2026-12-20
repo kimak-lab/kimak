@@ -1,18 +1,25 @@
-import type { DialogProps } from "@kimak/core";
+import type { DialogProps, DialogVariant } from "@kimak/core";
 import type { Snippet } from "svelte";
-import type { PartProps, PortalProps, PresencePartProps } from "../types.js";
+import type { ButtonPartProps, PartProps, PortalProps, PresencePartProps } from "../types.js";
 
 /**
- * Props of `DialogRoot`: the dialog machine props. Supports `bind:open` next to `onOpenChange`.
- * `initialFocus` and `finalFocus` are functions that return the element to focus.
+ * Props of `DialogRoot`: the dialog machine props and the variant. Supports `bind:open` next to
+ * `onOpenChange`. `initialFocus` and `finalFocus` are functions that return the element to focus.
  */
 export interface DialogRootProps extends DialogProps {
+  /**
+   * What a component built on the dialog changes: the anatomy its parts are emitted under, the
+   * role of the content, the behavior defaults, and the element that takes focus first. The
+   * parts read it from the root. It is not a machine prop.
+   * @default dialogVariant
+   */
+  variant?: DialogVariant;
   /** The trigger and the content. */
   children?: Snippet;
 }
 
 /** Props of `DialogTrigger`, the button that opens the dialog. */
-export type DialogTriggerProps = PartProps;
+export type DialogTriggerProps = ButtonPartProps;
 
 /** Props of `DialogPortal`: what to render and where. */
 export type DialogPortalProps = PortalProps;
@@ -36,4 +43,4 @@ export type DialogDescriptionProps = PartProps;
 export type DialogFooterProps = PartProps;
 
 /** Props of `DialogClose`, a button that closes the dialog. */
-export type DialogCloseProps = PartProps;
+export type DialogCloseProps = ButtonPartProps;

@@ -21,6 +21,12 @@ export const tokens = {
   accent: "var(--accent)",
   accentForeground: "var(--accent-foreground)",
   destructive: "var(--destructive)",
+  // The colors of a status mark (a toast's success, warning, and info). They are for small
+  // graphics drawn on the card or popover surface, not for text: each one keeps 3:1 against it
+  // (WCAG 1.4.11) in the light and the dark theme.
+  success: "var(--success)",
+  warning: "var(--warning)",
+  info: "var(--info)",
   border: "var(--border)",
   input: "var(--input)",
   // The boundary of a control that has no fill of its own while it is off: a checkbox or radio

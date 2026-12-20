@@ -32,7 +32,7 @@ import {
   presencePartProps,
   type PresencePartProps,
 } from "../part.js";
-import { useMachine } from "../use-machine.js";
+import { tracked, useMachine } from "../use-machine.js";
 import { usePresence } from "../use-presence.js";
 import { useTrackWhile } from "../use-track-while.js";
 
@@ -154,7 +154,7 @@ export const CheckboxRoot = defineComponent({
       },
     }));
 
-    const getApi = () => connectCheckbox(service, normalizeProps);
+    const getApi = () => connectCheckbox(tracked(service), normalizeProps);
     provideCheckboxContext({ getApi });
 
     // The root is mounted for as long as the checkbox exists, so the effect is always active.

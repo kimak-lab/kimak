@@ -24,6 +24,7 @@ export {
   DialogTrigger,
   useDialog,
   useDialogService,
+  useDialogVariant,
   type DialogCloseProps,
   type DialogContentProps,
   type DialogDescriptionProps,

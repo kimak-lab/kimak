@@ -15,7 +15,7 @@ import { useDirection } from "../direction.js";
 import { mergeProps } from "../merge-props.js";
 import { normalizeProps, type VuePropTypes } from "../normalize-props.js";
 import { asProp, createPartContext, optionalBoolean } from "../part.js";
-import { useMachine } from "../use-machine.js";
+import { tracked, useMachine } from "../use-machine.js";
 
 /**
  * Props of {@link ToggleRoot}: the toggle machine props (`pressed`, `defaultPressed`,
@@ -94,7 +94,7 @@ export const ToggleRoot = defineComponent({
       };
     });
 
-    const getApi = () => connectToggle(service, normalizeProps);
+    const getApi = () => connectToggle(tracked(service), normalizeProps);
     provideToggleContext({ getApi });
 
     return (): VNode => {

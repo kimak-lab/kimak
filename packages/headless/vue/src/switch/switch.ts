@@ -25,7 +25,7 @@ import { useDirection } from "../direction.js";
 import { useFieldControl } from "../field/field-context.js";
 import { normalizeProps, type VuePropTypes } from "../normalize-props.js";
 import { asProp, createPartContext, optionalBoolean, partProps, type PartProps } from "../part.js";
-import { useMachine } from "../use-machine.js";
+import { tracked, useMachine } from "../use-machine.js";
 import { useTrackWhile } from "../use-track-while.js";
 
 /**
@@ -143,7 +143,7 @@ export const SwitchRoot = defineComponent({
       },
     }));
 
-    const getApi = () => connectSwitch(service, normalizeProps);
+    const getApi = () => connectSwitch(tracked(service), normalizeProps);
     provideSwitchContext({ getApi });
 
     // The root is mounted for as long as the switch exists, so the effect is always active.

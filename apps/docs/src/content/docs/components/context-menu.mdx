@@ -1,0 +1,160 @@
+---
+title: Context Menu
+description: A menu of actions that opens at the pointer on a right click or a long press, and replaces the browser's own menu in that area.
+group: Overlays
+---
+
+import { contextMenuSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import ContextMenuDemo from "../../../components/demos/ContextMenuDemo.astro";
+import Installation from "../../../components/Installation.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<ContextMenuDemo example="demo" />
+
+## Features
+
+- Opens at the pointer on a right click, on the context menu key or Shift + F10, and on a long press on a touch screen. It replaces the browser's own menu in its area.
+- Has the same items as a [Dropdown Menu](/docs/components/dropdown-menu): checkbox items, radio items, groups, separators, shortcut hints, and submenus.
+- Moves the menu to the pointer when the user right-clicks the area again.
+- Moves focus between the items with the arrow keys, and returns it to where it was when the menu closes.
+- Makes the page inert and stops it from scrolling while open, unless `modal` is `false`.
+- Flips and shifts to stay in the viewport, and keeps its exit animation.
+
+## Installation
+
+<Installation component="context-menu" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "ContextMenu",
+    [
+      "ContextMenuTrigger",
+      [
+        "ContextMenuContent",
+        [
+          [
+            "ContextMenuGroup",
+            [
+              "ContextMenuLabel",
+              ["ContextMenuItem", ["ContextMenuShortcut"]],
+              "ContextMenuCheckboxItem",
+              ["ContextMenuRadioGroup", ["ContextMenuRadioItem"]],
+            ],
+          ],
+          "ContextMenuSeparator",
+          [
+            "ContextMenuSub",
+            ["ContextMenuSubTrigger", ["ContextMenuSubContent", ["ContextMenuItem"]]],
+          ],
+        ],
+      ],
+    ],
+  ]}
+/>
+
+<SpecAnatomy spec={contextMenuSpec} />
+
+The product `ContextMenuContent` renders three parts in one: a portal, the positioner, and the content. It has no arrow, because the menu opens at a point. `ContextMenuSubContent` renders a portal, the sub positioner, and the sub content. To place them yourself, use `ContextMenuPortal`, `ContextMenuPositioner`, `ContextMenuContent`, and the other parts from the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
+
+## Usage
+
+<ContextMenuDemo example="demo" view="code" />
+
+This page describes what differs from the [Dropdown Menu](/docs/components/dropdown-menu). The items, groups, checkbox items, radio items, shortcuts, and submenus work the same way there, and the page for Dropdown Menu describes them. Every `DropdownMenu*` part has a `ContextMenu*` twin with the same props and look props, except the arrow.
+
+`ContextMenu` owns the open state and renders no element. It has `modal`, `loopFocus`, `closeOnEscape`, and `closeOnInteractOutside`. It has no `open` or `defaultOpen`, and no `side`, `align`, or `sideOffset`: the menu opens at the pointer. `onOpenChange` tells you when it opens and closes: pass `onOpenChange` in React and Svelte, or listen to `@open-change` in Vue.
+
+`ContextMenuTrigger` is the area. It renders a `<div>` that takes the size and look you give it. Use `render` in React, or `as` in Vue and Svelte, for another element. It is not focusable and has no ARIA attributes.
+
+`ContextMenuContent` is the menu. It has no trigger to take its name from, so give it an `aria-label`.
+
+Every `contextmenu` event that starts inside the area opens the menu, from whatever element it starts: a button, a link, or a text field. The menu then replaces the browser's own menu there, so a text field in the area loses its Cut, Copy, and Paste menu. An element that calls `preventDefault()` on the event stops the area from opening the menu, and the browser's menu does not appear either.
+
+### Dropdown Menu, Context Menu, Select, or Popover
+
+- Use a Context Menu for the actions of an area or an object, opened with a right click or a long press. It is a shortcut: every action in it must also be reachable another way, such as a button or a Dropdown Menu.
+- Use a [Dropdown Menu](/docs/components/dropdown-menu) for a list of actions that the user opens with a button.
+- Use [Select](/docs/components/select) to choose a value for a form field.
+- Use a [Popover](/docs/components/popover) for content or controls that are not a list of items.
+
+### Ways to open it
+
+The menu opens from the browser's `contextmenu` event, so every way the browser has of asking for a context menu works:
+
+- A right click with a mouse, at the pointer.
+- The context menu key, or Shift + F10, on an element inside the area that has focus. There is no pointer position, so the menu opens at the center of that element, or at the center of the area.
+- A long press on a touch screen, at the finger. It takes 700 ms, and it is cancelled when the finger moves more than 10 px or a second finger lands. On macOS, Ctrl + click also counts as a right click.
+
+When the menu opens, the content takes focus and nothing is highlighted, whichever way it opened. The arrow keys and typeahead then move the highlight. When the menu closes, focus returns to the element that had it before, because the area is not focusable.
+
+## Examples
+
+### Disabled
+
+Set `disabled` on `ContextMenuTrigger` to leave the area alone. The menu does not open, and the browser's own context menu opens instead.
+
+<ContextMenuDemo example="disabled" />
+
+### Non-modal
+
+While the menu is open, the page behind it is inert and does not scroll, because `modal` is `true`. A press outside then only closes the menu: it does not reach what was pressed. That includes the area itself.
+
+Set `modal` to `false` when the page must stay usable. A press outside closes the menu and still reaches its target, and the page keeps scrolling. The menu does not follow the scroll: it stays where it opened in the viewport.
+
+<ContextMenuDemo example="non-modal" />
+
+Open the menu in the example and press the button. The menu closes and the counter goes up. With the default `modal`, the first press would only close the menu, and a second press would be needed.
+
+`modal` does not change what a right click does. In both modes, a right click on the area while the menu is open moves the menu to the pointer, and the browser's own menu does not appear. `onOpenChange` usually reports `false` and then `true` for the move, so do not treat a `false` as the end of a session. In non-modal mode, a right click on a button inside the area moves the menu without calling `onOpenChange` at all.
+
+A right click outside the area closes the menu in both modes, and the browser's menu for that element opens as it would without the menu.
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={contextMenuSpec} />
+
+The area has no look: size, border, and background are yours. The menu is the same surface as the Dropdown Menu's. The positioner is `position: fixed`, and puts the top start corner of the menu on the pointer. When there is no room below or beside the pointer, it flips and shifts. `data-side` and `data-align` on the positioner and the content report the placement.
+
+The menu scales in from the corner that sits on the pointer, and animates out on `data-state="closed"`. It stays mounted until the exit animation ends. The animation is skipped for readers who prefer reduced motion.
+
+On a touch screen, the default look turns off the browser's callout (the "copy link" sheet on iOS) on the area, so a long press opens the menu and not the sheet. The area's text selection and layout stay as they are.
+
+## Accessibility
+
+The area has no role. The content is a `role="menu"` with no trigger to label it, so give `ContextMenuContent` an `aria-label` or an `aria-labelledby`. A submenu is labelled by its sub trigger.
+
+A context menu is a shortcut and many users never find it. Keep every action reachable another way, and do not put an action in it that a keyboard user cannot also reach from the page.
+
+While the menu is open, the rest of the page is inert and hidden from assistive technology, and it does not scroll. Tab closes the menu and returns focus to where it was.
+
+<SpecKeyboard spec={contextMenuSpec} />
+
+<SpecAria spec={contextMenuSpec} />
+
+## API reference
+
+The tables below come from `contextMenuSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. The product `ContextMenuContent` also takes `container`, `positionerProps`, and `forceMount`. `ContextMenuSubContent` takes the same.
+
+A few limits apply in every framework:
+
+- Items run code through the click event: `onClick` in React, `@click` in Vue, `onclick` in Svelte. There is no `onSelect`.
+- Checkbox items and radio items are controlled by the parent. There is no `defaultChecked` and no `defaultValue`.
+- There is no controlled `open` state. To react to the menu, use `onOpenChange`.
+
+Some limits are framework-specific:
+
+- In React, `ContextMenu` is a client component. From a Server Component, use the flat names (`ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent`, …): the static members (`ContextMenu.Trigger`, `ContextMenu.Content`) exist only in client code.
+- In Vue, write props in kebab-case in a template: `:close-on-select="false"`. A `:checked` without `@update:checked` freezes the item.
+- In Svelte, `checked` and `value` without `bind:` do not write back. To keep the state in the parent, use `bind:`, or a function binding.
+
+<SpecApi spec={contextMenuSpec} />

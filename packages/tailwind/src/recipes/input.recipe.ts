@@ -9,8 +9,11 @@ import { assertNever } from "../assert-never";
 import { focusRing, mix, tokens } from "../theme";
 import type { CssInJs } from "../types";
 
-/** Heights and paddings per size. Heights equal the Button recipe's `sm`, `md`, and `lg`. */
-function sizeLook(size: InputSize): CssInJs {
+/**
+ * Heights and paddings per size. Heights equal the Button recipe's `sm`, `md`, and `lg`. Shared
+ * with the controls that line up with an input (Select).
+ */
+export function inputSizeLook(size: InputSize): CssInJs {
   switch (size) {
     case "sm":
       return { height: "2rem", padding: "0.25rem 0.625rem" };
@@ -51,43 +54,79 @@ export function textControlLook(): CssInJs {
   };
 }
 
+/** The placeholder of a text box: the muted color, at full opacity (some browsers dim it). */
+export function textControlPlaceholderLook(): CssInJs {
+  return {
+    color: tokens.mutedForeground,
+    opacity: "1",
+  };
+}
+
+/** The selected text of a text box. */
+export function textControlSelectionLook(): CssInJs {
+  return {
+    backgroundColor: tokens.primary,
+    color: tokens.primaryForeground,
+  };
+}
+
+/** The border of an invalid text control. */
+export function textControlInvalidLook(): CssInJs {
+  return {
+    borderColor: tokens.destructive,
+  };
+}
+
+/** An invalid text control that has focus: the destructive border and a destructive halo. */
+export function textControlInvalidFocusLook(): CssInJs {
+  return {
+    borderColor: tokens.destructive,
+    boxShadow: `0 0 0 3px ${mix(tokens.destructive, 20)}`,
+  };
+}
+
+/** A disabled text control: dimmed, out of the pointer's reach, with the not-allowed cursor. */
+export function textControlDisabledLook(): CssInJs {
+  return {
+    pointerEvents: "none",
+    cursor: "not-allowed",
+    opacity: "0.5",
+  };
+}
+
+/** The surface of a text control in dark mode. */
+export function textControlDarkLook(): CssInJs {
+  return {
+    backgroundColor: mix(tokens.input, 30),
+  };
+}
+
+/** The halo of an invalid text control that has focus, in dark mode. */
+export function textControlDarkInvalidFocusLook(): CssInJs {
+  return {
+    boxShadow: `0 0 0 3px ${mix(tokens.destructive, 40)}`,
+  };
+}
+
 /**
  * The state rules shared by Input and Textarea, for the control selected by `root`: focus ring,
  * invalid (`aria-invalid`, or `data-invalid` inside a field), disabled, placeholder, selection,
- * and the dark-mode surface.
+ * and the dark-mode surface. The declarations come from the `textControl…Look()` helpers above,
+ * which controls that wrap a text box (Combobox) spread under their own selectors.
  */
 export function textControlStates(root: string): CssInJs {
   const invalid = `${root}[aria-invalid="true"], ${root}[data-invalid]`;
   const invalidFocus = `${root}[aria-invalid="true"]:focus-visible, ${root}[data-invalid]:focus-visible`;
   return {
-    [`${root}::placeholder`]: {
-      color: tokens.mutedForeground,
-      opacity: "1",
-    },
-    [`${root}::selection`]: {
-      backgroundColor: tokens.primary,
-      color: tokens.primaryForeground,
-    },
+    [`${root}::placeholder`]: textControlPlaceholderLook(),
+    [`${root}::selection`]: textControlSelectionLook(),
     [`${root}:focus-visible`]: focusRing(),
-    [invalid]: {
-      borderColor: tokens.destructive,
-    },
-    [invalidFocus]: {
-      borderColor: tokens.destructive,
-      boxShadow: `0 0 0 3px ${mix(tokens.destructive, 20)}`,
-    },
-    [`${root}:disabled, ${root}[data-disabled]`]: {
-      pointerEvents: "none",
-      cursor: "not-allowed",
-      opacity: "0.5",
-    },
-    [`.dark ${root}`]: {
-      backgroundColor: mix(tokens.input, 30),
-    },
+    [invalid]: textControlInvalidLook(),
+    [invalidFocus]: textControlInvalidFocusLook(),
+    [`${root}:disabled, ${root}[data-disabled]`]: textControlDisabledLook(),
+    [`.dark ${root}`]: textControlDarkLook(),
     [`.dark ${root}[aria-invalid="true"]:focus-visible, .dark ${root}[data-invalid]:focus-visible`]:
-      {
-        boxShadow: `0 0 0 3px ${mix(tokens.destructive, 40)}`,
-      },
+      textControlDarkInvalidFocusLook(),
   };
 }
 
@@ -102,7 +141,7 @@ export function inputRecipe(): CssInJs {
     [root]: {
       ...textControlLook(),
       display: "flex",
-      ...sizeLook("md"),
+      ...inputSizeLook("md"),
     },
     ...textControlStates(root),
     [`${root}::file-selector-button`]: {
@@ -120,7 +159,7 @@ export function inputRecipe(): CssInJs {
   };
 
   for (const size of inputSizes) {
-    recipe[`${root}[data-size="${size}"]`] = sizeLook(size);
+    recipe[`${root}[data-size="${size}"]`] = inputSizeLook(size);
   }
 
   return recipe;

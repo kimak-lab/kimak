@@ -1,5 +1,4 @@
 import { computed, watchPostEffect } from "vue";
-import { untracked } from "./use-machine.js";
 
 /**
  * Runs a core `track<Pascal>(service)` effect while `active()` is true: it starts after the
@@ -8,8 +7,8 @@ import { untracked } from "./use-machine.js";
  * It runs in a post-flush effect, so the part refs are set before `track` reads them, and it
  * never runs during `setup()` or on the server. (`watch` with `immediate: true` calls back
  * during `setup()`, before mount and during SSR, whatever its `flush`.) `active` is wrapped in
- * a computed and `track` gets the untracked service, so the effect restarts when the flag
- * flips, not on every snapshot change.
+ * a computed and `track` gets the plain service, whose `getSnapshot()` does not subscribe, so the
+ * effect restarts when the flag flips, not on every snapshot change.
  *
  * Call it in the `setup()` of a part that is mounted whenever the behavior can be active.
  *
@@ -38,6 +37,6 @@ export function useTrackWhile<TService extends object>(
     // Read before the early return, so the effect also depends on it while inactive.
     void restartKey.value;
     if (!isActive.value) return;
-    onCleanup(track(untracked(service)));
+    onCleanup(track(service));
   });
 }

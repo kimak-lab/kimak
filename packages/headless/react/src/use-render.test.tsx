@@ -41,6 +41,53 @@ describe("render / mergeProps", () => {
     expect(host).not.toHaveAttribute("type");
   });
 
+  it("omits native button attributes when a button part is rendered as another element", () => {
+    render(
+      <Primitive.button
+        type="button"
+        name="save"
+        value="1"
+        form="settings"
+        disabled
+        aria-disabled
+        data-slot="trigger"
+        render={<span tabIndex={0} data-testid="host" />}
+      >
+        Open
+      </Primitive.button>,
+    );
+    const host = screen.getByTestId("host");
+    expect(host.tagName).toBe("SPAN");
+    for (const name of ["type", "name", "value", "form", "disabled"]) {
+      expect(host).not.toHaveAttribute(name);
+    }
+    expect(host).toHaveAttribute("aria-disabled", "true");
+    expect(host).toHaveAttribute("data-slot", "trigger");
+    expect(host).toHaveAttribute("tabindex", "0");
+  });
+
+  it("keeps the native button attributes the render element sets itself", () => {
+    render(
+      <Primitive.button type="button" render={<input type="checkbox" data-testid="host" />} />,
+    );
+    expect(screen.getByTestId("host")).toHaveAttribute("type", "checkbox");
+  });
+
+  it("keeps native button attributes on a render button and on a component type", () => {
+    function Echo(props: Record<string, unknown>) {
+      return <i data-testid="echo" {...props} />;
+    }
+    render(
+      <>
+        <Primitive.button type="button" render={<button data-testid="button" />} />
+        <Primitive.button type="button" render={<Echo />} />
+      </>,
+    );
+    expect(screen.getByTestId("button")).toHaveAttribute("type", "button");
+    // A component type cannot be inspected, so it receives the part's props as they are.
+    expect(screen.getByTestId("echo")).toHaveAttribute("type", "button");
+  });
+
   it("composes refs and className", () => {
     const merged = mergeProps({ className: "a", ref: () => undefined }, { className: "b" });
     expect(merged.className).toBe("a b");

@@ -6,7 +6,7 @@ import {
   selectListItemState,
   type ListService,
 } from "./__fixtures__/list-machine.js";
-import { untracked, useMachine } from "./use-machine.js";
+import { useMachine } from "./use-machine.js";
 import { useSelector } from "./use-selector.js";
 
 const ListKey: InjectionKey<ListService> = Symbol("list");
@@ -24,8 +24,8 @@ function setup() {
       const state = useSelector(list, (snapshot) => selectListItemState(snapshot, props.value));
       return () => {
         renders[props.value] = (renders[props.value] ?? 0) + 1;
-        // Reading the untracked snapshot in render must not subscribe the item.
-        const { touches } = untracked(list).getSnapshot().context;
+        // A plain snapshot read in render must not subscribe the item.
+        const { touches } = list.getSnapshot().context;
         return h("li", {
           "data-value": props.value,
           "data-touches": touches,

@@ -18,7 +18,7 @@ import { useDirection } from "../direction.js";
 import { mergeProps } from "../merge-props.js";
 import { normalizeProps, type VuePropTypes } from "../normalize-props.js";
 import { asProp, createPartContext, optionalBoolean, type PartProps } from "../part.js";
-import { untracked, useMachine } from "../use-machine.js";
+import { tracked, useMachine } from "../use-machine.js";
 import { useSelector } from "../use-selector.js";
 import { SlotBoundary } from "../slot-boundary.js";
 
@@ -113,7 +113,7 @@ export const ToggleGroupRoot = defineComponent({
       };
     });
 
-    const getApi = () => connectToggleGroup(service, normalizeProps);
+    const getApi = () => connectToggleGroup(tracked(service), normalizeProps);
     provideToggleGroupContext({ service, getApi });
 
     return (): VNode => {
@@ -153,10 +153,10 @@ export const ToggleGroupItem = defineComponent({
 
     return (): VNode => {
       // The slice is the item's only reactive read of the machine. `connect()` runs on the
-      // untracked service, so a change outside the slice does not re-render this item; the item
+      // plain service (not `tracked`), so a change outside the slice does not re-render this item; the item
       // props depend on the slice alone.
       void state.value;
-      const api = connectToggleGroup(untracked(service), normalizeProps);
+      const api = connectToggleGroup(service, normalizeProps);
       const tag = props.as ?? "button";
       const itemProps = mergeProps(
         api.getItemProps({ value: props.value, disabled: props.disabled }),

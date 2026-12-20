@@ -1,0 +1,182 @@
+---
+title: Radio Group
+description: A set of options of which at most one is checked, that submits with a form like native radios.
+group: Forms
+---
+
+import { radioGroupSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import RadioGroupDemo from "../../../components/demos/RadioGroupDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<RadioGroupDemo example="demo" />
+
+## Features
+
+- Is one tab stop. Tab lands on the checked item, and the arrow keys move focus and check the item they land on.
+- Renders a labelled `role="radiogroup"` of native `<button role="radio">` elements with `aria-checked`.
+- Submits, resets, and validates with a form through a hidden native radio for each item, and supports `required`.
+- Becomes the control of the `Field` it is rendered in, with no extra props.
+- Works controlled or uncontrolled: `value` and `onValueChange` in React, `v-model:value` in Vue, `bind:value` in Svelte.
+- Lays the items out in a column or a row, and wraps focus from the last item to the first.
+- Supports disabled and read-only states, for the whole group or for one item.
+
+## Installation
+
+<Installation component="radio-group" />
+
+## Anatomy
+
+<AnatomyCode tree={["RadioGroup", ["RadioGroupItem"]]} />
+
+`RadioGroupItem` renders the item with its indicator inside, and the hidden native radio right after it. The hidden radio is not a component; you reach it through the item. For a custom item layout, use the headless parts from `@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`.
+
+<SpecAnatomy spec={radioGroupSpec} />
+
+## Usage
+
+<RadioGroupDemo example="demo" view="code" />
+
+`RadioGroup` renders a `<div role="radiogroup">`. It holds the value and is the part you name: see [Accessibility](#accessibility).
+
+`RadioGroupItem` renders a `<button role="radio">`. It takes focus, is checked by a click, Space, or an arrow key, and is the element a label names. Give every item a `value`, unique in its group and not empty. Other attributes, such as `aria-label`, go to the button.
+
+Each item needs a label. Wrap the item and its text in a `Label`, as the demo does. A click on the text checks the item. To place the label elsewhere, give the item an `id`, and set the same id on the label with `htmlFor` in React, or `for` in Vue and Svelte. Items have no generated id, so you write it, with `useId()` in React and Vue, or `$props.id()` in Svelte.
+
+The indicator is the mark inside the item. It is rendered while the item is checked. Leave the children of `RadioGroupItem` empty for the dot the recipe draws, or put an icon there.
+
+The value is a `string`: the `value` of the checked item. An empty string means that nothing is checked, and it is the default. Set the starting value with `defaultValue`. To own the value yourself, see [Controlled](#controlled).
+
+A reader cannot uncheck an item, as with native radios. To allow no choice, add an option for it, or control the value and set it to `""` from your code.
+
+## Examples
+
+### Controlled
+
+Control the value when other code reads it or changes it. Pass `value` and `onValueChange` in React, use `v-model:value` in Vue, or `bind:value` in Svelte.
+
+<RadioGroupDemo example="controlled" />
+
+`onValueChange` fires with the value of the item to check on every request for a change: a user check, a call to `setValue` from `useRadioGroup()`, and a form reset that changes the value. A controlled group shows what you pass. If you do not update your state, no item is checked. Pass `""` to check no item, as the Clear button does.
+
+<Callout kind="warning" title="In Svelte, value without bind: does not write back">
+  `<RadioGroup value={density} />` passes your variable in, but never writes to it. A click checks the item and leaves
+  `density` as it was. Use `bind:value={density}`.
+</Callout>
+
+### Horizontal
+
+Set `orientation="horizontal"` to lay the items out in a row.
+
+<RadioGroupDemo example="horizontal" />
+
+`orientation` changes the layout and writes `aria-orientation` and `data-orientation`. It does not change the keys: all four arrow keys move through the items in both orientations, as on native radios. Arrow Left and Arrow Right swap in right-to-left text. Set `dir="rtl"` for it.
+
+Focus wraps from the last item to the first, and back. Set `loop={false}` to stop at the ends.
+
+### Disabled and read-only
+
+Use `disabled` on the group when the whole question does not apply right now. Every item leaves the tab order, ignores the pointer and the keyboard, and is left out of the form.
+
+Use `disabled` on one item for an option that is not available. The arrow keys skip it, and it is left out of the form.
+
+Use `readOnly` when the reader may see the choice but not change it. The items stay focusable and are announced as read-only. The arrow keys still move focus, but no key, click, or click on a label checks an item. The value is still submitted.
+
+<RadioGroupDemo example="states" />
+
+Read-only stops the user, not your code. A new `value`, a call to `setValue`, and a form reset still change the group.
+
+A `Label` has no state, so it does not dim next to a disabled item. A `FieldLabel` does, because it gets `data-disabled` from its field.
+
+When every item is disabled one by one, the group stays a tab stop and the group itself takes focus. Set `disabled` on the group instead.
+
+### Form
+
+Put the group in a `<form>` and give it a `name`. It takes part in the form like native radios.
+
+<RadioGroupDemo example="form" />
+
+- The form submits the value of the checked item under `name`. With no item checked, it submits nothing.
+- `required` blocks the submit until an item is checked, and moves focus to an item.
+- A reset restores the value the group started with, and reports it through `onValueChange`. Without a `defaultValue`, that is no item checked.
+- A user check fires bubbling `input` and `change` events on the hidden radio, so form listeners see it. Changes from your code and from a reset fire no events.
+- Enter does not check an item. In a form, it submits the form, as it does on a native radio.
+
+For a group outside its form, set `form` to the form's id. To hand the hidden radios to a form library, pass `hiddenInputProps` to each `RadioGroupItem`.
+
+A group without a `name` is not submitted, even with an item checked.
+
+### Inside a field
+
+Put the group in a `Field` to wire it to a label, help text, and an error message.
+
+<RadioGroupDemo example="field" />
+
+The `FieldLabel` names the group, and `FieldDescription` describes it. While the field is invalid, `FieldError` describes it too. The group inherits `disabled`, `required`, `readOnly`, and `invalid` from the field. Its own props win.
+
+The label names the group, not an item. Each item still needs its own label, as in the example. A click on the field's label does not check anything, because a `<div role="radiogroup">` is not an element a `<label>` can point at. See [Field](/docs/components/field) for validation.
+
+### Cards
+
+Make each option a card with a title and a description. This is the layout of a plan picker. Make the whole card a `Label`, so a click anywhere on it checks the item, and select on `data-state` to mark the checked card.
+
+<RadioGroupDemo example="cards" />
+
+`has-data-[state=checked]` is a Tailwind variant. It matches a label that holds a checked item. In your own CSS, use `:has([data-state="checked"])`.
+
+Everything inside the label becomes the name of the item, so a screen reader reads the title and the description together. Keep the description short.
+
+## Styling
+
+The Tailwind plugin styles the group and the item. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={radioGroupSpec} />
+
+The item and its indicator carry `data-state` and the four state flags, `data-invalid`, `data-disabled`, `data-required`, and `data-readonly`, inside a `Field` or not. The item has `data-value` too.
+
+The recipe makes the group a grid, so it is as wide as its widest item. Add a width, as the Cards example does, to make it fill its container.
+
+The recipe draws the dot in CSS while the indicator is empty. An icon in the item replaces the dot. Pass `indicatorProps` with `forceMount` to keep the indicator in the DOM while the item is unchecked.
+
+The recipe styles a read-only item like an enabled one. Select `[data-readonly]` to show the difference.
+
+## Accessibility
+
+The group is a `<div role="radiogroup">`. A `<label for>` cannot name it, so give it a name in one of two ways:
+
+- Pass `aria-label` or `aria-labelledby` to `RadioGroup`.
+- Put the group in a `Field` with a `FieldLabel`.
+
+Each item is a native `<button role="radio">` with `aria-checked`. Give every item a label: a wrapping `Label`, a `Label` that points at its `id`, or `aria-label`. The label checks the item once, because the item comes before its hidden radio and is the label's first labelable element.
+
+The group is one tab stop. Tab moves focus to the checked item, or to the first enabled item when none is checked. It does not check it. Focus alone never changes the value: the arrow keys, Space, and a click do.
+
+Name the question, not the answer. "Delivery speed" names the group, and "Standard" and "Express" name the items.
+
+<SpecKeyboard spec={radioGroupSpec} />
+
+<SpecAria spec={radioGroupSpec} />
+
+## API reference
+
+The tables below come from `radioGroupSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. `RadioGroupItem` also takes `indicatorProps` and `hiddenInputProps`.
+
+A few limits apply in every framework:
+
+- Keep each item a `<button>`. With `render` in React, render a `<button>`. Another tag through `as` loses native focus, `disabled`, and activation by a label.
+- The hidden radios are not components. Reach each one through the `hiddenInputProps` of its item: a `ref`, and listeners such as `onChange` in React and Vue, or `onchange` in Svelte. Its `type`, `name`, `value`, and checked state belong to the group.
+- `useRadioGroup()` returns the group api: `value`, `setValue`, `check`, and the state flags. In Vue and Svelte it returns a getter, so reads stay reactive.
+
+Some limits are framework-specific:
+
+- In React, `RadioGroup` is a client component. From a Server Component, use the flat names (`RadioGroupRoot`): the static members (`RadioGroup.Item`) exist only in client code.
+- In Vue, a template `ref` on `RadioGroup` receives the component instance, not the root element.
+- In Svelte, `value` without `bind:` is only the starting value. To keep the value in the parent, use `bind:value`, or a function binding (`bind:value={() => value, (next) => …}`) to decide on each change.
+
+<SpecApi spec={radioGroupSpec} />

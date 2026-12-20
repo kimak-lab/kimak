@@ -1,0 +1,152 @@
+---
+title: Tabs
+description: Switches between panels of content on one page, one panel at a time, with the arrow keys moving through the tabs.
+group: Navigation
+---
+
+import { tabsSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import TabsDemo from "../../../components/demos/TabsDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<TabsDemo example="demo" />
+
+## Features
+
+- Shows the panel of the selected tab and removes the others from the page.
+- Is one tab stop. The arrow keys, Home, and End move focus between the tabs.
+- Selects a tab on focus, or only on Space, Enter, or a click with `activationMode="manual"`.
+- Lays the tabs out in a row or a column, and follows `dir` in right-to-left text.
+- Skips disabled tabs, and wraps around at the ends unless `loop` is `false`.
+- Works controlled or uncontrolled: `value` and `onValueChange` in React, `v-model:value` in Vue, `bind:value` in Svelte.
+
+## Installation
+
+<Installation component="tabs" />
+
+## Anatomy
+
+<AnatomyCode tree={["Tabs", [["TabsList", ["TabsTrigger"]], "TabsContent"]]} />
+
+<SpecAnatomy spec={tabsSpec} />
+
+## Usage
+
+<TabsDemo example="demo" view="code" />
+
+`Tabs` is the root. It renders a `<div>` and runs the state.
+
+`TabsList` holds the triggers. It renders a `<div role="tablist">`. Name it with `aria-label` or `aria-labelledby`.
+
+`TabsTrigger` is one tab. It renders a `<button role="tab">`. Give it a `value`, unique in the tabs and not empty.
+
+`TabsContent` is the panel of one tab. It renders a `<div role="tabpanel">`. Its `value` is the `value` of the trigger it belongs to. Write one `TabsContent` for every `TabsTrigger`.
+
+Always give `Tabs` a `defaultValue`, or a `value`. Without one, no tab is selected and no panel shows.
+
+<Callout title="Tabs or links?">
+  Use tabs to switch between panels of one page. To move between pages, use links. Tabs change
+  what is shown. They do not change the URL.
+</Callout>
+
+## Examples
+
+### Controlled
+
+Control the value when other code reads it or changes it. Pass `value` and `onValueChange` in React, use `v-model:value` in Vue, or `bind:value` in Svelte.
+
+<TabsDemo example="controlled" />
+
+`onValueChange` fires with the value of the tab that is requested. It does not fire when that tab is already selected. In React and Vue, a controlled `Tabs` shows what you pass: if you do not update your state, the tabs do not change.
+
+An empty string selects no tab. A controlled parent can use it to clear the selection.
+
+<Callout kind="warning" title="In Svelte, value without bind: does not write back">
+  `<Tabs value={tab} />` passes your variable in, but never writes to it. Selecting a tab changes
+  the tabs and leaves `tab` as it was, so the two disagree. Use `bind:value={tab}`.
+</Callout>
+
+### Vertical
+
+Use `orientation="vertical"` to stack the tabs in a column next to the panel. The up and down arrows move focus instead of the left and right arrows.
+
+<TabsDemo example="vertical" />
+
+`orientation` is the axis of the arrow keys. It is also written as `data-orientation`, which the recipe uses to lay out the root and the list.
+
+### Manual activation
+
+By default a tab is selected when it receives focus, so the arrow keys also switch panels. Set `activationMode="manual"` to separate the two. The arrow keys then only move focus, and Space, Enter, or a click selects.
+
+<TabsDemo example="manual" />
+
+Use `manual` when showing a panel is expensive or has side effects, such as a request or a large table. A keyboard user can then move through the tabs without loading each panel on the way.
+
+### Disabled
+
+Set `disabled` on a `TabsTrigger` to make that tab unavailable.
+
+<TabsDemo example="disabled" />
+
+A disabled tab is natively disabled: it cannot take focus, the arrow keys skip it, and a click does nothing. The tabs do not check `value` or `defaultValue` against `disabled`, so a disabled tab you select that way still shows its panel. Select an enabled tab.
+
+### Keep a panel mounted
+
+A panel is removed from the page when its tab is not selected, so what the reader typed in it is lost. Set `forceMount` on the panel to keep it in the page. It then has the `hidden` attribute until its tab is selected.
+
+<TabsDemo example="force-mount" />
+
+In the example, the text in Subject is still there when you come back to Message. The Settings panel has no `forceMount`, so it is added and removed as you switch.
+
+A mounted panel that is hidden still runs its code and stays in the page. Use `forceMount` for state you cannot lose, not for every panel.
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={tabsSpec} />
+
+The recipe makes the root a column, or a row when `data-orientation="vertical"`. The list is a muted, rounded strip. The active trigger (`data-state="active"`) is a raised surface. A disabled trigger is dimmed and takes no pointer events.
+
+The recipe puts no padding on a panel. Add your own, for example a class on `TabsContent`.
+
+A `forceMount` panel that is not selected has `data-state="inactive"` and `hidden`. The browser hides it, so do not set `display` on a panel in your own CSS: it would show the hidden panels.
+
+## Accessibility
+
+Name the list with `aria-label` or `aria-labelledby`, for example "Settings". The panels are named by their tabs.
+
+The list is one tab stop. Tab moves focus to the selected tab, or to the first enabled tab when none is selected. The next Tab leaves the list and moves to the selected panel. Panels are focusable, so a keyboard user can reach a panel that has nothing focusable in it, and can scroll it.
+
+With `activationMode="automatic"`, a screen reader user hears each panel as they arrow through the tabs. Use `manual` when that is slow or has side effects.
+
+A trigger has `aria-controls` only while its panel is in the page, and a panel has `aria-labelledby` only while its trigger is in the page. A tab never points at an element that is missing.
+
+<SpecKeyboard spec={tabsSpec} />
+
+<SpecAria spec={tabsSpec} />
+
+## API reference
+
+The tables below come from `tabsSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+A few limits apply in every framework:
+
+- Keep every `TabsTrigger` a `<button>`. Another tag loses native focus, Space activation, and `disabled`.
+- Each `value` must be unique among the triggers. Triggers and panels are matched by `value`.
+- `ids` overrides only the root and the list. Triggers and panels have no overridable id.
+- Call `useTabs()` in a component rendered inside `Tabs` to read the api. In Vue and Svelte it returns a getter, so reads stay reactive.
+
+Some limits are framework-specific:
+
+- In React, `Tabs` is a client component. From a Server Component, use the flat names (`Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`): the static members (`Tabs.List`, `Tabs.Trigger`, `Tabs.Content`) exist only in client code.
+- In Vue, pass `defaultValue` as `:default-value` or `default-value`, and `activationMode` as `activation-mode`. A `:value` without `@update:value` freezes the tabs.
+- In Svelte, `value` without `bind:` does not write back. To keep the state in the parent, use `bind:value`, or a function binding (`bind:value={() => value, (next) => …}`).
+
+<SpecApi spec={tabsSpec} />

@@ -8,7 +8,7 @@
   import { bindFieldControl, splitProps } from "@kimak/core";
   import type { HTMLButtonAttributes } from "svelte/elements";
   import { mergeProps } from "../../merge-props.js";
-  import { useMachine } from "../../use-machine.svelte.js";
+  import { tracked, useMachine } from "../../use-machine.svelte.js";
   import { useFieldControl } from "../context.js";
   import {
     createFakeMachine,
@@ -41,7 +41,7 @@
     ...bound.props,
     id: bound.props.id ?? `kimak-${propsId}`,
   }));
-  const merged = $derived(mergeProps(getFakeRootProps(service), bound.attrs, split[1]));
+  const merged = $derived(mergeProps(getFakeRootProps(tracked(service)), bound.attrs, split[1]));
 </script>
 
 {#if labelable}
@@ -49,7 +49,7 @@
     type="button"
     role="checkbox"
     aria-checked="false"
-    disabled={service.getSnapshot().props.disabled}
+    disabled={tracked(service).getSnapshot().props.disabled}
     {...merged}
   ></button>
 {:else}

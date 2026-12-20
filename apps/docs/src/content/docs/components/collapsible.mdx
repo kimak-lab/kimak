@@ -1,0 +1,159 @@
+---
+title: Collapsible
+description: Shows and hides one region of content with a trigger, and animates the height of the region as it opens and closes.
+group: Navigation
+---
+
+import { collapsibleSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import CollapsibleDemo from "../../../components/demos/CollapsibleDemo.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<CollapsibleDemo example="demo" />
+
+## Features
+
+- Shows or hides one region of content when the trigger is pressed.
+- Removes the content from the page while it is closed, unless you set `forceMount`.
+- Animates the height of the content, from `0` to its natural size and back, with no JavaScript of your own. The component measures the height and writes it to a CSS variable.
+- Plays no opening animation when the content starts open.
+- Uses a native `<button>` for the trigger, so Enter and Space work without a key handler.
+- Works controlled or uncontrolled: `open` and `onOpenChange` in React, `v-model:open` in Vue, `bind:open` in Svelte.
+
+## Installation
+
+<Installation component="collapsible" />
+
+## Anatomy
+
+<AnatomyCode tree={["Collapsible", ["CollapsibleTrigger", "CollapsibleContent"]]} />
+
+<SpecAnatomy spec={collapsibleSpec} />
+
+## Usage
+
+<CollapsibleDemo example="demo" view="code" />
+
+`Collapsible` is the root. It renders a `<div>` and runs the state.
+
+`CollapsibleTrigger` renders a `<button>` that opens and closes the content. It has no look of its own. Spread `buttonAttrs()` onto it to make it look like a button, as the example does.
+
+`CollapsibleContent` renders the `<div>` that is shown while the collapsible is open. Put what you want to reveal inside it. Anything outside it, in the root, stays visible.
+
+A collapsible has one trigger and one content. For a stack of sections, use [Accordion](/docs/components/accordion).
+
+Pick a label for the trigger that is true both when the content is open and when it is closed, for example "More repositories". The state is announced from `aria-expanded`, so the label does not need to say it. To change the label with the state, read `open` and use it in the label, as in the controlled example.
+
+<Callout title="Do not put padding or margin on the content">
+  The content animates its `height` between `0` and its natural size, and it clips its overflow. A
+  vertical `padding` or `border` on the content element sets a minimum height, so the animation
+  starts and ends that many pixels tall and the content jumps when it mounts or unmounts. A
+  vertical `margin` is outside the measured height and also moves the layout. Put spacing on an
+  element inside the content, as the examples do with `pt-2`.
+</Callout>
+
+## Examples
+
+### Controlled
+
+Control the state when other code reads it or changes it. Pass `open` and `onOpenChange` in React, use `v-model:open` in Vue, or `bind:open` in Svelte.
+
+<CollapsibleDemo example="controlled" />
+
+`onOpenChange` fires with the state that is requested when the reader presses the trigger. In React and Vue, a controlled `Collapsible` shows what you pass: if you do not update your state, the collapsible does not change.
+
+<Callout kind="warning" title="In Svelte, open without bind: does not write back">
+  `<Collapsible open={open} />` passes your variable in, but never writes to it. Pressing the
+  trigger changes the collapsible and leaves `open` as it was, so the two disagree. Use
+  `bind:open={open}`.
+</Callout>
+
+### Disabled
+
+Set `disabled` to stop the reader from toggling the collapsible.
+
+<CollapsibleDemo example="disabled" />
+
+The trigger becomes natively `disabled`: it leaves the tab order, and a click, Enter, and Space do nothing. A disabled collapsible keeps its state. In the example it starts open, so the content stays visible while the trigger is locked. Your code can still change it through `open`.
+
+### Keep the content mounted
+
+By default the content is removed from the page while it is closed, so what the reader typed in it is lost. Set `forceMount` on `CollapsibleContent` to keep it in the page. A closed content then has the `hidden` attribute, so the reader does not see it.
+
+<CollapsibleDemo example="force-mount" />
+
+In the example, the text in Note is still there when you open the collapsible again, and a field inside it still takes part in a form submit.
+
+To hide the content, you do not need to write any CSS. Do not set `display` on `CollapsibleContent` in your own CSS: it would override `hidden` and show the closed content.
+
+Hidden content is not exposed to assistive technology, and it is not found by the browser's find-in-page. `forceMount` keeps state. It does not make closed text searchable.
+
+A content that is kept mounted does not play its closing animation, because `hidden` removes it from the layout at once. It still plays its opening animation.
+
+## Styling
+
+The Tailwind plugin styles the content. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={collapsibleSpec} />
+
+The recipe styles only the content. The root and the trigger have no look. The content clips its overflow, and it animates its `height` for 200 ms: from `0` to its natural size while `data-state="open"`, and back to `0` while `data-state="closed"`. A closing content takes no pointer events. Readers who prefer reduced motion get no animation.
+
+The natural size is measured while the content is mounted and written as `--kimak-collapsible-content-height` and `--kimak-collapsible-content-width`, in px. The recipe reads the height variable. To write the animation yourself, read the same variable:
+
+```css
+[data-scope="collapsible"][data-slot="content"] {
+  overflow: hidden;
+}
+[data-scope="collapsible"][data-slot="content"][data-state="open"] {
+  animation: reveal 300ms ease-out;
+}
+[data-scope="collapsible"][data-slot="content"][data-state="closed"] {
+  animation: reveal 300ms ease-in reverse forwards;
+}
+@keyframes reveal {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--kimak-collapsible-content-height);
+  }
+}
+```
+
+The content stays mounted until its closing animation ends, so a closing animation has time to run. The plugin writes its rules in Tailwind's `base` layer, so your own CSS wins over them, without being more specific, when it is outside any layer or in the `components` or `utilities` layer.
+
+## Accessibility
+
+Give the trigger a visible label, or an `aria-label` when it holds only an icon.
+
+The trigger is a native `<button>` with `aria-expanded`. A screen reader announces it as collapsed or expanded. The content has no role, because it is a plain part of the page.
+
+The trigger has `aria-controls` only while the content is in the page. A closed content is removed, so the trigger never points at an element that is missing.
+
+<SpecKeyboard spec={collapsibleSpec} />
+
+<SpecAria spec={collapsibleSpec} />
+
+## API reference
+
+The tables below come from `collapsibleSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+A few limits apply in every framework:
+
+- Keep `CollapsibleTrigger` a `<button>`. Another tag loses native focus, Space activation, and `disabled`.
+- `ids` overrides the generated ids of single parts.
+- Call `useCollapsible()` in a component rendered inside `Collapsible` to read `open`, `disabled`, and `setOpen`. In Vue and Svelte it returns a getter, so reads stay reactive.
+
+Some limits are framework-specific:
+
+- In React, `Collapsible` is a client component. From a Server Component, use the flat names (`Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`): the static members (`Collapsible.Trigger`, `Collapsible.Content`) exist only in client code.
+- In Vue, pass `defaultOpen` as `:default-open` or `default-open`, and `forceMount` as `force-mount`. An `:open` without `@update:open` freezes the collapsible.
+- In Svelte, `open` without `bind:` does not write back. To keep the state in the parent, use `bind:open`, or a function binding (`bind:open={() => open, (next) => …}`).
+
+<SpecApi spec={collapsibleSpec} />

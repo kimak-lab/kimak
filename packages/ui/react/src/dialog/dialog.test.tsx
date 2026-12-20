@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   DialogClose as DialogClosePart,
   DialogDescription as DialogDescriptionPart,
@@ -76,6 +76,31 @@ describe("Dialog sugar", () => {
     const overlay = document.querySelector('[data-slot="overlay"]');
     expect(overlay?.parentElement).toBe(document.body);
     expect(overlay).toHaveAttribute("data-state", "open");
+  });
+
+  it("renders no overlay while the dialog is not modal", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Dialog modal={false}>
+          <DialogTrigger>Edit profile</DialogTrigger>
+          <DialogContent aria-label="Profile" />
+        </Dialog>
+        <button type="button">Outside</button>
+      </>,
+    );
+    const onOutsideClick = vi.fn();
+    const outside = screen.getByRole("button", { name: "Outside" });
+    outside.addEventListener("click", onOutsideClick);
+
+    await open(user);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="overlay"]')).toBeNull();
+
+    // The page behind is usable: the press closes the dialog and reaches the element.
+    await user.click(outside);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onOutsideClick).toHaveBeenCalledTimes(1);
   });
 
   it("renders an empty close button after the children, named by closeLabel", async () => {

@@ -1,0 +1,432 @@
+---
+title: Toast
+description: A short message at the edge of the screen that tells the user something happened and goes away on its own. You show it with a function call.
+group: Overlays
+---
+
+import { toastSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import Callout from "../../../components/Callout.astro";
+import FrameworkCode from "../../../components/FrameworkCode.astro";
+import Installation from "../../../components/Installation.astro";
+import ToastDemo from "../../../components/demos/ToastDemo.astro";
+import { specRowHeader, specTable, specTableWrap } from "../../../lib/chrome";
+import SpecProse from "../../../components/spec/SpecProse.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecKeyboard from "../../../components/spec/SpecKeyboard.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+export const rootLayout = {
+  react: `import type { ReactNode } from "react";
+import { Toaster } from "@kimak/ui-react";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <>
+      {children}
+      <Toaster />
+    </>
+  );
+}`,
+  vue: `<script setup lang="ts">
+import { Toaster } from "@kimak/ui-vue";
+</script>
+
+<template>
+  <RouterView />
+  <Toaster />
+</template>`,
+  svelte: `<script lang="ts">
+  import { Toaster } from "@kimak/ui-svelte";
+
+  let { children } = $props();
+</script>
+
+{@render children()}
+<Toaster />`,
+};
+
+export const toasterProps = [
+  ["toaster", "ToasterStore", "the default toaster", "The toaster whose toasts the region shows. Pass your own, made with `createToaster()`."],
+  ["container", "HTMLElement | null", "document.body", "The element the region is rendered into."],
+  ["children", "(toast: ToastData) => ReactNode", "the default layout", "React: renders one toast. Vue: the scoped default slot `#default=\"{ toast }\"`. Svelte: the `children` snippet. It returns exactly one `ToastRoot`."],
+];
+
+export const toasterOptions = [
+  ["placement", '"top-start" | "top" | "top-end" | "bottom-start" | "bottom" | "bottom-end"', '"bottom-end"', "Which edge of the screen the toasts stack against. `start` and `end` are logical and follow `dir`."],
+  ["duration", "number", "5000", "How long a toast stays, in ms, when it sets no `duration` of its own. `Infinity` never closes a toast by itself. A `loading` toast defaults to `Infinity`."],
+  ["max", "number", "3", "The number of toasts shown at once. Newer toasts wait in a queue, in order, and appear as others leave."],
+  ["label", "string", '"Notifications"', "The accessible name of the region."],
+  ["closeLabel", "string", '"Close"', "The accessible name of the close button of every toast, for a page in another language."],
+  ["hotkey", "string[]", '["F8"]', "The keys that move focus to the region, each written as modifiers and a key joined by `+` (`F8`, `Alt+T`, `Control+Shift+M`). An empty list turns the shortcut off."],
+  ["pauseOnInteraction", "boolean", "true", "Pause every lifetime while the pointer is over the region or focus is inside it."],
+  ["pauseOnPageIdle", "boolean", "true", "Pause every lifetime while the page is hidden."],
+  ["dir", '"ltr" | "rtl"', "", "Text direction of the region. Without it the region emits no `dir` and follows the direction of the document. `start` and `end` of the `placement` follow it."],
+];
+
+export const toastOptions = [
+  ["id", "string", "", "The id of the toast. Generated when omitted. Giving the id of a toast that is still shown updates that toast instead of adding another."],
+  ["title", "string", "", "The main text."],
+  ["description", "string", "", "Secondary text under the title."],
+  ["type", '"default" | "success" | "error" | "warning" | "info" | "loading"', '"default"', "The kind of the toast. An `error` toast is announced at once. A `loading` toast stays until it is updated or dismissed."],
+  ["duration", "number", "", "How long the toast stays, in ms. `Infinity` keeps it until it is dismissed. Defaults to the `duration` of the toaster, or `Infinity` for a `loading` toast. Changing it with `update()` restarts the countdown."],
+  ["dismissible", "boolean", "true", "Whether the toast has a close button and closes on Escape."],
+  ["action", "{ label: string; onClick: () => void }", "", "One button that runs `onClick` and then dismisses the toast."],
+  ["onDismiss", "() => void", "", "Called once when the user or code dismisses the toast, including by its action. Not called when the lifetime ran out."],
+  ["onAutoClose", "() => void", "", "Called once when the lifetime ran out. Not called when the toast was dismissed."],
+  ["meta", "Record<string, unknown>", "", "Data of your own, kept on the toast for a custom renderer."],
+];
+
+export const toastCalls = [
+  ["toast(title | options)", "string", "Shows a toast and returns its id. A string is the title, and may be followed by the options of one toast without `title`, like the shorthand methods: `toast(\"Saved\", { description: \"All changes are stored\", type: \"success\" })`. `toast({ title }, options)` is not a call."],
+  ["toast.success(title, options?)", "string", "Shows a `success` toast. `options` are the options of one toast without `title` and `type`."],
+  ["toast.error(title, options?)", "string", "Shows an `error` toast, announced at once."],
+  ["toast.warning(title, options?)", "string", "Shows a `warning` toast."],
+  ["toast.info(title, options?)", "string", "Shows an `info` toast."],
+  ["toast.loading(title, options?)", "string", "Shows a `loading` toast, which stays until it is updated or dismissed."],
+  ["toast.update(id, patch)", "void", "Changes a queued or open toast. A key in `patch` replaces the value, even `undefined`. A key that is missing leaves it. Ignored for a dismissed or unknown id."],
+  ["toast.dismiss(id?)", "void", "Dismisses one toast, or every toast without an id. A queued toast is dropped. Calls `onDismiss` for each toast it ends."],
+  ["toast.promise(promise, { loading, success, error })", "Promise", "Shows a loading toast and turns it into a success or an error toast when the promise settles. Settles like `promise`."],
+];
+
+<ToastDemo example="demo" />
+
+## Features
+
+- Shows a toast from a function call, `toast("Saved")`, from an event handler, a data layer, or any code outside a component.
+- Has six types: `default`, `success`, `error`, `warning`, `info`, and `loading`. The look draws the mark of each, so no icon library is needed.
+- Stacks the toasts at one of six places on the screen. It shows `max` at a time and queues the rest, in order.
+- Closes each toast after its duration. The countdown pauses while the pointer is over the region, while focus is inside it, and while the page is hidden.
+- Adds one action button and a close button. Escape dismisses the focused toast.
+- Updates a toast by id, and follows a promise from loading to success or error.
+- Announces each toast politely, and an error at once. F8 moves focus to the region and back.
+- Keeps its exit animation: a toast that leaves fades and collapses, and the toasts that stay slide into place.
+
+### Toast, Alert, or Alert Dialog
+
+Use a Toast to confirm something that just happened, such as "Saved" or "Message sent", when the user does not need to act. It leaves on its own, so it never holds the only copy of something important.
+
+Use an [Alert](/docs/components/alert) for a message that belongs to the page and stays until the situation changes, such as a form error or a banner about the plan.
+
+Use an [Alert Dialog](/docs/components/alert-dialog) when the user must answer before they go on, such as confirming a delete.
+
+## Installation
+
+<Installation component="toast" />
+
+## Anatomy
+
+<AnatomyCode
+  tree={[
+    "Toaster",
+    [["ToastRoot", ["ToastTitle", "ToastDescription", "ToastAction", "ToastClose"]]],
+  ]}
+/>
+
+<SpecAnatomy spec={toastSpec} />
+
+Most apps only use `Toaster` and `toast`. The `Toaster` renders the `viewport` once and, inside it, one `root` for every toast, with the title, the description, the action, and the close button the toast has. `ToastRoot`, `ToastTitle`, `ToastDescription`, `ToastAction`, and `ToastClose` are for [Custom content](#custom-content).
+
+The `Toaster` renders into `document.body`, so a parent with `overflow: hidden` does not clip it. Pass `container` to render it into another element. The parts are the same in the headless package (`@kimak/headless-react`, `@kimak/headless-vue`, or `@kimak/headless-svelte`).
+
+## Usage
+
+Render `Toaster` once, near the root of your app: the root layout in React, `App.vue` in Vue, or `+layout.svelte` in SvelteKit. It renders into `document.body`, and nothing on the server. A toast created before it mounted shows when it does.
+
+<FrameworkCode code={rootLayout} title="Root layout" />
+
+The demo above puts the `Toaster` next to its button only to keep the example in one piece. Its code is in the Code tab.
+
+Then call `toast` from anywhere. Each call returns the id of the toast.
+
+```ts
+toast("Saved");
+toast.success("Saved");
+toast.error("Could not save");
+toast.warning("Storage is almost full");
+toast.info("A new version is available");
+toast.loading("Saving…");
+```
+
+`toast` takes a title, or the options of one toast. To set a description or any other option, pass an object: `toast({ title: "Saved", description: "Your changes are safe" })`, or give the options after the title: `toast("Saved", { description: "Your changes are safe" })`. The shorthand methods take the title first and the options second: `toast.success("Saved", { description: "Your changes are safe" })`.
+
+The options of a toast are listed in the [API reference](#options-of-one-toast). `toast.update(id, patch)` changes a toast that exists, `toast.dismiss(id)` and `toast.dismiss()` close one or all, and `toast.promise()` follows a promise. See [Update](#update), [Dismiss](#dismiss), and [Promise](#promise).
+
+### One region per toaster
+
+`toast` shows its toasts in the region of one toaster. If two `Toaster` components render the same toaster, every toast shows twice, and nothing warns you. Render one.
+
+Each example below creates its own toaster, with `createToaster()` and `createToastFunction()`, and renders its own `Toaster`, so the examples on this page do not mix and none of them shows a toast twice. In your app you need your own toaster only for other options. See [Placement](#placement).
+
+<Callout title="Example regions overlap on this page">
+  Every example has its own region, and all but the Placement example sit at the bottom end of the screen, where they overlap. Wait for a toast to leave before you try the next example.
+</Callout>
+
+## Examples
+
+### Types
+
+`toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, and `toast.loading()` set the `type`. Each type has a mark of its own shape and color, so the type does not rest on color alone.
+
+<ToastDemo example="types" />
+
+A `loading` toast never closes by itself: it stays until you update or dismiss it. The example sets a `duration` so the toast leaves.
+
+### Action
+
+Set `action` to give the toast one button. Pressing it runs `onClick` and dismisses the toast.
+
+<ToastDemo example="action" />
+
+The action is the only button besides the close button. For anything richer, such as a link or a form, use a [Popover](/docs/components/popover) or a [Dialog](/docs/components/dialog). Do not put an action in a toast that is available nowhere else: the toast leaves, and a keyboard or screen reader user may not reach it in time.
+
+### Promise
+
+`toast.promise()` shows a loading toast and turns it into a success or an error toast when the promise settles. `success` and `error` take a title, the options of a toast, or a function that builds either from the result or the error. Leave one out to close the toast instead.
+
+<ToastDemo example="promise" />
+
+`toast.promise()` returns a promise that settles like the one you pass, after the toast has changed. It rejects when yours rejects, so catch it, as the example does, or await it in a `try` block.
+
+If the user dismisses the loading toast before the promise settles, it stays dismissed.
+
+### Update
+
+Keep the id that a toast function returns, and pass it to `toast.update()` to change that toast: its text, its type, its duration. A new `type` or `duration` restarts the countdown, so a loading toast that you turn into a success toast leaves after the default duration. A change of the text alone does not restart it.
+
+<ToastDemo example="update" />
+
+Giving `toast()` the `id` of a toast that is still shown does the same as `update()`. A toast that was dismissed does not come back: updating its id does nothing.
+
+### Duration
+
+A toast stays for 5000 ms by default. Set `duration` on a toast to change that, or `duration` on the toaster to change it for every toast that sets none. `Infinity` keeps the toast until it is dismissed.
+
+<ToastDemo example="duration" />
+
+The countdown pauses while the pointer is over the region, while focus is inside it, and while the page is hidden. It continues with the time that was left. Set `pauseOnInteraction` and `pauseOnPageIdle` to `false` on the toaster to turn that off, but give people time: a toast that leaves while someone reads it fails [WCAG 2.2.1](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html).
+
+A queued toast does not start its countdown until it is shown.
+
+### Placement
+
+The options of a toaster are set when you create it and cannot change afterwards. Create your own toaster to choose the `placement`, the `duration`, the `max`, the `label`, the `closeLabel`, the `hotkey`, or the `dir`, and give it to `Toaster`.
+
+<ToastDemo example="placement" />
+
+`placement` is `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, or `bottom-end` (the default). `start` and `end` are logical: `end` is the right edge in left-to-right text and the left edge in right-to-left text. They follow the direction of the document, so a page with `dir="rtl"` on `html` mirrors them with no option. Set `dir` on the toaster only to give the region a direction of its own.
+
+The newest toast is always the one nearest the screen edge: with a `top` placement it comes first, with a `bottom` placement it comes last. The toasts follow the same order in the DOM, so Tab and a screen reader meet them top to bottom.
+
+### Queue
+
+A toaster shows `max` toasts at once, 3 by default. The others wait in a queue and appear, in order, as toasts leave.
+
+<ToastDemo example="queue" />
+
+A queued toast is not in the page yet, and its countdown has not started. `toast.dismiss()` without an id drops the queued toasts too.
+
+### Custom content
+
+Without a renderer, a toast is a title and a description, the action, and a close button. To lay out one toast yourself, give `Toaster` a renderer that receives the toast and returns a `ToastRoot` with the parts inside. In React, the renderer is a function as `children`. In Vue, it is the scoped default slot, `#default="{ toast }"`. In Svelte, it is a `children` snippet, `{#snippet children(toast)}`. The examples name it `item`, because `toast` is the function.
+
+<ToastDemo example="custom" />
+
+The renderer must render exactly one `ToastRoot`, around everything else. Without it the toast is never removed. `ToastTitle` and `ToastDescription` show the title and the description of their toast, and `ToastAction` and `ToastClose` render nothing when the toast has no action or is not dismissible. Pass children to a part to show something else.
+
+`title` and `description` are strings. To show anything richer, such as the picture in the example, put the data in `meta` and read it in the renderer. `meta` is a `Record<string, unknown>`, so convert what you read: in React, `String(item.meta?.initials)`. The same renderer runs for every toast of the region. Branch on `meta` to show a different layout for a different toast.
+
+The `ToastRoot` is a grid, and the look places its children for you. The title, the description, and any markup of your own go to one content column, stacked in rows in the order you write them, and the action and the close button sit in the columns after it. A single wrapper element, as in the example, fills the content column. The mark of a typed toast keeps its own column before it.
+
+A component rendered inside a toast can call `useToast()` to read its toast and render again when it changes. In Vue and Svelte it returns a getter.
+
+### Dismiss
+
+`toast.dismiss(id)` dismisses one toast. `toast.dismiss()` dismisses every toast. Both call `onDismiss` for each toast they end.
+
+<ToastDemo example="dismiss" />
+
+You do not have to keep the id that `toast()` returns: an id you choose works as a handle. The example gives the first toast the id `draft` and dismisses it by that id. Showing a toast again with the id of a dismissed toast shows a new one.
+
+A dismissed toast stays in the page until its exit animation ends, so `data-state="closed"` toasts are still in the DOM for a moment.
+
+## Styling
+
+The Tailwind plugin styles every part below. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={toastSpec} />
+
+The region is `position: fixed`, 22rem wide at most, and stacks the toasts with a gap. It ignores the pointer, so the empty part of it never blocks the page. Each toast takes the pointer back.
+
+A toast is a card in the colors of a popover, with a mark in a column at its start. The look draws the mark of each type from `data-type`, the cross of the close button, and the spinner of a `loading` toast, in CSS. The status colors come from `--success`, `--warning`, `--info`, and `--destructive`. See [Styling](/docs/styling).
+
+The region sits above dialogs, sheets, and tooltips. A toast animates in from the edge it is stacked against on `data-state="open"`, and out on `data-state="closed"`: it fades and collapses its height, so the toasts that stay move smoothly instead of jumping. It stays mounted until the animation ends. Nothing moves for readers who prefer reduced motion, and the spinner shows as a still arc.
+
+## Accessibility
+
+The region is a `role="region"` landmark with the name from `label` ("Notifications" by default). Set `label` on the toaster to translate it. The close button is named "Close". To translate it, render the toast yourself and set `aria-label` on `ToastClose`.
+
+Each toast is its own live region. A toast is announced politely when it appears, with its title and description read together. An `error` toast is announced at once, and interrupts the speech in progress, so use `error` only for what needs it.
+
+A toast disappears. Do not put the only copy of something important in one, and do not put an action in it that is available nowhere else. Show the same result on the page too, such as an inline message or a changed row in a list. A longer `duration` helps, and so does the pause on hover and focus, but neither is a substitute.
+
+While a toast is shown, F8 is the shortcut to the region. It moves focus to the region from anywhere on the page, including from inside a modal [Dialog](/docs/components/dialog), where the region stays usable. Pressing it again moves focus back to where it was. Tab cannot enter the region while a modal dialog traps focus, so the shortcut is the way in. Change the keys with `hotkey`.
+
+<SpecKeyboard spec={toastSpec} />
+
+<SpecAria spec={toastSpec} />
+
+## API reference
+
+The reference blocks that read `toastSpec` mix the options of the toaster and the options of one toast in a single table, so this page lists them by hand. The names, types, and defaults are those of the spec. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte.
+
+### Toaster
+
+The component that renders the region. It renders a `<div role="region">` in a portal and passes other attributes to it.
+
+<div class={specTableWrap}>
+  <table class={specTable}>
+    <thead>
+      <tr>
+        <th scope="col">Prop</th>
+        <th scope="col">Type</th>
+        <th scope="col">Default</th>
+        <th scope="col">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {toasterProps.map(([name, type, fallback, text]) => (
+        <tr>
+          <th scope="row" class={specRowHeader}>
+            <code>{name}</code>
+          </th>
+          <td>
+            <code>{type}</code>
+          </td>
+          <td>{fallback ? <code>{fallback}</code> : "—"}</td>
+          <td>
+            <SpecProse text={text} />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### createToaster
+
+`createToaster(options)` makes a toaster. `createToastFunction(toaster)` makes the `toast` function for it. Neither touches the DOM, so both can run at module level and on a server. The options are read once and cannot change afterwards.
+
+<div class={specTableWrap}>
+  <table class={specTable}>
+    <thead>
+      <tr>
+        <th scope="col">Option</th>
+        <th scope="col">Type</th>
+        <th scope="col">Default</th>
+        <th scope="col">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {toasterOptions.map(([name, type, fallback, text]) => (
+        <tr>
+          <th scope="row" class={specRowHeader}>
+            <code>{name}</code>
+          </th>
+          <td>
+            <code>{type}</code>
+          </td>
+          <td>{fallback ? <code>{fallback}</code> : "—"}</td>
+          <td>
+            <SpecProse text={text} />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Options of one toast
+
+The options of `toast()` and `toast.update()`. The shorthand methods set `type` for you and take the title as their first argument.
+
+<div class={specTableWrap}>
+  <table class={specTable}>
+    <thead>
+      <tr>
+        <th scope="col">Option</th>
+        <th scope="col">Type</th>
+        <th scope="col">Default</th>
+        <th scope="col">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {toastOptions.map(([name, type, fallback, text]) => (
+        <tr>
+          <th scope="row" class={specRowHeader}>
+            <code>{name}</code>
+          </th>
+          <td>
+            <code>{type}</code>
+          </td>
+          <td>{fallback ? <code>{fallback}</code> : "—"}</td>
+          <td>
+            <SpecProse text={text} />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### toast
+
+The function that `createToastFunction()` returns, and the default `toast`.
+
+<div class={specTableWrap}>
+  <table class={specTable}>
+    <thead>
+      <tr>
+        <th scope="col">Call</th>
+        <th scope="col">Returns</th>
+        <th scope="col">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {toastCalls.map(([name, returns, text]) => (
+        <tr>
+          <th scope="row" class={specRowHeader}>
+            <code>{name}</code>
+          </th>
+          <td>
+            <code>{returns}</code>
+          </td>
+          <td>
+            <SpecProse text={text} />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Parts
+
+Each part renders one element and passes other attributes to it. The data attributes are in [Styling](#styling).
+
+- `ToastRoot` renders a `<div>`: one toast, a live region. It goes around everything else in a custom renderer.
+- `ToastTitle` and `ToastDescription` render a `<div>` with the title and the description of their toast. Children replace the text.
+- `ToastAction` renders a `<button>` with the label of the action, and nothing while the toast has no action. Children replace the label.
+- `ToastClose` renders a `<button>` named by the `closeLabel` of the toaster (`Close` by default) and a cross drawn by the look, and nothing while the toast is not `dismissible`.
+- `useToast()` returns the toast around the caller, and renders it again when that toast changes. In Vue and Svelte it returns a getter. It throws outside a toast.
+
+### Limits
+
+- Without a custom renderer, a toast shows strings only: a title and a description. Richer content goes through `meta` and a renderer.
+- A toast cannot be swiped away. It has a close button, Escape, and its duration.
+- The options of a toaster are fixed when you create it. To change the placement or the direction later, create another toaster and render its `Toaster`.
+- `Toaster` renders nothing on the server. A toast created before the region mounts in the browser shows when it does.
+- The region follows the direction of the document, since it renders as a child of `body`. A page that sets `dir` below `body`, on a wrapper, does not reach it: create the toaster with that `dir`.
+- Tab cannot enter the region while a modal dialog traps focus. Use F8.
+- `toast.promise()` returns a promise that rejects when yours rejects.

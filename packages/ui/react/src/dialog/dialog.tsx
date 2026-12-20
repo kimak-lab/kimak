@@ -67,14 +67,15 @@ export interface DialogContentProps extends DialogContentPartProps {
    * @default document.body
    */
   container?: HTMLElement | null;
-  /** Props forwarded to the backdrop `<div>`. */
+  /** Props forwarded to the backdrop `<div>`, which a non-modal dialog does not render. */
   overlayProps?: Omit<DialogOverlayProps, "forceMount">;
 }
 
 /**
  * The dialog panel with its plumbing: a portal, the overlay, the `role="dialog"` content, and a
- * close button in the corner after the children. Props other than the ones listed go to the
- * content.
+ * close button in the corner after the children. The overlay renders only while the dialog is
+ * modal, so `<Dialog modal={false}>` leaves the page visible and usable. Props other than the ones
+ * listed go to the content.
  */
 export function DialogContent({
   children,

@@ -1,4 +1,5 @@
 import { shallowEqual, type Service, type Snapshot } from "@kimak/core";
+import { tracked } from "./use-machine.svelte.js";
 
 /** Returns whether two selected slices are equal, so dependents can skip an update. */
 export type SelectorEqualityFn<T> = (previous: T, next: T) => boolean;
@@ -13,9 +14,11 @@ const UNSET = Symbol("unset");
  * Item parts of collection components (Tabs, Select, Menu) render from it so
  * that moving the highlight updates two items, not the whole list. Select
  * through the component's pure `select<Pascal>ItemState(snapshot, value)`,
- * read the slice in the part's `$derived`, and call `connect()` inside
- * `untrack` so the part does not also depend on the whole snapshot. This is
- * correct because core builds item props from that slice only.
+ * read the slice in the part's `$derived`, and call `connect()` with the plain
+ * service: its `getSnapshot()` is not reactive, so the part depends on the
+ * slice only. This is correct because core builds item props from that slice
+ * only. The getter reads the machine through `tracked()` itself, so callers do
+ * not.
  *
  * Call it during component initialisation, with the service from the Root's
  * context (the one `useMachine` returned).
@@ -34,7 +37,7 @@ const UNSET = Symbol("unset");
  * const getItem = useSelector(service, (snapshot) => selectTabsItemState(snapshot, value));
  * const merged = $derived.by(() => {
  *   getItem(); // re-derive only when this item's slice changes
- *   const api = untrack(() => connectTabs(service, normalizeProps));
+ *   const api = connectTabs(service, normalizeProps);
  *   return mergeProps(api.getTriggerProps({ value }), rest);
  * });
  * ```
@@ -49,7 +52,7 @@ export function useSelector<TContext, TProps, TEvent extends { type: string }, T
   // Returning the previous object when the slice is equal keeps the derived's
   // value identical, so Svelte does not invalidate what depends on it.
   const slice = $derived.by(() => {
-    const next = selector(service.getSnapshot());
+    const next = selector(tracked(service).getSnapshot());
     if (previous !== UNSET && isEqual(previous, next)) return previous;
     previous = next;
     return next;

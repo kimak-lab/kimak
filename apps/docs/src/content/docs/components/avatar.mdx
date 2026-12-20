@@ -1,0 +1,154 @@
+---
+title: Avatar
+description: A picture that stands for a person or a thing, with initials or an icon while the picture is not available.
+group: Display
+---
+
+import { avatarSpec } from "@kimak/spec";
+import AnatomyCode from "../../../components/AnatomyCode.astro";
+import AvatarDemo from "../../../components/demos/AvatarDemo.astro";
+import Callout from "../../../components/Callout.astro";
+import Installation from "../../../components/Installation.astro";
+import SpecAnatomy from "../../../components/spec/SpecAnatomy.astro";
+import SpecApi from "../../../components/spec/SpecApi.astro";
+import SpecAria from "../../../components/spec/SpecAria.astro";
+import SpecStyling from "../../../components/spec/SpecStyling.astro";
+
+<AvatarDemo example="demo" />
+
+The examples on this page use pictures drawn inline, as `data:` URLs, so they work without a network. In your app, pass the URL of a real picture.
+
+## Features
+
+- Hides the picture until it has loaded, so the reader never sees a broken image.
+- Shows a fallback, such as initials, while the picture loads and when it fails.
+- Can hold the fallback back for a moment with `delayMs`, so a fast picture does not flash it.
+- Reports the loading status through `onStatusChange` and `data-state`.
+- Renders the `<img>` in server HTML, so the browser starts loading the picture before the page hydrates.
+- Comes in three sizes, `sm`, `md`, and `lg`, and clips its content to a circle.
+
+## Installation
+
+<Installation component="avatar" />
+
+## Anatomy
+
+<AnatomyCode tree={["Avatar", ["AvatarImage", "AvatarFallback"]]} />
+
+<SpecAnatomy spec={avatarSpec} />
+
+## Usage
+
+<AvatarDemo example="demo" view="code" />
+
+`Avatar` renders a `<span>` that clips its content to a circle. It has no role and takes no focus. Other attributes, such as `class` and `aria-label`, go to it.
+
+`AvatarImage` renders an `<img>`. It takes `src` and `alt`, and `alt` is required. The `<img>` carries `hidden` until the picture has loaded, and keeps it if loading fails. Without a `src`, or with an empty one, it renders nothing. Other `<img>` attributes, such as `srcset`, `sizes`, `loading`, and `crossorigin`, pass through.
+
+`AvatarFallback` renders a `<span>` with what stands for the picture: initials, or an icon. It is in the page while the picture is loading, while there is no `src`, and when loading failed. It leaves the page when the picture has loaded. Set `delayMs` to wait before it shows.
+
+Keep an `AvatarFallback` in every avatar that has an `AvatarImage`. An avatar with only a fallback is a fine avatar too: see [Group](#group).
+
+Set the width and height with `size`. It takes `sm`, `md`, or `lg`, and `md` is the default.
+
+## Examples
+
+### Fallback
+
+When the picture cannot load, the fallback stays. The example below points at a URL that does not exist.
+
+<AvatarDemo example="fallback" />
+
+The picture fails when the URL is wrong, when the server answers with an error, and when the file is not an image. The status is then `error`, and the `<img>` keeps its `hidden` attribute. The fallback shows at once, even when you set `delayMs`.
+
+The root has `role="img"` and an `aria-label` here. See [Accessibility](#accessibility) for why.
+
+### Sizes
+
+Use `size` to set the width and height: `1.5rem` at `sm`, `2rem` at `md`, and `2.5rem` at `lg`. The text of the fallback follows the size.
+
+<AvatarDemo example="sizes" />
+
+`size` is look only. It writes `data-size` on the root and changes no behavior.
+
+### Delay
+
+A picture that loads in a moment replaces the fallback in the next frame, and the fallback flashes. Set `delayMs` on `AvatarFallback` to wait first. Nothing shows in the circle until the delay has passed, or until the picture has loaded.
+
+The example stands in for a slow request: the picture URL arrives after one second. The left avatar shows its initials at once. The right one has `delayMs={1500}`, so it shows nothing, and then the picture.
+
+<AvatarDemo example="delay" />
+
+Three limits apply to `delayMs`:
+
+- The wait starts when `AvatarFallback` mounts, and runs once. If you change `src` later, the new picture loads with the fallback showing at once. The example remounts the avatars with a `key` to replay the wait. Vue and React use `key`, and Svelte uses `{#key}`.
+- It does not apply after a failure. The fallback shows at once when the status is `error`.
+- Server-rendered HTML has no fallback while `delayMs` is above `0`. The circle is empty until the page hydrates and the wait is over.
+
+### Status
+
+Use `onStatusChange` on `Avatar` to react to the loading status, for example to log failed pictures. It receives `idle`, `loading`, `loaded`, or `error`. In Vue, listen with `@status-change`.
+
+<AvatarDemo example="status" />
+
+The status is `idle` while there is no `src`. `onStatusChange` does not fire for that first `idle`, only for later changes. A new `src` starts loading again, so the status goes back to `loading` and then to `loaded` or `error`. The root, the image, and the fallback all carry the status in `data-state`.
+
+### With a name
+
+When the name is written next to the avatar, the avatar is decoration. Pass `alt=""` to the image, and `aria-hidden="true"` to the fallback. A screen reader then skips the avatar and reads the name once.
+
+<AvatarDemo example="with-name" />
+
+### Group
+
+Overlap avatars to show a team. A group is not a component. It is a row of avatars with your own classes: a flex container, a negative margin on every avatar but the first, and a ring in the page color so the edges stay apart.
+
+<AvatarDemo example="group" />
+
+The last avatar has no `AvatarImage`. Its fallback is the "+3". Give the group `role="group"` and a name, and give the "+3" avatar a name too, so a screen reader reads "3 more people" and not "plus three". The negative margins use `-ms-2` and `first:ms-0`, which are logical, so the stack mirrors in right-to-left text.
+
+To show a name on hover, wrap each avatar in a [Tooltip](/docs/components/tooltip). To show a count on an avatar, see [Badge](/docs/components/badge).
+
+## Styling
+
+The Tailwind plugin styles the three parts. To write your own CSS, select on the same attributes.
+
+<SpecStyling spec={avatarSpec} />
+
+The root is an inline-flex circle in the muted color that clips what is inside it. The image fills the circle and covers it. The fallback fills the circle too, and centers its text in the muted foreground color, in a medium weight.
+
+The recipe hides the image with `display: none` while it carries `hidden`, so a CSS reset that sets `img { display: block }` does not show a broken image over the fallback.
+
+The root is `shrink-0`. Utilities win over the recipe, because it lives in `@layer base`, so you can set another size or a different radius on the root. The text of the fallback follows `size`, not the width, so set the `font-size` yourself when you use a size of your own.
+
+The status is in `data-state` on every part, so you can style by it, for example `data-[state=loading]:animate-pulse` on the root. A group is yours to style: the recipe has nothing for it.
+
+## Accessibility
+
+The `alt` of the image is the name of the avatar. Write the name of the person or the thing: `alt="Jane Doe"`. A screen reader reads it only once the picture has loaded. Until then, and after a failure, the image is hidden.
+
+Then the screen reader reads the fallback. Initials are read letter by letter, "J D", which is rarely what you want. When the picture may be missing, name the whole avatar:
+
+- Put `role="img"` and `aria-label="Jane Doe"` on `Avatar`, as in [Fallback](#fallback). Use both: an `aria-label` on an element with no role is not reliably announced.
+- Or write the full name as visually hidden text in the fallback, and mark the initials `aria-hidden`.
+
+When the avatar is next to the person's name, it is decoration. Pass `alt=""` to the image and `aria-hidden="true"` to the fallback, as in [With a name](#with-a-name).
+
+Nothing announces the change from the fallback to the picture. A reader does not need to hear about it.
+
+The avatar is static. When it is interactive, such as the trigger of a menu, put it inside a [Button](/docs/components/button) or a link that has its own accessible name.
+
+<SpecAria spec={avatarSpec} />
+
+## API reference
+
+The tables below come from `avatarSpec` in `@kimak/spec`. Composition is framework-specific and not part of the spec: `render` in React, `as` in Vue and Svelte. `Avatar` takes every attribute of a `<span>`, `AvatarImage` every attribute of an `<img>`, and `AvatarFallback` every attribute of a `<span>`.
+
+A few limits apply in every framework:
+
+- `src` and `alt` belong to `AvatarImage`, and `delayMs` belongs to `AvatarFallback`. The parts must be inside an `Avatar`.
+- `useAvatar()` returns the api of the nearest avatar, with `status` and `isFallbackVisible`. In Vue and Svelte it returns a getter, so reads stay reactive.
+
+In React, `Avatar` is a client component, so it ships JavaScript, unlike `Progress`. You can render it from a Server Component, and its HTML is rendered on the server. From a Server Component, use the flat names (`AvatarImage`): the static members (`Avatar.Image`) exist only in client code.
+
+<SpecApi spec={avatarSpec} />

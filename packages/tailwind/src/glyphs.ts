@@ -108,6 +108,25 @@ export function checkGlyph(): CssInJs {
 }
 
 /**
+ * A filled dot in the current text color: the mark of a selected radio item. Spread it into a
+ * `::before` or `::after` rule of an empty part.
+ *
+ * @param size - The diameter.
+ * @default "0.5rem"
+ */
+export function dotGlyph(size = "0.5rem"): CssInJs {
+  return {
+    content: '""',
+    display: "block",
+    flexShrink: "0",
+    width: size,
+    height: size,
+    borderRadius: "9999px",
+    backgroundColor: "currentColor",
+  };
+}
+
+/**
  * A short horizontal bar in the current text color: the mark of an indeterminate state. Spread
  * it into a `::before` or `::after` rule of an empty part.
  */
